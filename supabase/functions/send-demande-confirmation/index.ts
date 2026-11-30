@@ -115,11 +115,6 @@ async function consommerQuota(destinataire: string): Promise<boolean> {
   }
 }
 
-/**
- * Signature compacte, identique à celle du rappel de rendez-vous.
- * Le logo est affiché à 78 px de large : le fichier source fait 156 px,
- * au-delà il perdrait sa netteté sur un écran retina.
- */
 /* Signature complète, la même que tous les mails de l'ERP (signatureMailHTML,
    admin/assets/js/signature-mail.js) : téléphone, e-mail, site, adresse et BCE. */
 function signatureHtml(ent: Entreprise): string {
