@@ -1091,6 +1091,19 @@ setTimeout(function(){var v=document.getElementById('voile-nav');if(v)v.remove()
             </div>
 
             <div class="card">
+              <div class="card-lbl">Demande d'avis Google (après une réparation payée)</div>
+              <div class="mm">
+                <input type="text" id="ma-objet" placeholder="Objet" oninput="majMailAvis()"/>
+                <textarea id="ma-corps" oninput="majMailAvis()"></textarea>
+              </div>
+              <input type="hidden" id="s-mail-avis" data-cle="mail_modele_avis"/>
+              <div class="grille-foot">
+                <span>Proposé après l'encaissement et l'envoi de la facture, une seule fois par client. Remplis automatiquement : <b>{prenom}</b> <b>{appareil}</b> <b>{dossier}</b> <b>{lien_avis}</b> (devient le lien « Laisser un avis Google » : garde-le dans le texte). La politesse et la signature sont ajoutées à l'envoi.</span>
+                <button type="button" class="btn btn-secondary" onclick="resetMailAvis()">Réinitialiser</button>
+              </div>
+            </div>
+
+            <div class="card">
               <div class="card-lbl">Mails du Pack Sérénité (envoyés automatiquement)</div>
               <div id="mail-pack"></div>
               <input type="hidden" id="s-mail-pack" data-cle="mail_modeles_pack"/>
@@ -1580,6 +1593,13 @@ window.majMailPeppol=function(){document.getElementById('s-mail-peppol').value=J
 window.resetMailPeppol=function(){if(!confirm('Revenir au texte par défaut du mail « facture transmise via Peppol » ?'))return;const d=window.MAIL_MODELE_PEPPOL_DEFAUT;document.getElementById('s-mail-peppol').value=JSON.stringify(d);markDirty();renderMailPeppol()}
 {const c=document.getElementById('s-mail-peppol');if(!c.value){c.value=JSON.stringify(window.MAIL_MODELE_PEPPOL_DEFAUT||{});_original[c.id]=c.value}}
 renderMailPeppol()
+function lireMailAvis(){let o=null;try{o=JSON.parse(document.getElementById('s-mail-avis').value||'null')}catch(e){}
+  const d=window.MAIL_MODELE_AVIS_DEFAUT||{objet:'',corps:''};return {objet:(o&&o.objet)||d.objet,corps:(o&&o.corps)||d.corps}}
+window.renderMailAvis=function(){const o=lireMailAvis();document.getElementById('ma-objet').value=o.objet;document.getElementById('ma-corps').value=o.corps}
+window.majMailAvis=function(){document.getElementById('s-mail-avis').value=JSON.stringify({objet:document.getElementById('ma-objet').value,corps:document.getElementById('ma-corps').value});markDirty()}
+window.resetMailAvis=function(){if(!confirm('Revenir au texte par défaut de la demande d\'avis Google ?'))return;const d=window.MAIL_MODELE_AVIS_DEFAUT;document.getElementById('s-mail-avis').value=JSON.stringify(d);markDirty();renderMailAvis()}
+{const c=document.getElementById('s-mail-avis');if(!c.value){c.value=JSON.stringify(window.MAIL_MODELE_AVIS_DEFAUT||{});_original[c.id]=c.value}}
+renderMailAvis()
 sb.from('mail_etat').select('derniere_synchro,ok,message').eq('id',1).maybeSingle().then(({data})=>{
   const el=document.getElementById('mail-synchro')
   if(!data||!data.derniere_synchro){el.textContent='Pas encore synchronisée';return}
@@ -3007,7 +3027,7 @@ document.addEventListener('click',function(e){
   }
 })
 </script>
-<script src="/admin/assets/js/mail-modeles.js?v=20261128b"></script>
+<script src="/admin/assets/js/mail-modeles.js?v=20261130"></script>
 <script src="/admin/assets/js/signature-mail.js?v=20261117"></script>
 <script src="/admin/assets/js/admin-palette.js?v=20261116"></script>
 <script src="/admin/assets/js/admin-nav-badges.js?v=20261116"></script>

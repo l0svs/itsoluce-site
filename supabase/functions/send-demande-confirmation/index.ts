@@ -53,20 +53,22 @@ function escHtml(s: string): string {
 
 // ── Coordonnées : la page Gestion fait foi. Elles étaient écrites en dur
 //    ici, donc insensibles aux Paramètres, contrairement aux documents PDF.
-type Entreprise = { nom: string; email: string; tel: string; site: string; logo: string };
+type Entreprise = { nom: string; email: string; tel: string; site: string; logo: string; adresse: string; bce: string };
 const ENTREPRISE_DEFAUT: Entreprise = {
   nom: "IT Soluce",
   email: "contact@itsoluce.be",
   tel: "+32 474 05 66 59",
   site: "itsoluce.be",
   logo: "https://itsoluce.be/img/logo-full.png",
+  adresse: "Chaussée d'Hondzocht 164, 1480 Tubize",
+  bce: "BE 1027.026.003",
 };
 
 async function chargerEntreprise(): Promise<Entreprise> {
   const ent = { ...ENTREPRISE_DEFAUT };
   try {
     const res = await fetch(
-      `${SUPABASE_URL}/rest/v1/settings?select=cle,valeur&cle=in.(entreprise_nom,entreprise_email,entreprise_telephone,entreprise_site)`,
+      `${SUPABASE_URL}/rest/v1/settings?select=cle,valeur&cle=in.(entreprise_nom,entreprise_email,entreprise_telephone,entreprise_site,entreprise_adresse,entreprise_bce)`,
       { headers: { apikey: SERVICE_KEY, Authorization: `Bearer ${SERVICE_KEY}` } },
     );
     if (!res.ok) return ent;
@@ -76,6 +78,8 @@ async function chargerEntreprise(): Promise<Entreprise> {
       if (r.cle === "entreprise_nom") ent.nom = v;
       if (r.cle === "entreprise_email") ent.email = v;
       if (r.cle === "entreprise_telephone") ent.tel = v;
+      if (r.cle === "entreprise_adresse") ent.adresse = v;
+      if (r.cle === "entreprise_bce") ent.bce = v;
       if (r.cle === "entreprise_site") ent.site = v.replace(/^https?:\/\//, "").replace(/\/$/, "");
     }
   } catch (err) {
@@ -116,20 +120,22 @@ async function consommerQuota(destinataire: string): Promise<boolean> {
  * Le logo est affiché à 78 px de large : le fichier source fait 156 px,
  * au-delà il perdrait sa netteté sur un écran retina.
  */
+/* Signature complète, la même que tous les mails de l'ERP (signatureMailHTML,
+   admin/assets/js/signature-mail.js) : téléphone, e-mail, site, adresse et BCE. */
 function signatureHtml(ent: Entreprise): string {
   const telLien = ent.tel.replace(/[^0-9+]/g, "");
-  const lien = (href: string, txt: string) =>
-    `<a href="${href}" style="color:#0052CC;text-decoration:none;">${escHtml(txt)}</a>`;
-  const coords = [
-    ent.tel ? lien(`tel:${telLien}`, ent.tel) : "",
-    ent.email ? lien(`mailto:${ent.email}`, ent.email) : "",
-    ent.site ? lien(`https://${ent.site}/`, ent.site) : "",
-  ].filter(Boolean).join("&nbsp;&middot;&nbsp;");
+  const L = (href: string, txt: string, c: string) => `<a href="${href}" style="color:${c};text-decoration:none;">${escHtml(txt)}</a>`;
+  const pied = [escHtml(ent.adresse), ent.bce ? "BCE " + escHtml(ent.bce) : ""].filter(Boolean).join(" &middot; ");
   return `<div style="font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.6;color:#12212e;margin:18px 0 14px;">Bien &agrave; vous,</div>` +
     `<table cellpadding="0" cellspacing="0" border="0" role="presentation" style="border-collapse:collapse;font-family:Arial,Helvetica,sans-serif;">` +
     `<tr><td style="padding:0 0 10px;"><img src="${ent.logo}" width="78" height="32" alt="${escHtml(ent.nom)}" style="display:block;border:0;"></td></tr>` +
     `<tr><td style="border-top:2px solid #0052CC;padding:9px 0 0;font-size:13px;font-weight:bold;color:#12212e;">R&eacute;paration informatique</td></tr>` +
-    `<tr><td style="padding:4px 0 0;font-size:13px;line-height:1.7;color:#5a6b7b;">${coords}</td></tr>` +
+    `<tr><td style="padding:8px 0 0;font-size:12.5px;line-height:1.9;color:#5a6b7b;">` +
+    (ent.tel ? `<span style="color:#0052CC;font-weight:bold;">T</span>&nbsp;&nbsp;${L("tel:" + telLien, ent.tel, "#5a6b7b")}<br>` : "") +
+    (ent.email ? `<span style="color:#0052CC;font-weight:bold;">E</span>&nbsp;&nbsp;${L("mailto:" + ent.email, ent.email, "#5a6b7b")}<br>` : "") +
+    (ent.site ? `<span style="color:#0052CC;font-weight:bold;">W</span>&nbsp;&nbsp;${L("https://" + ent.site + "/", ent.site, "#0052CC")}` : "") +
+    `</td></tr>` +
+    (pied ? `<tr><td style="padding:9px 0 0;font-size:11.5px;line-height:1.6;color:#8a97a3;">${pied}</td></tr>` : "") +
     `</table>`;
 }
 
