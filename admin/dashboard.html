@@ -169,6 +169,8 @@ body{font-size:14px;}
 
 .drow{display:flex; align-items:center; gap:11px; padding:9px 0; border-top:1px solid var(--ln); text-decoration:none; color:inherit;}
 .drow:first-child{border-top:none;}
+.drow.fait{opacity:.55}
+.dpub{flex-shrink:0;display:flex;align-items:center;min-width:34px}
 .drow:hover .drow-t{color:var(--a);}
 .dico{width:27px; height:27px; border-radius:9px; flex-shrink:0; display:flex; align-items:center; justify-content:center;}
 .dico svg{width:14px; height:14px; stroke:currentColor; fill:none; stroke-width:2; stroke-linecap:round; stroke-linejoin:round;}
@@ -741,6 +743,13 @@ try{
     .in('statut',['commandee','expediee']).order('commandee_le',{ascending:true}).limit(50)
   if(!rc.error)commandesAttente=rc.data||[]
 }catch(e){}
+/* Calendrier éditorial : publications en retard (31 derniers jours), du jour et des 3 prochains jours. */
+let pubs=[]
+try{
+  const j=n=>{const d=new Date();d.setDate(d.getDate()+n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+  const rp=await sb.from('editorial').select('*').gte('date_pub',j(-31)).lte('date_pub',j(3)).order('date_pub',{ascending:true}).limit(500)
+  if(!rp.error&&window.ED){pubs=(rp.data||[]).sort(ED.tri);ED.css()}
+}catch(e){}
 const reps=donnees.reparations, factures=donnees.factures, devis=donnees.devis
 const rdvs=donnees.rendezvous, stock=donnees.stock
 const demandes=donnees.demandes_formulaire
@@ -902,9 +911,27 @@ function rendreJour(){
 }
 
 /* ─── Grille de cartes ─── */
+window.voirPubDash=function(id){const p=pubs.find(x=>x.id===id);if(p)ED.ouvrir(p,{sb,apres:()=>rendreGrille()})}
+function cartePubs(grid){
+  const a=ED.auj()
+  const retard=pubs.filter(p=>ED.etat(p).cle==='retard')
+  const jour=pubs.filter(p=>p.date_pub===a)
+  const suite=pubs.filter(p=>p.date_pub>a&&!p.publie_le)
+  if(!retard.length&&!jour.length&&!suite.length)return
+  const quand=p=>{const h=ED.heureLbl(p);return (p.date_pub===a?"Aujourd'hui":new Date(p.date_pub+'T12:00:00').toLocaleDateString('fr-BE',{weekday:'short',day:'numeric',month:'short'}))+(h?' · '+(h.length>5?'dans la journée':h):'')}
+  const row=p=>{const e=ED.etat(p);return `<a class="drow${p.publie_le?' fait':''}" href="#" onclick="voirPubDash(${Number(p.id)});return false">
+    <span class="dpub">${ED.badges(p)}</span>
+    <span class="drow-main"><span class="drow-t">${escHtml(p.sujet)}</span><span class="drow-s">${escHtml(quand(p))}${p.type_contenu?' · '+escHtml(p.type_contenu):''}</span></span>
+    <span class="ed-st ${e.cls}">${escHtml(e.libelle)}</span></a>`}
+  const corps=[...retard,...jour,...suite.slice(0,4)].map(row).join('')
+  const aFaire=jour.filter(p=>!p.publie_le).length
+  grid.appendChild(carte('c-pub','Réseaux sociaux','/admin/gestion.html#editorial',
+    retard.length?`${retard.length} en retard`:aFaire?`${aFaire} aujourd'hui`:0,retard.length?'bad':'hot',corps,''))
+}
 function rendreGrille(){
   const grid=document.getElementById('grid')
   grid.innerHTML=''
+  if(window.ED)cartePubs(grid)
 
   if(VOIT_MAILS){
     const corpsMail=mailsRecents.map(m=>{
@@ -1222,6 +1249,7 @@ document.addEventListener('click',function(e){
   }
 })
 </script>
+<script src="/admin/assets/js/editorial.js?v=20261201"></script>
 <script src="/admin/assets/js/admin-palette.js?v=20261116"></script>
 <script src="/admin/assets/js/admin-nav-badges.js?v=20261130"></script>
 <script src="/admin/assets/js/relances.js?v=20261130"></script>
