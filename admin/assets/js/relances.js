@@ -222,6 +222,12 @@
     }
     v.prenom = type === 'demande' ? (doc.prenom || prenomDe(e.nom)) : prenomDe(e.nom);
     var m = MODELES[type][p.niveau];
+    // Demande d'avis : texte modifiable dans Gestion › Mails (réglage mail_modele_avis).
+    if (type === 'avis') {
+      var perso = null;
+      try { perso = JSON.parse(d.reglages.mail_modele_avis || 'null'); } catch (err) { perso = null; }
+      if (perso && (perso.objet || perso.corps)) m = { objet: perso.objet || m.objet, corps: perso.corps || m.corps };
+    }
     e.objet = remplir(m.objet, v);
     e.corps = remplir(m.corps, v);
     e.lienAvis = type === 'avis' ? v.lien_avis : null;

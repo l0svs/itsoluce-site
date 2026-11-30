@@ -70,6 +70,13 @@ window.MAIL_MODELE_PEPPOL_DEFAUT = {
   corps: 'Bonjour {prenom},\n\nVotre {document} {numero} du {date} ({montant}) vous a été transmise via Peppol.\n\nMerci pour votre confiance.'
 };
 
+// Demande d'avis Google après une réparation payée (texte identique à
+// MODELES.avis[1] de admin/assets/js/relances.js, utilisé si rien n'est réglé).
+window.MAIL_MODELE_AVIS_DEFAUT = {
+  objet: 'Votre avis sur la réparation de votre {appareil}',
+  corps: "Bonjour {prenom},\n\nMerci encore d'avoir confié votre {appareil} à IT Soluce. J'espère que tout fonctionne parfaitement.\n\nSi vous êtes satisfait, un avis Google m'aiderait beaucoup à me faire connaître ; cela prend une minute :\n{lien_avis}\n\nEt si quelque chose ne va pas, répondez simplement à ce mail : je m'en occupe."
+};
+
 window.MAIL_MODELES_PACK_DEFAUT = {
   pack_achat: { nom: 'Pack payé : facture et accès à l\'espace client',
     objet: 'Votre {pack} est actif — facture {facture}',
