@@ -1417,6 +1417,7 @@ function lireFormulaire(){
     lignes,
     total,
     remise:remiseEuros,
+    remise_pct:document.getElementById('f-remise-type').value==='pct'&&remiseEuros>0?(Number(document.getElementById('f-remise').value)||null):null,
     // L'acompte est enregistré en euros, comme la remise : le montant est
     // alors non ambigu pour le PDF et pour la conversion en facture.
     acompte:Math.min(Number(window._acompteEuros)||0,total),
@@ -1437,7 +1438,9 @@ function chargerDansFormulaire(d){
   set('f-adresse',d?d.client_adresse:'')
   setClientPro(!!(d&&(d.client_societe||d.client_tva)),d?d.client_societe:'',d?d.client_tva:'')
   set('f-remise',d?(d.remise||0):0)
-  document.getElementById('f-remise-type').value='euro'
+  // Remise saisie en % : le pourcentage est gardé (remise_pct) et réaffiché tel quel.
+  document.getElementById('f-remise-type').value=d&&Number(d.remise_pct)>0?'pct':'euro'
+  if(d&&Number(d.remise_pct)>0)set('f-remise',d.remise_pct)
   set('f-acompte',d?(d.acompte||0):0)
   document.getElementById('f-acompte-type').value='euro'
   majOptionsStatutDevis(d)
@@ -1554,7 +1557,7 @@ window.reviserDevis=async function(){
     client_societe:d.client_societe||null, client_tva:d.client_tva||null,
     reparation_id:d.reparation_id||null, reparation_numero:d.reparation_numero||null,
     date_emission:ymd(new Date()), date_validite:ymd(validite), statut:'brouillon',
-    lignes:d.lignes||[], total:d.total, remise:d.remise||0, acompte:d.acompte||0, acompte_type:'euro',
+    lignes:d.lignes||[], total:d.total, remise:d.remise||0, remise_pct:d.remise_pct||null, acompte:d.acompte||0, acompte_type:'euro',
     notes:d.notes||null, remplace_devis_id:d.id, updated_at:new Date().toISOString()
   }).select().single()
   if(res.error){showToast('Erreur : '+res.error.message,'err');return}
@@ -2014,7 +2017,7 @@ function buildTemplateHTML(f,forPdf){
         <div style="display:flex;justify-content:space-between;font-size:12px;color:#555;padding:5px 0;">
           <span>Sous-total</span><span>${sousTotal.toFixed(2).replace('.',',')} €</span>
         </div>
-        ${Number(f.remise)>0?`<div style="display:flex;justify-content:space-between;font-size:12px;color:#555;padding:5px 0;"><span>Remise</span><span>&minus; ${Number(f.remise).toFixed(2).replace('.',',')} €</span></div>`:''}
+        ${Number(f.remise)>0?`<div style="display:flex;justify-content:space-between;font-size:12px;color:#555;padding:5px 0;"><span>Remise${Number(f.remise_pct)>0?` &minus;${String(Number(f.remise_pct)).replace('.',',')} %`:''}</span><span>&minus; ${Number(f.remise).toFixed(2).replace('.',',')} €</span></div>`:''}
         <div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:18px;font-weight:700;color:#1a1a1a;border-top:2px solid #1d4ed8;padding-top:8px;margin-top:6px;">
           <span>TOTAL</span><span>${Number(f.total).toFixed(2).replace('.',',')} €</span>
         </div>
@@ -2255,6 +2258,7 @@ window.convertirEnFacture=async function(){
       lignes:d.lignes||[],
       total:d.total||0,
       remise:d.remise||0,
+      remise_pct:d.remise_pct||null,
       acompte:d.acompte||0,
       acompte_type:'euro',
       notes:d.notes||null,
@@ -2534,7 +2538,7 @@ document.addEventListener('click',function(e){
 <script src="/admin/assets/js/admin-palette.js?v=20261116"></script>
 <script src="/admin/assets/js/controle-emission.js?v=20261128"></script>
 <script src="/admin/assets/js/libelle-piece.js?v=20261116"></script>
-<script src="/admin/assets/js/admin-nav-badges.js?v=20261116"></script>
+<script src="/admin/assets/js/admin-nav-badges.js?v=20261130"></script>
 <script src="/admin/assets/js/dossier-fil.js?v=20261124"></script>
 <script src="/admin/assets/js/relances.js?v=20261130"></script>
 </body>

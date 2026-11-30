@@ -570,6 +570,13 @@ body{font-size:14px;}
 .pk-dg div{background:var(--bg3);border-radius:11px;padding:9px 12px}.pk-dg small{color:var(--t2);font-size:11px}.pk-dg b{display:block;font-size:15px;margin-top:2px;color:var(--t1)}
 .pk-acts{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:4px}
 .pk-acts .btn{padding:7px 12px;font-size:12.5px}
+/* Chronomètre d'intervention (stocké en base : il tourne même page fermée) */
+.chrono{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:2px 0 10px;padding:10px 12px;border-radius:12px;background:var(--bg3)}
+.chrono.on{background:rgba(26,138,82,.10);box-shadow:inset 0 0 0 1px rgba(26,138,82,.35)}
+.chrono-t{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.01em;min-width:96px}
+.chrono.on .chrono-t{color:var(--ok)}
+.chrono-s{font-size:12px;color:var(--t2);flex:1;min-width:150px}
+.chrono .btn{padding:7px 12px;font-size:12.5px}
 .pk-note{font-size:11.5px;color:var(--t2);padding:10px 16px;background:var(--bg3)}
 .pk-vide{padding:40px 20px;text-align:center;color:var(--t2);font-size:13px}
 .pk-j .what{line-height:1.45}.pk-j td:nth-child(4),.pk-j td:nth-child(1){white-space:nowrap}.pk-j a{color:var(--a);text-decoration:none;font-weight:500;cursor:pointer}
@@ -874,7 +881,7 @@ const esc=s=>String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>
 const dCourte=d=>d?new Date(String(d).slice(0,10)+'T12:00:00').toLocaleDateString('fr-BE',{day:'2-digit',month:'2-digit',year:'numeric'}):'—'
 const auj=()=>{const x=new Date(new Date().toLocaleString('en-US',{timeZone:'Europe/Brussels'}));return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')}
 const duree=m=>{m=Number(m)||0;if(!m)return '—';const h=Math.floor(m/60),r=m%60;return h?(h+' h'+(r?' '+String(r).padStart(2,'0'):'')):(r+' min')}
-const TYPES={domicile:'À domicile',travail:'Lieu de travail',depot:'Dépôt atelier'}
+const TYPES={domicile:'À domicile',travail:'Lieu de travail',depot:'Dépôt atelier',non_utilisee:'Mois non utilisé'}
 
 let packs=[],inters=[],clients=[],formules=[],factures=new Map(),numRep=new Map()
 let filtre='actifs',selId=null
@@ -991,6 +998,7 @@ function rendreDetail(){
     <div class="pk-dg"><div><small>Période</small><b>${p.date_debut?dCourte(p.date_debut)+' → '+dCourte(p.date_fin):'—'}</b></div>
       <div><small>Interventions</small><b>${e.utilisees} / ${p.interventions_total} utilisée${e.utilisees>1?'s':''}</b></div>
       <div><small>Temps total</small><b>${duree(e.minutes)}</b></div><div><small>Km total</small><b>${Math.round(e.km*10)/10} km</b></div></div>
+    ${actif?blocChrono(p):''}
     <div class="pk-acts">
       ${actif?`<button class="btn btn-primary" onclick="ouvrirInter(${p.id})">+ Noter une intervention</button>`:''}
       <button class="btn btn-secondary" onclick="location.href='/admin/clients.html?q=${encodeURIComponent(c.numero||c.nom||'')}'">Fiche client</button>
@@ -1104,7 +1112,36 @@ window.confirmerVente=async function(){
 }
 
 /* ─── Intervention ─── */
-let iPack=null,iType='domicile',iRep=null
+let iPack=null,iType='domicile',iRep=null,iChrono=false
+/* ── Chronomètre chez le client ──
+   Démarrer enregistre l'heure en base : il continue de tourner si la page
+   est fermée, et s'affiche sur toutes les pages de l'ERP. Arrêter fige la
+   durée et ouvre « Noter une intervention » avec les minutes remplies. */
+const hms=ms=>{const t=Math.max(0,Math.floor(ms/1000)),h=Math.floor(t/3600),m=Math.floor(t%3600/60),x=t%60
+  return String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')+':'+String(x).padStart(2,'0')}
+const minutesChrono=p=>Math.max(1,Math.round((new Date(p.chrono_fin||Date.now())-new Date(p.chrono_debut))/60000))
+const hCourte=d=>new Date(d).toLocaleTimeString('fr-BE',{hour:'2-digit',minute:'2-digit'})
+function blocChrono(p){
+  if(p.chrono_debut&&!p.chrono_fin)return `<div class="chrono on"><span class="chrono-t" data-chrono="${esc(p.chrono_debut)}">${hms(Date.now()-new Date(p.chrono_debut))}</span>
+    <span class="chrono-s">Chrono en cours depuis ${hCourte(p.chrono_debut)}. Il continue même si tu fermes la page.</span>
+    <button class="btn btn-primary" onclick="chrono(${p.id},'arreter')">Arrêter</button></div>`
+  if(p.chrono_fin)return `<div class="chrono"><span class="chrono-t">${hms(new Date(p.chrono_fin)-new Date(p.chrono_debut))}</span>
+    <span class="chrono-s">Chrono arrêté : ${hCourte(p.chrono_debut)} → ${hCourte(p.chrono_fin)}, soit ${minutesChrono(p)} min à noter.</span>
+    <button class="btn btn-primary" onclick="ouvrirInter(${p.id})">Noter l'intervention</button>
+    <button class="btn btn-secondary" onclick="chrono(${p.id},'effacer')">Effacer</button></div>`
+  return `<div class="chrono"><span class="chrono-t">00:00:00</span><span class="chrono-s">Chez le client ? Lance le chrono pour savoir exactement combien de temps tu y passes.</span>
+    <button class="btn btn-secondary" onclick="chrono(${p.id},'demarrer')">Démarrer le chrono</button></div>`
+}
+window.chrono=async function(id,action){
+  if(action==='effacer'&&!confirm('Effacer le temps chronométré sans le noter ?'))return
+  const {data,error}=await sb.rpc('pack_chrono',{p_pack:id,p_action:action})
+  if(error)return showToast(error.message,'err')
+  const p=packs.find(x=>x.id===id);if(p){p.chrono_debut=data.chrono_debut;p.chrono_fin=data.chrono_fin}
+  rendre();if(window.ITSChrono)window.ITSChrono.rafraichir()
+  if(action==='demarrer')showToast('Chrono démarré','ok')
+  if(action==='arreter')ouvrirInter(id)
+}
+setInterval(()=>document.querySelectorAll('[data-chrono]').forEach(el=>{el.textContent=hms(Date.now()-new Date(el.dataset.chrono))}),1000)
 window.setType=t=>{iType=t;document.querySelectorAll('#i-type button').forEach(b=>b.classList.toggle('on',b.dataset.t===t))
   if(t==='depot'){document.getElementById('i-km').value=0}
   else if(Number(document.getElementById('i-km').value)===0&&iPack){document.getElementById('i-km').value=dernierKm(iPack)??''}}
@@ -1130,6 +1167,10 @@ window.ouvrirInter=function(id,rep){
   document.getElementById('i-dos-wrap').style.display=iRep?'none':''
   if(iRep){document.getElementById('i-desc').value=iRep.panne_description||'';document.getElementById('i-app').value=[iRep.appareil,iRep.modele].filter(Boolean).join(' ')
     document.getElementById('i-sous').textContent+=` · dossier ${iRep.numero||''}`}
+  // Chrono arrêté : la durée est remplie (modifiable), il sera remis à zéro une fois l'intervention notée.
+  iChrono=!!(iPack.chrono_debut&&iPack.chrono_fin)
+  if(iChrono){document.getElementById('i-duree').value=minutesChrono(iPack)
+    document.getElementById('i-date').value=new Date(iPack.chrono_debut).toLocaleDateString('sv-SE',{timeZone:'Europe/Brussels'})}
   document.getElementById('moInter').classList.add('open')
   setTimeout(()=>document.getElementById('i-desc').focus(),100)
 }
@@ -1156,6 +1197,7 @@ window.confirmerInter=async function(){
       p_hydrogels:n('i-hydro')||0,p_decompter:document.getElementById('i-dec').checked,p_creer_dossier:!iRep&&document.getElementById('i-dos').checked,
       p_appareil:document.getElementById('i-app').value.trim()||null,p_reparation_id:iRep?iRep.id:null})
     if(error)throw new Error(error.message)
+    if(iChrono){const c=await sb.rpc('pack_chrono',{p_pack:iPack.id,p_action:'effacer'});if(c.error)console.warn('chrono',c.error.message);iChrono=false;if(window.ITSChrono)window.ITSChrono.rafraichir()}
     fermer('moInter');showToast(iRep?`Dossier ${iRep.numero||''} inclus dans le pack`:data.reparation_numero?`Intervention notée · dossier ${data.reparation_numero} créé`:'Intervention notée','ok');iRep=null
     await rafraichir()
   }catch(e){showToast(e.message||String(e),'err')}finally{b.disabled=false}
@@ -1352,6 +1394,6 @@ document.addEventListener('click',function(e){
 </script>
 <script src="/admin/assets/js/relances.js?v=20261130"></script>
 <script src="/admin/assets/js/admin-palette.js?v=20261116"></script>
-<script src="/admin/assets/js/admin-nav-badges.js?v=20261116"></script>
+<script src="/admin/assets/js/admin-nav-badges.js?v=20261130"></script>
 </body>
 </html>

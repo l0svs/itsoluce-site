@@ -224,6 +224,13 @@ body{font-size:14px;}
 .ev:hover{box-shadow:0 2px 10px rgba(0,0,0,.08);}
 .ev:active{transform:scale(.995);}
 .ev.done{opacity:.55;}
+/* Rendez-vous en cours (entre l'heure de début et la fin de la durée choisie) */
+.ev.live{box-shadow:0 0 0 1.5px var(--ok),0 1px 2px rgba(0,0,0,.04);}
+.live-pill{display:inline-flex;align-items:center;gap:5px;font-size:10.5px;font-weight:600;padding:3px 9px;border-radius:980px;white-space:nowrap;color:var(--ok);background:rgba(26,138,82,.12);}
+.live-pill i{width:6px;height:6px;border-radius:50%;background:var(--ok);animation:livePulse 1.4s ease-in-out infinite;}
+@keyframes livePulse{50%{opacity:.25}}
+.wk-e.live{box-shadow:0 0 0 1.5px var(--ok);}
+.chip.live b{color:var(--ok);}
 .ev.done .ev-t{text-decoration:line-through;}
 .ev-h{font-size:14px; font-weight:600; font-variant-numeric:tabular-nums; width:86px; flex-shrink:0;}
 .ev-h em{display:block; font-style:normal; font-size:11px; font-weight:400; color:var(--t3); margin-top:1px;}
@@ -891,6 +898,8 @@ function applyMode(m){
 function setMode(m){try{localStorage.setItem('erp-m',m)}catch(e){};applyMode(m)}
 applyMode(localStorage.getItem('erp-m')||'auto')
 setInterval(()=>{if((localStorage.getItem('erp-m')||'auto')==='auto')applyMode('auto')},60000)
+// « En cours » puis « terminé » suivent l'heure : la liste se remet à jour chaque minute.
+setInterval(()=>{if(!document.hidden&&typeof window.render==='function'&&window._rdvCharges)window.render()},60000)
 
 function showToast(msg,type='ok'){
   const t=document.getElementById('toast')
@@ -1020,6 +1029,20 @@ function libelleEcart(d){
   if(e>1)return 'dans '+e+' jours'
   return 'il y a '+Math.abs(e)+' jours'
 }
+/* État affiché d'un rendez-vous, selon l'heure et la durée choisie :
+   « en cours » de l'heure de début à la fin de la durée, puis « terminé ».
+   Le serveur le marque aussi terminé (tâche toutes les 5 minutes) ; s'il a
+   été rouvert à la main après coup (termine_auto_le rempli), on ne le
+   termine plus tout seul. Sans durée, rien d'automatique. */
+function etatRdv(r){
+  if(r.termine)return 'termine'
+  if(!r.date_fin)return ''
+  const t=Date.now(),deb=new Date(r.date_debut).getTime(),fin=new Date(r.date_fin).getTime()
+  if(t>=fin)return r.termine_auto_le?'':'termine'
+  if(t>=deb)return 'en_cours'
+  return ''
+}
+const clsEtat=r=>({termine:'done',en_cours:'live'}[etatRdv(r)]||'')
 function dureeLbl(r){
   if(!r.date_fin)return ''
   const min=Math.round((new Date(r.date_fin)-new Date(r.date_debut))/60000)
@@ -1053,6 +1076,7 @@ async function load(){
   Object.assign(ENTREPRISE,entrepriseDepuisReglages(rSet&&rSet.data||[]),{logo:ENTREPRISE.logo})
   if(rRdv.error)throw rRdv.error
   allRdv=rRdv.data||[]
+  window._rdvCharges=true
   allClients=rCli.data||[]
   allReps=rRep.data||[]
   fillSelects()
@@ -1117,16 +1141,16 @@ function ligne(r){
   const dur=dureeLbl(r)
   const st=sousTitre(r)
   const type=r.type||'autre'
-  return `<div class="ev ${r.termine?'done':''}" onclick="editRdv(${Number(r.id)})">
+  return `<div class="ev ${clsEtat(r)}" onclick="editRdv(${Number(r.id)})">
     <div class="ev-h">${hm(d)}${dur?`<em>${escHtml(dur)}</em>`:''}</div>
     <div class="ev-b"><div class="ev-t">${escHtml(r.titre)}</div>${st?`<div class="ev-s">${escHtml(st)}</div>`:''}</div>
-    <div class="ev-r">${r.rappel_envoye_le?'<span class="tick">✓ rappel</span>':rappelPrevu(r)?'<span class="tick prevu">rappel prévu</span>':''}<span class="pill p-${escHtml(type)}">${escHtml(TYPE_LABEL[type]||'Autre')}</span></div>
+    <div class="ev-r">${etatRdv(r)==='en_cours'?`<span class="live-pill"><i></i>En cours · jusqu'à ${hm(new Date(r.date_fin))}</span>`:''}${r.rappel_envoye_le?'<span class="tick">✓ rappel</span>':rappelPrevu(r)?'<span class="tick prevu">rappel prévu</span>':''}<span class="pill p-${escHtml(type)}">${escHtml(TYPE_LABEL[type]||'Autre')}</span></div>
   </div>`
 }
 
 function renderAgenda(q,c){
   // Prochain rendez-vous : le premier à venir, non terminé.
-  const prochain=allRdv.filter(r=>!estPasse(r)&&!r.termine)
+  const prochain=allRdv.filter(r=>!estPasse(r)&&etatRdv(r)!=='termine')
                        .sort((a,b)=>new Date(a.date_debut)-new Date(b.date_debut))[0]
   const box=document.getElementById('nextBox')
   if(prochain&&!_jourSel){
@@ -1136,7 +1160,7 @@ function renderAgenda(q,c){
     box.innerHTML=`<div class="next" onclick="editRdv(${Number(prochain.id)})" style="cursor:pointer;">
       <div class="next-when"><div class="next-d">${d.getDate()}</div><div class="next-m">${MOIS_C[d.getMonth()]}</div></div>
       <div class="next-body">
-        <div class="next-lbl">Prochain rendez-vous · ${escHtml(libelleEcart(d))}</div>
+        <div class="next-lbl">${etatRdv(prochain)==='en_cours'?`<span class="live-pill"><i></i>En cours · jusqu'à ${hm(new Date(prochain.date_fin))}</span>`:`Prochain rendez-vous · ${escHtml(libelleEcart(d))}`}</div>
         <div class="next-t">${escHtml(prochain.titre)}</div>
         <div class="next-meta">${escHtml(meta)}</div>
       </div>
@@ -1223,11 +1247,11 @@ function renderSemaine(){
     const evts=allRdv.filter(r=>ymd(new Date(r.date_debut))===s).sort((a,b)=>new Date(a.date_debut)-new Date(b.date_debut))
     const corps=evts.length?evts.map(r=>{
       const dd=new Date(r.date_debut), dur=dureeLbl(r), st=sousTitre(r)
-      return `<div class="wk-e t-${escHtml(r.type||'autre')} ${r.termine?'done':''}" onclick="event.stopPropagation();editRdv(${Number(r.id)})">
+      return `<div class="wk-e t-${escHtml(r.type||'autre')} ${clsEtat(r)}" onclick="event.stopPropagation();editRdv(${Number(r.id)})">
         <div class="wk-t">${hm(dd)}${dur?` · ${escHtml(dur)}`:''}</div>
         <div class="wk-x">${escHtml(r.titre)}</div>
         ${st?`<div class="wk-s">${escHtml(st)}</div>`:''}
-        ${r.rappel_envoye_le?'<div class="wk-s" style="color:var(--ok);">✓ rappel</div>':''}
+        ${etatRdv(r)==='en_cours'?'<div class="wk-s" style="color:var(--ok);font-weight:600;">En cours</div>':r.rappel_envoye_le?'<div class="wk-s" style="color:var(--ok);">✓ rappel</div>':''}
       </div>`
     }).join(''):'<div class="wk-v">—</div>'
     html+=`<div class="wk-c ${s===auj?'now':''}" onclick="openPanelDate('${escJsAttr(s)}')">
@@ -1251,7 +1275,7 @@ function renderMois(){
     const s=ymd(d)   // heure locale : c'est ici que le décalage d'un jour se produisait
     const evts=allRdv.filter(r=>ymd(new Date(r.date_debut))===s).sort((a,b)=>new Date(a.date_debut)-new Date(b.date_debut))
     const chips=evts.slice(0,3).map(r=>
-      `<div class="chip ${r.termine?'done':''}" onclick="event.stopPropagation();editRdv(${Number(r.id)})" title="${escHtml(r.titre)}"><s style="background:${TYPE_COULEUR[r.type||'autre']}"></s><b>${hm(new Date(r.date_debut))}</b> ${escHtml(r.titre)}</div>`
+      `<div class="chip ${clsEtat(r)}" onclick="event.stopPropagation();editRdv(${Number(r.id)})" title="${escHtml(r.titre)}"><s style="background:${TYPE_COULEUR[r.type||'autre']}"></s><b>${hm(new Date(r.date_debut))}</b> ${escHtml(r.titre)}</div>`
     ).join('')
     const reste=evts.length>3?`<div class="cal-more">+${evts.length-3}</div>`:''
     html+=`<div class="cal-c ${d.getMonth()!==m?'off':''}" onclick="openPanelDate('${escJsAttr(s)}')">
@@ -1478,6 +1502,9 @@ window.saveRdv=async function(){
     lieu:document.getElementById('f-lieu').value.trim()||null,
     notes:document.getElementById('f-notes').value.trim()||null,
     termine:document.getElementById('f-termine').value==='true',
+    // Décoché alors que l'heure de fin est passée : choix manuel, plus de « terminé » automatique.
+    // Repoussé dans le futur : la fin automatique reprend.
+    termine_auto_le:document.getElementById('f-termine').value!=='true'&&fin&&fin<=new Date()?new Date().toISOString():null,
     rappel_auto:document.getElementById('f-rappel').value!=='false',
     updated_at:new Date().toISOString()
   }
@@ -1723,6 +1750,6 @@ document.addEventListener('click',function(e){
 <script src="/admin/assets/js/signature-mail.js?v=20261117"></script>
 <script src="/admin/assets/js/mail-modeles.js?v=20261130"></script>
 <script src="/admin/assets/js/admin-palette.js?v=20261116"></script>
-<script src="/admin/assets/js/admin-nav-badges.js?v=20261116"></script>
+<script src="/admin/assets/js/admin-nav-badges.js?v=20261130"></script>
 </body>
 </html>
