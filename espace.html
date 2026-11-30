@@ -164,7 +164,7 @@ const EUR=new Intl.NumberFormat('fr-BE',{style:'currency',currency:'EUR'})
 const eur=v=>EUR.format(Number(v)||0)
 const dFr=d=>d?new Date(String(d).slice(0,10)+'T12:00:00').toLocaleDateString('fr-BE',{day:'2-digit',month:'2-digit',year:'numeric'}):''
 const dLong=d=>d?new Date(String(d).slice(0,10)+'T12:00:00').toLocaleDateString('fr-BE',{day:'numeric',month:'long',year:'numeric'}):''
-const TYPES={domicile:'À domicile',travail:'Sur le lieu de travail',depot:"Dépôt à l'atelier"}
+const TYPES={domicile:'À domicile',travail:'Sur le lieu de travail',depot:"Dépôt à l'atelier",non_utilisee:'Intervention du mois non utilisée'}
 let donnees=null
 
 const _q=new URLSearchParams(location.search)
@@ -258,7 +258,7 @@ function tableau(){
   const histo=journal.length?`<ul class="tl">${journal.map(j=>`<li><i>${I[j.type]||I.depot}</i><div class="c">
       <div class="h"><b>${TYPES[j.type]||'Intervention'}</b><em>${dFr(j.date)}</em></div>
       <p>${esc(j.description)}</p>
-      <div class="tags"><span class="chip${j.decompte?'':' g'}">${j.decompte?'Incluse dans le pack':'Hors pack'}</span>${j.hydrogels?`<span class="chip g">${j.hydrogels} protection${j.hydrogels>1?'s':''} d'écran posée${j.hydrogels>1?'s':''}</span>`:''}${plusieurs?`<span class="chip g">${esc(j.pack)}</span>`:''}</div></div></li>`).join('')}</ul>`
+      <div class="tags"><span class="chip${j.decompte&&j.type!=='non_utilisee'?'':' g'}">${j.type==='non_utilisee'?'Non reportable':j.decompte?'Incluse dans le pack':'Hors pack'}</span>${j.hydrogels?`<span class="chip g">${j.hydrogels} protection${j.hydrogels>1?'s':''} d'écran posée${j.hydrogels>1?'s':''}</span>`:''}${plusieurs?`<span class="chip g">${esc(j.pack)}</span>`:''}</div></div></li>`).join('')}</ul>`
     :'<p class="vide2">Aucune intervention pour le moment.<br>Quand vous avez besoin de moi, utilisez « Demander une intervention ».</p>'
   const docs=d.factures.length?`<ul class="docs">${d.factures.map(f=>`<li><button onclick="voirFacture(${f.id})"><i>${I.doc}</i><span class="c"><b>${f.type==='note_credit'?'Note de crédit':'Facture'} ${esc(f.numero)}</b><span>${dLong(f.date)}</span></span><span class="m">${eur(f.total)}</span>${I.ch}</button></li>`).join('')}</ul>`
     :'<p class="vide2">Aucun document.</p>'

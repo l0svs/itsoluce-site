@@ -76,8 +76,62 @@
     });
   }
 
+  /* Chrono d'intervention d'un pack en cours : rappel discret sur toutes les
+     pages de l'ERP (le chrono est stocké en base, il tourne même page fermée).
+     Pas sur la page Packs, qui l'affiche déjà dans la fiche du pack. */
+  var chronos = [];
+  function hms(ms) {
+    var t = Math.max(0, Math.floor(ms / 1000)), h = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60), x = t % 60;
+    return (h < 10 ? '0' : '') + h + ':' + (m < 10 ? '0' : '') + m + ':' + (x < 10 ? '0' : '') + x;
+  }
+  function esc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function dessinerChrono() {
+    var el = document.getElementById('its-chrono');
+    if (/\/admin\/packs\.html$/.test(location.pathname) || !chronos.length) { if (el) el.remove(); return; }
+    if (!el) {
+      el = document.createElement('a');
+      el.id = 'its-chrono';
+      el.style.cssText = 'position:fixed;left:16px;bottom:calc(20px + env(safe-area-inset-bottom));z-index:900;display:flex;align-items:center;gap:8px;' +
+        'padding:9px 14px;border-radius:999px;background:#1a8a52;color:#fff;font:600 13px/1.2 Inter,system-ui,sans-serif;text-decoration:none;' +
+        'box-shadow:0 6px 20px rgba(0,0,0,.18);font-variant-numeric:tabular-nums;max-width:calc(100vw - 32px)';
+      if (window.matchMedia('(max-width:900px)').matches) el.style.bottom = 'calc(84px + env(safe-area-inset-bottom))';
+      document.body.appendChild(el);
+    }
+    var c = chronos[0];
+    el.href = '/admin/packs.html?pack=' + c.id;
+    el.title = 'Chrono en cours chez ' + c.nom + ' : ouvrir le pack pour l\u2019arrêter';
+    el.innerHTML = '<span style="width:7px;height:7px;border-radius:50%;background:#fff;opacity:.9"></span>' +
+      '<span>' + hms(Date.now() - new Date(c.debut)) + '</span><span style="font-weight:500;opacity:.9;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' +
+      esc(c.nom) + (chronos.length > 1 ? ' +' + (chronos.length - 1) : '') + '</span>';
+  }
+  function chargerChronos() {
+    client().then(function (sb) {
+      if (!sb) return;
+      sb.auth.getSession().then(function (r) {
+        if (!r.data || !r.data.session) return;
+        sb.from('packs').select('id,client_id,chrono_debut').not('chrono_debut', 'is', null).is('chrono_fin', null)
+          .then(function (res) {
+            if (res.error) return;
+            var l = res.data || [];
+            if (!l.length) { chronos = []; dessinerChrono(); return; }
+            sb.from('clients').select('id,nom').in('id', l.map(function (p) { return p.client_id; }))
+              .then(function (rc) {
+                var noms = {};
+                ((rc && rc.data) || []).forEach(function (c) { noms[c.id] = c.nom; });
+                chronos = l.map(function (p) { return { id: p.id, debut: p.chrono_debut, nom: noms[p.client_id] || 'client' }; });
+                dessinerChrono();
+              });
+          });
+      });
+    });
+  }
+  window.ITSChrono = { rafraichir: chargerChronos };
+  setInterval(function () { if (chronos.length && !document.hidden) dessinerChrono(); }, 1000);
+
   // Après le chargement de la page (la session est rafraîchie par la page).
   setTimeout(compter, 1500);
+  setTimeout(chargerChronos, 1600);
   setInterval(compter, 120000);
-  document.addEventListener('visibilitychange', function () { if (!document.hidden) compter(); });
+  setInterval(chargerChronos, 120000);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) { compter(); chargerChronos(); } });
 })();

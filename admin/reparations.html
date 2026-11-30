@@ -1743,7 +1743,7 @@ function renderDetail(){
       <div class="det-lab" style="margin-bottom:5px;">${inter?'Demande du client':'Panne'}</div>
       <div class="det-note">${escHtml(r.panne_description||'—')}</div>
     </div>
-    ${r.motif?`<div class="det-motif">Motif : ${escHtml(r.motif)}</div>`:''}
+    ${r.motif&&['annule','non_reparable'].includes(r.statut)?`<div class="det-motif">Motif : ${escHtml(r.motif)}</div>`:''}
     ${inter&&!pieces.length?'':`<div class="sep"></div>
     <div>
       <div class="det-lab" style="margin-bottom:7px;">Pièces et prestations</div>
@@ -1970,7 +1970,7 @@ async function creerFactureDepuis(r,offert=false){
       :offert
       ?[{description:desc,quantite:1,prix_unitaire:prix,total:prix,stock_id:''},{description:'Diagnostic offert',quantite:1,prix_unitaire:-prix,total:-prix,stock_id:''}]
       :[{description:desc,quantite:1,prix_unitaire:prix,total:prix,stock_id:''}],
-    total, remise:devisLie?(Number(devisLie.remise)||0):0, notes:devisLie?(devisLie.notes||null):null,
+    total, remise:devisLie?(Number(devisLie.remise)||0):0, remise_pct:devisLie&&Number(devisLie.remise_pct)>0?Number(devisLie.remise_pct):null, notes:devisLie?(devisLie.notes||null):null,
     // Les pièces du dossier sortent du stock au passage « Prêt » : la facture
     // ne les décompte pas une seconde fois.
     stock_decremente:true,
@@ -1986,7 +1986,7 @@ async function creerFactureDepuis(r,offert=false){
    fait depuis le dossier (« Faire un devis »). Le plus récent l'emporte. */
 async function devisDuDossier(r){
   for(const col of ['converti_reparation_id','reparation_id']){
-    const {data,error}=await sb.from('devis').select('id,numero,statut,lignes,total,remise,acompte,notes,client_id,client_adresse,client_societe,client_tva,converti_facture_id')
+    const {data,error}=await sb.from('devis').select('id,numero,statut,lignes,total,remise,remise_pct,acompte,notes,client_id,client_adresse,client_societe,client_tva,converti_facture_id')
       .eq(col,r.id).not('statut','in','(refuse,annule)').order('id',{ascending:false}).limit(1)
     if(!error&&data&&data[0])return data[0]
   }
@@ -2057,6 +2057,8 @@ window.changeStatut=async function(statut,motif){
   const doitDecrementer=statutAvance&&pieces.length>0&&r.stock_decremente!==true
 
   const maj={statut,attente_motif:statut==='attente'?(motif||'piece'):null,updated_at:new Date().toISOString()}
+  // Dossier rouvert (ni annulé, ni non réparable) : l'ancien motif de clôture ne s'applique plus.
+  if(!['annule','non_reparable'].includes(statut))maj.motif=null
   if(doitDecrementer)maj.stock_decremente=true
   if(statutAvance&&!r.date_fin)maj.date_fin=new Date().toISOString()
 
@@ -2154,7 +2156,8 @@ window.saveDossier=async function(){
       piece_id:piecesData.length>0?piecesData[0].stock_id:null,
       cout_pieces:piecesData.reduce((a,p)=>a+p.qte*p.cout,0),
       pieces:piecesData,
-      motif:document.getElementById('f-motif').value.trim()||null,
+      // Le motif ne vaut que pour un dossier annulé ou non réparable : effacé à la réouverture.
+      motif:['annule','non_reparable'].includes(nouveauStatut)?(document.getElementById('f-motif').value.trim()||null):null,
       notes:document.getElementById('f-notes').value.trim()||null,
       updated_at:new Date().toISOString()
     }
@@ -2356,7 +2359,7 @@ document.addEventListener('click',function(e){
 })
 </script>
 <script src="/admin/assets/js/admin-palette.js?v=20261116"></script>
-<script src="/admin/assets/js/admin-nav-badges.js?v=20261116"></script>
+<script src="/admin/assets/js/admin-nav-badges.js?v=20261130"></script>
 <script src="/admin/assets/js/dossier-fil.js?v=20261124"></script>
 <script src="/admin/assets/js/relances.js?v=20261130"></script>
 </body>

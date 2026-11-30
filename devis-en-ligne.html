@@ -85,7 +85,7 @@ function lignesHTML(d){
   const l=(d.lignes||[]).map(x=>`<tr><td>${esc(x.description)}${Number(x.quantite)>1?`<div class="qte">${esc(x.quantite)} × ${eur(x.prix_unitaire)}</div>`:''}</td><td class="n">${eur(x.total??(Number(x.quantite)||1)*(Number(x.prix_unitaire)||0))}</td></tr>`).join('')
   const remise=Number(d.remise)||0, acompte=Number(d.acompte)||0
   return `<table><thead><tr><th>Prestation</th><th class="n">Montant</th></tr></thead><tbody>${l}</tbody></table>
-    ${remise>0?`<div class="tot"><span>Remise</span><span>− ${eur(remise)}</span></div>`:''}
+    ${remise>0?`<div class="tot"><span>Remise${Number(d.remise_pct)>0?' −'+String(Number(d.remise_pct)).replace('.',',')+' %':''}</span><span>− ${eur(remise)}</span></div>`:''}
     <div class="tot big"><span>Total</span><span>${eur(d.total)}</span></div>
     ${acompte>0?`<div class="tot"><span>Acompte demandé à l'acceptation</span><span>${eur(acompte)}</span></div>`:''}
     <div class="mention">Régime particulier de franchise des petites entreprises. · <a href="https://itsoluce.be/#conditions" target="_blank" rel="noopener" style="color:var(--a);text-decoration:none;">Conditions générales de service</a></div>`
