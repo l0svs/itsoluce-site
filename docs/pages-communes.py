@@ -109,7 +109,7 @@ for nom, region in pages:
     fichier = f'{PREFIXE}{slug(nom)}.html'
     url = f'{SITE}/{fichier}'
     n = html.escape(nom, quote=False)  # pas de guillemets dans les noms de communes
-    titre = f'Réparation informatique à {n} – smartphone, PC et console à domicile | IT Soluce'
+    titre = f'Réparation PC et smartphone à {n} | IT Soluce'
     desc = (f'Réparation informatique à {n} : smartphone, PC, tablette et console, '
             f'à domicile ou en dépôt à Tubize. Devis gratuit, garantie 3 mois.')
     p = index
