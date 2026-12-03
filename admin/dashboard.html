@@ -911,7 +911,17 @@ function rendreJour(){
 }
 
 /* ─── Grille de cartes ─── */
-window.voirPubDash=function(id){const p=pubs.find(x=>x.id===id);if(p)ED.ouvrir(p,{sb,apres:()=>rendreGrille()})}
+// Après « publié » : seule la carte Réseaux sociaux est refaite, à sa place.
+// (Refaire toute la grille cassait l'agencement en colonnes : cartes écrasées.)
+window.voirPubDash=function(id){const p=pubs.find(x=>x.id===id);if(p)ED.ouvrir(p,{sb,apres:majCartePubs})}
+function majCartePubs(){
+  const anc=document.getElementById('c-pub'),tmp=document.createElement('div')
+  cartePubs(tmp)
+  const nv=tmp.firstElementChild
+  if(!anc)return
+  if(nv){anc.replaceWith(nv);if(_cartes)_cartes=_cartes.map(c=>c===anc?nv:c)}
+  else{anc.remove();if(_cartes)_cartes=_cartes.filter(c=>c!==anc)}
+}
 function cartePubs(grid){
   const a=ED.auj()
   const retard=pubs.filter(p=>ED.etat(p).cle==='retard')
