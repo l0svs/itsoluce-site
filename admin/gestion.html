@@ -817,6 +817,14 @@ setTimeout(function(){var v=document.getElementById('voile-nav');if(v)v.remove()
               </div>
               <div id="ed-apercu"></div>
             </div>
+            <div class="card" id="ed-cal" hidden>
+              <div class="card-lbl">Dans le calendrier de ton iPhone</div>
+              <p style="font-size:13.5px;color:var(--t2);line-height:1.55;margin:0 0 12px;">Un calendrier à part, « IT Soluce · Publications », avec chaque publication à son heure (ou sur la journée), les réseaux et le texte à publier. Il se met à jour tout seul après chaque import ; tu peux l'afficher ou le masquer sans toucher à tes rendez-vous.</p>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;">
+                <a class="btn btn-primary" id="ed-cal-iphone" href="#" style="display:inline-flex;">Ajouter au calendrier de l'iPhone</a>
+                <button class="btn btn-secondary" type="button" onclick="copierCalPub()">Copier le lien</button>
+              </div>
+            </div>
             <div class="sec-bar">
               <div class="srch-wrap"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
                 <input type="search" id="q-ed" placeholder="Rechercher un sujet, un texte…" oninput="renderEditorial()"/></div>
@@ -1200,7 +1208,7 @@ setTimeout(function(){var v=document.getElementById('voile-nav');if(v)v.remove()
                 <button class="btn btn-secondary" type="button" onclick="copierAgenda()">Copier le lien</button>
                 <button class="btn btn-secondary" type="button" onclick="regenererAgenda()">Régénérer le lien</button>
               </div>
-              <p style="font-size:12.5px;color:var(--t3);line-height:1.55;margin:12px 0 0;">Google Agenda : sur ordinateur, « Autres agendas » › « + » › « À partir de l'URL », puis colle le lien.</p>
+              <p style="font-size:12.5px;color:var(--t3);line-height:1.55;margin:12px 0 0;">Les publications des réseaux sociaux ont leur propre calendrier : Gestion › Calendrier éditorial.<br>Google Agenda : sur ordinateur, « Autres agendas » › « + » › « À partir de l'URL », puis colle le lien.</p>
             </div>
           </section>
 
@@ -1986,6 +1994,14 @@ document.addEventListener('visibilitychange',()=>{
 let _ed=[],_fEd='avenir',_edImport=null
 async function loadEditorial(){
   ED.css()
+  // Lien d'abonnement : même jeton secret que l'agenda des rendez-vous (Gestion › Intégrations).
+  sb.rpc('agenda_jeton_lire',{p_regenerer:false}).then(({data,error})=>{
+    if(error||!data)return
+    const url=SB+'/functions/v1/agenda-ics?quoi=publications&t='+data
+    window._calPub=url
+    document.getElementById('ed-cal-iphone').href=url.replace(/^https:/,'webcal:')
+    document.getElementById('ed-cal').hidden=false
+  })
   const {data,error}=await sb.from('editorial').select('*').order('date_pub',{ascending:true}).limit(5000)
   if(error)throw error
   _ed=(data||[]).sort(ED.tri)
@@ -1994,6 +2010,9 @@ async function loadEditorial(){
   sel.innerHTML='<option value="">Tous les réseaux</option>'+Object.keys(ED.RESEAUX).filter(k=>codes.has(k)).map(k=>`<option value="${k}">${ED.RESEAUX[k].l}</option>`).join('')+(_ed.some(ED.estTache)?'<option value="tache">Tournages et tâches</option>':'')
   sel.value=[...sel.options].some(o=>o.value===v)?v:''
   renderEditorial()
+}
+window.copierCalPub=async function(){
+  try{await navigator.clipboard.writeText(window._calPub||'');showToast('Lien copié','ok')}catch(e){showToast('Copie impossible','err')}
 }
 window.filtreEd=function(b){_fEd=b.dataset.v;document.querySelectorAll('#seg-ed button').forEach(x=>x.classList.toggle('on',x===b));renderEditorial()}
 window.renderEditorial=function(){
