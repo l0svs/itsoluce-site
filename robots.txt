@@ -1,5 +1,8 @@
 User-agent: *
 Allow: /
 Disallow: /admin/
+# Adresses techniques (Supabase), pas des pages : inutile de les explorer.
+Disallow: /functions/
+Disallow: /rest/
 
 Sitemap: https://itsoluce.be/sitemap.xml
