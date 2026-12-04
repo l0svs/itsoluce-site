@@ -26,8 +26,7 @@ RACINE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = 'https://itsoluce.be'
 PREFIXE = 'reparation-informatique-'
 # Communes sans page à part : l'accueil les vise déjà (titre, adresse). Leur nom
-# dans la liste renvoie vers l'accueil, pour que deux pages ne se fassent pas
-# concurrence sur la même recherche.
+# reste en texte simple dans la liste, sans lien.
 VERS_ACCUEIL = {'Tubize'}
 # Régions dont les communes ont leur page. Les autres communes de la liste
 # restent en texte simple sur l'accueil, sans page.
@@ -73,8 +72,11 @@ if len({slug(n) for n, _ in communes}) != len(communes):
 def lien(nom, region):
     if region not in REGIONS_AVEC_PAGE:
         return html.escape(nom, quote=False)
-    cible = '/' if nom in VERS_ACCUEIL else f'/{PREFIXE}{slug(nom)}.html'
-    return f'<a href="{cible}">{html.escape(nom, quote=False)}</a>'
+    # Tubize : texte simple, sans lien. Un lien « Tubize » vers l'accueil, répété sur
+    # 66 pages, poussait Google à afficher « Tubize » comme titre de l'accueil.
+    if nom in VERS_ACCUEIL:
+        return html.escape(nom, quote=False)
+    return f'<a href="/{PREFIXE}{slug(nom)}.html">{html.escape(nom, quote=False)}</a>'
 
 
 # ── 2. Accueil : communes cliquables, adresse officielle de la page ──
