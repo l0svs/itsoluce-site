@@ -273,6 +273,11 @@ body{font-size:14px;}
 .bp-dot{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:6px;vertical-align:0;}
 .bp-funnel{display:flex;flex-direction:column;gap:7px;}
 .bp-ech{font-size:13px;color:var(--t2);margin-top:8px;line-height:1.6;}
+.bp-mini{display:flex;align-items:flex-end;gap:8px;height:110px;padding-top:6px}
+.bp-mini>div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px;min-width:0}
+.bp-mini i{display:block;width:100%;max-width:34px;background:var(--a);border-radius:5px 5px 2px 2px;min-height:2px}
+.bp-mini b{font-size:11.5px;font-weight:600;color:var(--t1);order:-1}.bp-mini span{font-size:11px;color:var(--t3)}
+.bp-mini i.z{background:var(--ln)}
 @media(max-width:900px){.bp-grid{grid-template-columns:repeat(2,minmax(0,1fr));}.bp-2{grid-template-columns:1fr;}}
 @media(max-width:640px){.bp-tile .v{font-size:20px;}.bp-r{grid-template-columns:120px 1fr 78px;font-size:12.5px;}.bp-r .n{white-space:normal;line-height:1.3;}.bp-card{padding:14px 14px 16px;}}
 .sec-bar{display:flex; align-items:center; gap:10px; margin-bottom:16px; flex-wrap:wrap;}
@@ -798,6 +803,8 @@ setTimeout(function(){var v=document.getElementById('voile-nav');if(v)v.remove()
               <div class="row"><div class="row-l"><b>Chiffre d'affaires par mois</b><em>Ce que tu veux facturer chaque mois</em></div><div class="row-f"><input type="number" min="0" step="50" id="s-bp-ca" data-cle="bp_obj_ca_mois" placeholder="ex : 700"/></div></div>
               <div class="row"><div class="row-l"><b>Factures par mois</b></div><div class="row-f"><input type="number" min="0" step="1" id="s-bp-fact" data-cle="bp_obj_factures_mois" placeholder="ex : 8"/></div></div>
               <div class="row"><div class="row-l"><b>Packs actifs</b></div><div class="row-f"><input type="number" min="0" step="1" id="s-bp-packs" data-cle="bp_obj_packs" placeholder="ex : 5"/></div></div>
+              <div class="row"><div class="row-l"><b>Protection d'écran</b><em>Prix seule</em></div><div class="row-f"><input type="number" min="0" step="0.05" id="s-prot-prix" data-cle="protection_prix" placeholder="19,95"/></div></div>
+              <div class="row"><div class="row-l"><b>Protection d'écran avec une réparation</b><em>Prix proposé en complément d'une réparation</em></div><div class="row-f"><input type="number" min="0" step="0.05" id="s-prot-prix-rep" data-cle="protection_prix_reparation" placeholder="14,95"/></div></div>
               <div class="row"><div class="row-l"><b>Avis Google visés</b></div><div class="row-f"><input type="number" min="0" step="1" id="s-bp-avis-obj" data-cle="bp_obj_avis" placeholder="ex : 10"/></div></div>
               <div class="row"><div class="row-l"><b>Avis Google actuels</b><em>À recopier depuis ta fiche Google</em></div><div class="row-f"><input type="number" min="0" step="1" id="s-bp-avis" data-cle="bp_avis_google" placeholder="ex : 4"/></div></div>
             </div>
@@ -1842,13 +1849,20 @@ async function loadBusinessPlan(){
     sel('factures','id,numero,date_emission,statut,total,type_document,client_id,reparation_id,lignes,supprime_le').not('numero','is',null).is('supprime_le',null),
     sel('reparations','id,statut,pieces,created_at,supprime_le').is('supprime_le',null),
     sel('packs','id,client_id,nom,statut,prix,date_debut,date_fin,facture_id'),
-    sel('demandes_formulaire','id,created_at,supprime_le').is('supprime_le',null),
+    sel('demandes_formulaire','id,created_at,supprime_le,protection').is('supprime_le',null),
     sel('devis','id,statut,created_at,supprime_le').is('supprime_le',null),
     sel('stock','id,prix_achat'),
     sel('relances','id,type,fait_le').eq('type','avis')])
+  // Protections d'écran : article du stock (films restants, prix d'achat) et poses incluses dans les packs.
+  const {data:_ps}=await sb.from('settings').select('valeur').eq('cle','protection_stock_id').maybeSingle()
+  const _pid=Number(_ps&&_ps.valeur)||0
+  const [rPA,rPI]=await Promise.all([
+    _pid?sb.from('stock').select('id,quantite,prix_achat,seuil_alerte,supprime_le').eq('id',_pid).maybeSingle():Promise.resolve({data:null}),
+    sb.from('pack_interventions').select('date_inter,hydrogels').gt('hydrogels',0).limit(20000)])
   for(const r of [rF,rR,rP,rD,rV])if(r.error)throw r.error
   _bp={factures:rF.data||[],reps:rR.data||[],packs:rP.data||[],demandes:rD.data||[],devis:rV.data||[],
-       stock:rS.error?[]:(rS.data||[]),avisDemandes:rA.error?[]:(rA.data||[]),clients:rCli.error?[]:(rCli.data||[])}
+       stock:rS.error?[]:(rS.data||[]),avisDemandes:rA.error?[]:(rA.data||[]),clients:rCli.error?[]:(rCli.data||[]),
+       protFilm:rPA.error||!rPA.data||rPA.data.supprime_le?null:rPA.data,protPacks:rPI.error?null:(rPI.data||[])}
   renderBP()
 }
 
@@ -1960,6 +1974,8 @@ function renderBP(){
     </div>
   </div>
 
+  ${carteProtections(valides,estNC,mois,moisCour,ligneR)}
+
   <div class="bp-2">
     <div class="bp-card"><h3>Clients</h3><div class="sd">Un client qui revient coûte moins cher à trouver qu'un nouveau.</div>
       <div class="bp-rows">
@@ -1980,7 +1996,58 @@ function renderBP(){
       <div class="bp-ech">Non réparables : <b>${nNonRep}</b> sur ${nRepTot} dossiers (${bpPct(nRepTot?nNonRep/nRepTot:0)}) · diagnostics offerts : <b>${diagOfferts}</b></div>
   </div>`
 }
-document.getElementById('bp-reglages')?.closest('.sec')?.addEventListener('input',e=>{if(e.target.matches('[data-cle^="bp_"]'))renderBP()})
+/* ── Protections d'écran : ventes, films en stock, marge ── */
+function carteProtections(valides,estNC,mois,moisCour,ligneR){
+  if(!window.PROT||!_bp.protPacks)return ''
+  const reg={};document.querySelectorAll('[data-cle^="protection_"]').forEach(i=>{reg[i.dataset.cle]=i.value})
+  const P=PROT.prix(reg),film=_bp.protFilm
+  // Poses vendues : lignes « Protection d'écran… » payantes des factures émises (hors notes de crédit).
+  const poses=[]
+  valides.filter(f=>!estNC(f)&&f.statut!=='creditee').forEach(f=>(Array.isArray(f.lignes)?f.lignes:[]).forEach(l=>{
+    // Pose incluse dans un pack (ligne à 0 €) : comptée via le journal du pack, pas comme une vente.
+    if(!PROT.estLigne(l)||!(Number(l.prix_unitaire)>0))return
+    const q=Number(l.quantite)||1,pu=Number(l.prix_unitaire)||0
+    poses.push({mois:String(f.date_emission||'').slice(0,7),q,total:Number(l.total)||q*pu,rep:pu<P.normal-0.001||/avec r[ée]paration/i.test(l.description||'')})
+  }))
+  const packs=_bp.protPacks.map(i=>({mois:String(i.date_inter).slice(0,7),q:Number(i.hydrogels)||0}))
+  const somme=(l,k='q')=>l.reduce((a,x)=>a+(Number(x[k])||0),0)
+  const coutFilm=film?Number(film.prix_achat)||0:0
+  const vendues=somme(poses),posesPack=somme(packs),posees=vendues+posesPack
+  const ca=somme(poses,'total'),marge=ca-posees*coutFilm
+  const ceMois=somme(poses.filter(p=>p.mois===moisCour))+somme(packs.filter(p=>p.mois===moisCour))
+  const caMois=somme(poses.filter(p=>p.mois===moisCour),'total')
+  const n=v=>String(Math.round(v*100)/100).replace('.',',')
+  const m6=mois.slice(-6),parMois=m6.map(mm=>somme(poses.filter(p=>p.mois===mm))+somme(packs.filter(p=>p.mois===mm))),maxM=Math.max(1,...parMois)
+  const normales=somme(poses.filter(p=>!p.rep)),reduites=somme(poses.filter(p=>p.rep))
+  const reste=film?Number(film.quantite)||0:null,seuil=film?Number(film.seuil_alerte)||0:0
+  const alerte=film&&reste<=seuil
+  const dem=_bp.demandes.filter(d=>d.protection),demMois=dem.filter(d=>String(d.created_at).slice(0,7)===moisCour).length
+  return `<div class="bp-card" id="bp-prot"><h3>Protections d'écran</h3>
+    <div class="sd">Films hydrogel découpés sur mesure : ${n(P.normal)} € seule, ${n(P.reparation)} € avec une réparation. Ventes lues dans tes factures, poses des packs comprises, films lus dans le Stock.</div>
+    <div class="bp-grid" style="margin-bottom:12px">
+      <div class="bp-tile"><div class="l">Posées ce mois</div><div class="v">${ceMois}</div><div class="s">${bpEur0(caMois)} facturés ce mois</div></div>
+      <div class="bp-tile"><div class="l">Posées au total</div><div class="v">${posees}</div><div class="s">${vendues} vendue${vendues>1?'s':''} · ${posesPack} dans un pack</div></div>
+      <div class="bp-tile"><div class="l">Marge</div><div class="v">${bpEur0(marge)}</div><div class="s">${bpEur0(ca)} de ventes${coutFilm?` · film ${n(coutFilm)} € pièce (prix d\u2019achat du Stock)`:' · prix d’achat du film à indiquer dans Stock'}</div></div>
+      <div class="bp-tile"><div class="l">Films en stock</div><div class="v" ${alerte?'style="color:var(--d)"':''}>${film?reste:'—'}</div><div class="s">${film?(alerte?'Stock bas : recommande une boîte':`Alerte à ${seuil} film${seuil>1?'s':''} ou moins`):'Article absent du Stock'}${film?` · <a href="stock.html" style="color:var(--a)">Stock</a>`:''}</div></div>
+    </div>
+    <div class="bp-2" style="gap:20px">
+      <div>
+        <div class="bp-rows">
+          ${ligneR('Seule',normales,posees?normales/posees:0,String(normales))}
+          ${ligneR('Avec une réparation',reduites,posees?reduites/posees:0,String(reduites))}
+          ${ligneR('Dans un pack',posesPack,posees?posesPack/posees:0,String(posesPack))}
+        </div>
+        <div class="bp-ech">Demandées depuis le site (case cochée dans le formulaire) : <b>${dem.length}</b>${demMois?` dont ${demMois} ce mois`:''}</div>
+      </div>
+      <div>
+        <div class="bp-r" style="grid-template-columns:1fr;margin-bottom:6px"><span class="n">Poses des 6 derniers mois</span></div>
+        <div class="bp-mini">${m6.map((mm,i)=>`<div><i${parMois[i]?'':' class="z"'} style="height:${Math.round(parMois[i]/maxM*100)}%"></i><b>${parMois[i]||''}</b><span>${BP_MOIS[Number(mm.slice(5))-1]}</span></div>`).join('')}</div>
+      </div>
+    </div>
+  </div>`
+}
+
+document.getElementById('bp-reglages')?.closest('.sec')?.addEventListener('input',e=>{if(e.target.matches('[data-cle^="bp_"],[data-cle^="protection_"]'))renderBP()})
 window.renderBP=()=>renderBP()
 // Retour sur l'onglet : chiffres remis à jour si la rubrique est affichée.
 document.addEventListener('visibilitychange',()=>{
@@ -3207,6 +3274,7 @@ document.addEventListener('click',function(e){
 </script>
 <script src="/admin/assets/js/mail-modeles.js?v=20261130"></script>
 <script src="/admin/assets/js/editorial.js?v=20261201"></script>
+<script src="/admin/assets/js/protection.js?v=20261203"></script>
 <script src="/admin/assets/js/signature-mail.js?v=20261117"></script>
 <script src="/admin/assets/js/admin-palette.js?v=20261116"></script>
 <script src="/admin/assets/js/admin-nav-badges.js?v=20261130"></script>
