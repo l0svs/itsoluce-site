@@ -1094,6 +1094,7 @@ try{
   const {data:_set}=await sb.from('settings').select('cle,valeur')
   const _c={}
   ;(_set||[]).forEach(r=>{const v=r.valeur==null?'':String(r.valeur).trim();if(v)_c[r.cle]=v})
+  window._reglagesProt=_c   // prix de la protection d'écran (protection.js)
   if(_c.entreprise_nom)ENTREPRISE.nom=_c.entreprise_nom
   if(_c.entreprise_email)ENTREPRISE.email=_c.entreprise_email
   if(_c.entreprise_telephone)ENTREPRISE.tel=_c.entreprise_telephone
@@ -1248,11 +1249,20 @@ function verrouillerClient(verrou){
 function fillPrestaSelect(){
   const sel=document.getElementById('presta-select')
   const actifs=(window.allServices||[]).filter(s=>s.actif!==false)
-  sel.innerHTML='<option value="">Ajouter une prestation…</option>'+actifs.map(s=>
+  const pp=window.PROT?PROT.prix(window._reglagesProt):null
+  sel.innerHTML='<option value="">Ajouter une prestation…</option>'+(pp?`<option value="__prot">Protection d'écran — ${pp.normal.toFixed(2).replace('.',',')} € (${pp.reparation.toFixed(2).replace('.',',')} € avec une réparation)</option>`:'')+actifs.map(s=>
     `<option value="${s.id}">${escHtml(`${s.nom} — ${s.prix==null?'sur devis':Number(s.prix).toFixed(2)+' €'+(s.unite||'')}`)}</option>`
   ).join('')
 }
 window.ajouterPresta=function(sel){
+  // Protection d'écran : prix réduit s'il y a déjà une autre prestation payante (une réparation).
+  if(sel.value==='__prot'&&window.PROT){
+    const avecRep=[...document.querySelectorAll('#lignesBody .ligne')].some(l=>!PROT.estLigne({description:l.querySelector('.l-desc').value})&&(Number(l.querySelector('.l-prix').value)||0)>0)
+    const L=PROT.ligne(avecRep,window._reglagesProt)
+    addLigne(L.description,1,L.prix)
+    showToast(avecRep?"Protection d'écran ajoutée au tarif avec réparation":"Protection d'écran ajoutée",'ok')
+    sel.value='';return
+  }
   const s=(window.allServices||[]).find(x=>String(x.id)===String(sel.value))
   if(s)addLigne(s.detail?`${s.nom} (${s.detail})`:s.nom,1,Number(s.prix||0),'')
   sel.value=''
@@ -1748,6 +1758,8 @@ async function preparerDepuisLien(){
     preremplirClient({nom,email:dem.email,telephone:dem.telephone,adresse:dem.mode_intervention==='domicile'?dem.adresse:''})
     document.getElementById('lignesBody').innerHTML=''
     addLigne(dem.appareil?`Réparation ${dem.appareil}`:'Réparation',1,0)
+    // Case « protection d'écran » cochée sur le site : ligne ajoutée au tarif avec réparation.
+    if(dem.protection&&window.PROT){const L=PROT.ligne(true,window._reglagesProt);addLigne(L.description,1,L.prix)}
     _source={type:'demande',id:dem.id,appareil:dem.appareil||'',panne:dem.description||''}
     afficherSource(`Devis pour la demande de <b>${escHtml(nom||'ce visiteur')}</b>${dem.appareil?` · ${escHtml(dem.appareil)}`:''}${dem.description?`<q>${escHtml(dem.description)}</q>`:''}`)
   }else{
@@ -2541,5 +2553,6 @@ document.addEventListener('click',function(e){
 <script src="/admin/assets/js/admin-nav-badges.js?v=20261130"></script>
 <script src="/admin/assets/js/dossier-fil.js?v=20261124"></script>
 <script src="/admin/assets/js/relances.js?v=20261130"></script>
+<script src="/admin/assets/js/protection.js?v=20261203"></script>
 </body>
 </html>

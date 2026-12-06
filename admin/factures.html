@@ -1177,6 +1177,7 @@ try{
   const {data:_set}=await sb.from('settings').select('cle,valeur')
   const _c={}
   ;(_set||[]).forEach(r=>{const v=r.valeur==null?'':String(r.valeur).trim();if(v)_c[r.cle]=v})
+  window._reglagesProt=_c   // prix de la protection d'écran (protection.js)
   if(_c.entreprise_nom)ENTREPRISE.nom=_c.entreprise_nom
   if(_c.entreprise_email)ENTREPRISE.email=_c.entreprise_email
   if(_c.entreprise_telephone)ENTREPRISE.tel=_c.entreprise_telephone
@@ -1218,8 +1219,8 @@ async function load(){
   allReps=rRep.data||[]
   // Packs actifs : rappel sur la facture d'un client qui en a un.
   try{const [rp,ri]=await Promise.all([
-      sb.from('packs').select('id,client_id,nom,formule,par_mois,date_debut,date_fin,interventions_total,facture_id').eq('statut','actif').limit(5000),
-      sb.from('pack_interventions').select('pack_id,decompte,date_inter').limit(20000)])
+      sb.from('packs').select('id,client_id,nom,formule,par_mois,date_debut,date_fin,interventions_total,hydrogels_total,facture_id').eq('statut','actif').limit(5000),
+      sb.from('pack_interventions').select('pack_id,decompte,date_inter,hydrogels').limit(20000)])
     _packs=rp.error?[]:(rp.data||[]);_packInters=ri.error?[]:(ri.data||[])}catch(e){}
   if(rRep.error)showToast("Dossiers non chargés : "+rRep.error.message,"err")
   numerosDevis=new Map((rDev.data||[]).map(d=>[d.id,d.numero]))
@@ -1330,11 +1331,40 @@ function fillRepSelect(){
 function fillPrestaSelect(){
   const sel=document.getElementById('presta-select')
   const actifs=(window.allServices||[]).filter(s=>s.actif!==false)
-  sel.innerHTML='<option value="">Ajouter une prestation…</option>'+actifs.map(s=>
+  const pp=window.PROT?PROT.prix(window._reglagesProt):null
+  sel.innerHTML='<option value="">Ajouter une prestation…</option>'+(pp?`<option value="__prot">Protection d'écran — ${pp.normal.toFixed(2).replace('.',',')} € (${pp.reparation.toFixed(2).replace('.',',')} € avec une réparation)</option>`:'')+actifs.map(s=>
     `<option value="${s.id}">${escHtml(`${s.nom} — ${s.prix==null?'sur devis':Number(s.prix).toFixed(2)+' €'+(s.unite||'')}`)}</option>`
   ).join('')
 }
 window.ajouterPresta=function(sel){
+  // Protection d'écran : prix réduit s'il y a déjà une autre prestation payante (une réparation).
+  if(sel.value==='__prot'&&window.PROT){
+    // Films du Stock : prévenir si la boîte est vide (le stock baisse tout seul à l'émission ou à la pose notée dans le pack).
+    const film=allStock.find(x=>String(x.id)===String((window._reglagesProt||{}).protection_stock_id))
+    const vide=film&&!(Number(film.quantite)>0)
+    const ok=msg=>showToast(vide?msg+" — attention : plus aucun film en stock (Stock)":msg,vide?'err':'ok')
+    // Client avec un Pack Sérénité qui a encore des protections : décomptée de son pack (journal, espace client), ligne à 0 €.
+    const cid=document.getElementById('f-client-select').value,pk=cid&&!(courante&&courante.numero)?packClient(cid):null
+    const reste=pk?(Number(pk.hydrogels_total)||0)-_packInters.filter(i=>i.pack_id===pk.id).reduce((t,i)=>t+(Number(i.hydrogels)||0),0):0
+    if(pk&&reste>0&&confirm(`Ce client a le Pack ${pk.nom} : ${reste} protection${reste>1?'s':''} d'écran incluse${reste>1?'s':''}.\n\nDécompter cette pose de son pack ? Elle apparaîtra dans son espace client.`)){
+      sel.value=''
+      // Date du jour à Bruxelles (pas en UTC : juste après minuit, ce serait la veille).
+      const auj=new Date().toLocaleDateString('en-CA',{timeZone:'Europe/Brussels'})
+      sb.rpc('noter_intervention_pack',{p_pack:pk.id,p_type:'domicile',p_date:auj,p_description:"Protection d'écran posée (film hydrogel découpé sur mesure)",p_note:null,p_duree_min:null,p_km:null,p_hydrogels:1,p_decompter:false,p_creer_dossier:false})
+        .then(({error})=>{
+          if(error)return showToast('Pack : '+error.message,'err')
+          _packInters.push({pack_id:pk.id,decompte:0,date_inter:auj,hydrogels:1})
+          addLigne(PROT.LIBELLE+' – incluse dans le Pack Sérénité',1,0)
+          ok(`Protection décomptée du pack (${reste-1} restante${reste-1>1?'s':''})`)
+        })
+      return
+    }
+    const avecRep=[...document.querySelectorAll('#lignesBody .ligne')].some(l=>!PROT.estLigne({description:l.querySelector('.l-desc').value})&&(Number(l.querySelector('.l-prix').value)||0)>0)
+    const L=PROT.ligne(avecRep,window._reglagesProt)
+    addLigne(L.description,1,L.prix)
+    ok(avecRep?"Protection d'écran ajoutée au tarif avec réparation":"Protection d'écran ajoutée")
+    sel.value='';return
+  }
   const s=(window.allServices||[]).find(x=>String(x.id)===String(sel.value))
   // Prestation dont l'unité est « /h » (ex. Assistance / conseil) : à l'heure.
   if(s)addLigne(s.detail?`${s.nom} (${s.detail})`:s.nom,1,Number(s.prix||0),'',/(^|\/)\s*h(eures?)?\s*$/i.test(String(s.unite||'').trim())?'h':undefined)
@@ -3208,5 +3238,6 @@ document.addEventListener('click',function(e){
 <script src="/admin/assets/js/admin-nav-badges.js?v=20261130"></script>
 <script src="/admin/assets/js/dossier-fil.js?v=20261124"></script>
 <script src="/admin/assets/js/relances.js?v=20261130"></script>
+<script src="/admin/assets/js/protection.js?v=20261203"></script>
 </body>
 </html>
