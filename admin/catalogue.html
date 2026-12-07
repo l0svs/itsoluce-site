@@ -610,6 +610,14 @@ html{scroll-behavior:smooth;}
   .hnav::-webkit-scrollbar{display:none;}
   .hnav .hnl{flex-shrink:0;}
 }
+
+/* Téléphone : toute la page défile (recherche comprise), pour laisser
+   toute la hauteur de l'écran aux pièces. */
+@media(max-width:640px){
+  #mainContent{overflow-y:auto !important;overscroll-behavior-y:contain;}
+  #pageBody{flex:none !important;overflow:visible !important;}
+  .cat-results{flex:none !important;overflow:visible !important;}
+}
 </style>
 <style id="voile-nav">.hnav,.sidebar{visibility:hidden}</style>
 <script>
@@ -1146,7 +1154,7 @@ async function rechercher(){
       ? `<div class="cat-empty"><div class="cat-empty-ico">📦</div><div class="cat-empty-title">Tout est en rupture pour "${escapeHtml(modele?modele.nom:qRaw)}"</div><div>${nbRupture} variante${nbRupture>1?'s':''} correspond${nbRupture>1?'ent':''} à cette recherche, mais aucune n'est disponible chez Foneday aujourd'hui.</div></div>`
       : `<div class="cat-empty"><div class="cat-empty-ico">🔍</div><div class="cat-empty-title">Aucun résultat pour "${escapeHtml(qRaw)}"</div><div>Essayez un autre modèle, une référence SKU, ou associez un mot de qualité (ex : iPhone 13 refurbished).</div></div>`)
     filtersBar.style.display='none'
-    results.scrollTo({top:0,behavior:'instant'})
+    remonterResultats()
     return
   }
   _resultatsActuels=data
@@ -1413,8 +1421,23 @@ function renderResults(enHaut){
     html+=`</div></div>`
   })
   results.innerHTML=html
-  if(enHaut)results.scrollTo({top:0,behavior:'instant'})
+  if(enHaut)remonterResultats()
   observerRevelation()
+}
+
+// Ramène le début des résultats à l'écran. PC : la liste défile seule.
+// Téléphone : c'est toute la page qui défile ; on ne remonte que si le haut
+// des résultats est sorti de l'écran (sinon la recherche reste en vue).
+function remonterResultats(){
+  const r=document.getElementById('cat-results')
+  if(/auto|scroll/.test(getComputedStyle(r).overflowY)){r.scrollTo({top:0,behavior:'instant'});return}
+  const c=document.getElementById('mainContent')
+  const haut=c.getBoundingClientRect().top
+  if(r.getBoundingClientRect().top>=haut)return
+  // Le bouton de catégorie reste visible au-dessus des résultats.
+  const f=document.getElementById('cat-filters')
+  const cible=f&&f.offsetParent?f:r
+  c.scrollTo({top:Math.max(0,c.scrollTop+cible.getBoundingClientRect().top-haut-8),behavior:'instant'})
 }
 
 let _catRevealObserver=null
@@ -1434,7 +1457,8 @@ function observerRevelation(){
     })
   // threshold 0 : un groupe de 10 pièces ou plus est plus haut que la zone
   // de résultats sur téléphone, un seuil en % ne serait jamais atteint.
-  },{root:document.getElementById('cat-results'),rootMargin:'0px 0px -40px 0px',threshold:0})
+  // root null (écran) : marche que la liste défile seule (PC) ou avec la page (téléphone).
+  },{root:null,rootMargin:'0px 0px -40px 0px',threshold:0})
   groupes.forEach(g=>_catRevealObserver.observe(g))
 }
 
