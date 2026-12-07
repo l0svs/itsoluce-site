@@ -293,6 +293,17 @@ html{scroll-behavior:smooth;}
 .cat-opt-head.niv-recommande_plus{background:linear-gradient(135deg,#7c3aed,#a855f7);}
 .cat-opt-head.niv-premium{background:linear-gradient(135deg,#b45309,#f59e0b);}
 .cat-opt-head.niv-a_valider{background:var(--bg3);}
+.cat-opt-head.niv-occasion{background:linear-gradient(135deg,#6d28d9,#8b5cf6);}
+.cat-opt-head.niv-occasion_b{background:linear-gradient(135deg,#57534e,#a8a29e);}
+.cat-opt-head.niv-oled_rigide{background:linear-gradient(135deg,#0e7490,#22d3ee);}
+.cat-opt-head.niv-oled_souple{background:linear-gradient(135deg,#0f766e,#2dd4bf);}
+.cat-age{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 14px;border:1px solid var(--ln);border-radius:12px;background:var(--bg2);margin-bottom:14px;}
+.cat-age-txt{flex:1;min-width:220px;font-size:13px;color:var(--t2);line-height:1.45;}
+.cat-age-txt b{color:var(--t1);}
+.cat-age-seg{display:inline-flex;border:1px solid var(--ln2);border-radius:99px;overflow:hidden;flex-shrink:0;}
+.cat-age-seg button{border:0;background:transparent;color:var(--t2);font:inherit;font-size:12px;font-weight:600;padding:7px 12px;cursor:pointer;white-space:nowrap;}
+.cat-age-seg button.on{background:var(--a);color:#fff;}
+.cat-age.ancien{border-color:#0e7490;background:linear-gradient(0deg,rgba(14,116,144,.07),rgba(14,116,144,.07)),var(--bg2);}
 .cat-opt-head-label{color:#fff;font-size:11px;font-weight:700;letter-spacing:.3px;}
 .cat-opt-head.niv-a_valider .cat-opt-head-label{color:var(--t2);}
 .cat-opt-head-stock{display:inline-flex;align-items:center;gap:3px;color:#fff;font-size:10px;font-weight:500;background:rgba(255,255,255,.22);padding:2px 8px;border-radius:99px;white-space:nowrap;}
@@ -840,8 +851,48 @@ document.getElementById('ldr').style.display='none'
 document.getElementById('pageBody').style.display='flex'
 
 let _timer=null
-const NIVEAU_LABEL={eco:'Compatible neuf',recommande:'Reconditionné',recommande_plus:'Occasion contrôlée',premium:"Pièce d'origine",a_valider:'À valider'}
-const NIVEAU_ORDRE={eco:0,recommande:1,recommande_plus:2,premium:3,a_valider:4}
+const NIVEAU_LABEL={oled_rigide:'OLED rigide',oled_souple:'OLED souple',occasion:'Occasion non triée',occasion_b:'Occasion, légères traces',eco:'Compatible neuf',recommande:'Reconditionné',recommande_plus:'Occasion contrôlée',premium:"Pièce d'origine",a_valider:'À valider'}
+// Ordre d'affichage : de la meilleure qualité à la moins bonne.
+const NIVEAU_ORDRE={premium:0,recommande_plus:1,recommande:2,eco:3,occasion:4,occasion_b:5,oled_souple:6,oled_rigide:7,a_valider:8}
+// ─── Appareils anciens : gammes économiques en plus ───
+// Un appareil sorti il y a ANS_ANCIEN ans ou plus affiche aussi, sur toutes
+// les pièces, les gammes économiques Foneday ci-dessous. Chaque catégorie a
+// son plancher :
+//  - Écran : OLED souple puis OLED rigide. Jamais de LCD In-Cell
+//    (FDX Lite/Prime/Elite, In-Cell).
+//  - Coque arrière, châssis : occasion grade B (légères traces). Jamais de
+//    grade C (marques visibles).
+//  - Petites pièces (caméra, connecteur, haut-parleur, nappe, antenne,
+//    boutons…) : occasion non triée (Pulled).
+//  - Batterie : rien en plus (une batterie d'occasion grade B n'est pas
+//    retenue, et la batterie compatible est déjà moins chère).
+const ANS_ANCIEN=4
+const QUALITES_ANCIEN=['FDX ULTRA','Soft','FDX PRO','Pulled','Pulled B']
+function niveauAncien(p){
+  const q=p.quality,c=p.category
+  if(c==='Display')return q==='FDX ULTRA'||q==='Soft'?'oled_souple':q==='FDX PRO'?'oled_rigide':null
+  if(c==='Back Cover'||c==='Frame')return q==='Pulled B'?'occasion_b':null
+  if(c==='Battery'||c==='Integrated Circuit (IC)')return null
+  return q==='Pulled'?'occasion':null
+}
+// Année de sortie, seulement pour les gammes dont la règle est sûre.
+// Modèle inconnu : null, et c'est le bouton qui décide.
+function anneeSortie(q){
+  const t=' '+String(q||'').toLowerCase().replace(/\s+/g,' ')+' '
+  let m
+  if(/iphone se/.test(t)){m=t.match(/se\s*\(?(20(?:16|20|22))/);return m?+m[1]:null}
+  if(/iphone 6s/.test(t))return 2015
+  if(/iphone x[sr]/.test(t))return 2018
+  if(/iphone x\b/.test(t))return 2017
+  if(m=t.match(/iphone (\d{1,2})(e?)\b/)){const n=+m[1];if(m[2]==='e')return n===16?2025:null;const an={6:2014,7:2016,8:2017}[n]||(n>=11&&n<=17?2008+n:null);return /iphone 6s/.test(t)?2015:an}
+  if(m=t.match(/galaxy s(2[0134]) ?fe\b/))return {20:2020,21:2022,23:2023,24:2024}[m[1]]
+  if(/galaxy s\d{1,2} ?fe\b/.test(t))return null
+  if(m=t.match(/galaxy s(\d{1,2})\b/)){const n=+m[1];return n>=20&&n<=25?2000+n:n>=8&&n<=10?2009+n:null}
+  if(m=t.match(/galaxy a5([2-6])\b/))return 2019+(+m[1])
+  return null
+}
+let _modeAncien=null // null = automatique (selon l'année), true / false = choisi à la main
+let _infoAge=null
 
 // Info dernière synchro
 async function loadSyncInfo(){
@@ -878,6 +929,7 @@ function animateCount(el,target,opts){
 
 let _resultatsActuels=[]
 let _filtreActif='all'
+let _qModelePrec=null
 let _qActuel=''
 
 // Empeche "iPhone 15" de remonter aussi "iPhone 15 Plus/Pro/Pro Max" etc,
@@ -904,9 +956,11 @@ function filtrerModeleExact(rows,qModele){
 // Exclusions de variantes non retenues par Linton, meme quand leur "quality"
 // brute passe le filtre global (ex: Batterie "Without BMS" est classee
 // OEM-Equivalent mais ne doit jamais s'afficher).
-function exclusionsQualite(row){
+function exclusionsQualite(row,ancien){
   const t=(row.title||'').toLowerCase()
-  if(t.includes('fdx'))return false // marque interne Foneday, jamais retenue
+  // Gammes économiques : seulement pour un appareil ancien, selon la catégorie.
+  if(QUALITES_ANCIEN.includes(row.quality))return !!ancien&&niveauAncien(row)!=null
+  if(t.includes('fdx'))return false // marque interne Foneday, hors appareil ancien
   if(row.category==='Battery'){
     if(t.includes('without bms')||t.includes('high capacity'))return false
   }
@@ -949,7 +1003,13 @@ async function rechercher(){
   results.innerHTML='<div class="cat-loading">Recherche en cours…</div>'
   // Recherche sur suitable_for + title + sku, limitee aux qualites retenues par Linton
   const QUALITES_RETENUES=['OEM-Equivalent','Service Pack','Pulled A','Refurbished']
-  let query=sb.from('foneday_produits').select('*').in('quality',QUALITES_RETENUES)
+  if(qModele!==_qModelePrec){_modeAncien=null;_qModelePrec=qModele}
+  const annee=anneeSortie(qModele)
+  const ancienAuto=annee!=null&&(new Date().getFullYear()-annee)>=ANS_ANCIEN
+  const ancien=_modeAncien??ancienAuto
+  _infoAge=qModele.length>=2?{annee,ancien,auto:_modeAncien==null}:null
+  const qualites=ancien?[...QUALITES_RETENUES,...QUALITES_ANCIEN]:QUALITES_RETENUES
+  let query=sb.from('foneday_produits').select('*').in('quality',qualites)
   if(qModele.length>=2){
     query=query.or(`suitable_for.ilike.%${qModele}%,title.ilike.%${qModele}%,sku.ilike.%${qModele}%`)
   }
@@ -960,7 +1020,7 @@ async function rechercher(){
   // La politique de qualités et de catégories s'applique en premier et reste
   // inchangée : QUALITES_RETENUES côté requête, puis le modèle exact, puis les
   // exclusions par catégorie (FDX, Battery sans BMS, high capacity).
-  const dataPolitique=dataRaw?filtrerModeleExact(dataRaw,qModele).filter(exclusionsQualite):dataRaw
+  const dataPolitique=dataRaw?filtrerModeleExact(dataRaw,qModele).filter(r=>exclusionsQualite(r,ancien)):dataRaw
   // Le stock vient en dernier, une fois la politique appliquée : une pièce en
   // rupture ne peut être ni commandée ni promise au client, elle n'a donc rien
   // à faire dans les résultats.
@@ -1152,6 +1212,17 @@ window.choisirClientCat=function(){
   if(_resultatsActuels&&_resultatsActuels.length)renderResults()
 }
 
+function niveauAffiche(p){return (QUALITES_ANCIEN.includes(p.quality)&&niveauAncien(p))||p.niveau||'a_valider'}
+function blocAge(){
+  const i=_infoAge;if(!i)return ''
+  const quand=i.annee?`sorti en ${i.annee}`:'année de sortie inconnue'
+  const txt=i.ancien
+    ?`<b>Appareil ancien</b> (${quand}) : les gammes économiques sont affichées en plus des qualités habituelles, sur toutes les pièces.`
+    :`<b>${i.annee?'Appareil récent':'Modèle non reconnu'}</b> (${quand}) : qualités habituelles uniquement.`
+  return `<div class="cat-age ${i.ancien?'ancien':''}"><div class="cat-age-txt">${txt}${i.auto?'':' <span style="color:var(--t3)">· choisi à la main</span>'}</div>
+    <div class="cat-age-seg" role="group" aria-label="Qualités affichées"><button type="button" class="${i.ancien?'':'on'}" onclick="choisirModeAge(false)">Qualités habituelles</button><button type="button" class="${i.ancien?'on':''}" onclick="choisirModeAge(true)">+ Gammes économiques</button></div></div>`
+}
+window.choisirModeAge=function(v){_modeAncien=v;rechercher()}
 function renderResults(){
   const results=document.getElementById('cat-results')
   const q=_qActuel
@@ -1168,14 +1239,14 @@ function renderResults(){
   window._catProduits={}
   const nomMarque=p=>(p.model_brand||'').replace(/^for\s+/i,'').trim()
   const plusieursMarques=new Set(data.map(nomMarque)).size>1
-  let html=`<div class="cat-count">${data.length} variante${data.length>1?'s':''} ${_filtreActif==='all'?'trouvée'+(data.length>1?'s':''):'dans « '+escapeHtml(_filtreActif)+' »'} pour "${escapeHtml(q)}"</div>`
+  let html=blocAge()+`<div class="cat-count">${data.length} variante${data.length>1?'s':''} ${_filtreActif==='all'?'trouvée'+(data.length>1?'s':''):'dans « '+escapeHtml(_filtreActif)+' »'} pour "${escapeHtml(q)}"</div>`
   // Pour chaque catégorie, trier par niveau puis prix
   Object.keys(groupes).sort().forEach(cle=>{
     let cardIdx=0
     const items=groupes[cle].sort((a,b)=>{
-      const na=NIVEAU_ORDRE[a.niveau]??9, nb=NIVEAU_ORDRE[b.niveau]??9
+      const na=NIVEAU_ORDRE[niveauAffiche(a)]??9, nb=NIVEAU_ORDRE[niveauAffiche(b)]??9
       if(na!==nb)return na-nb
-      return (a.prix_achat||0)-(b.prix_achat||0)
+      return (b.prix_achat||0)-(a.prix_achat||0) // même qualité : la plus chère (la meilleure) d'abord
     })
     // Prix propre à chaque qualité : la marge reste la même quelle que soit
     // la pièce, et le client paie moins cher une pièce moins chère.
@@ -1194,7 +1265,7 @@ function renderResults(){
       const pc=CLIENT_CAT?prixPourClient(achat):null
       const prixAff=pc?pc.prix:vente
       const marge=prixAff-cout
-      const niv=p.niveau||'a_valider'
+      const niv=niveauAffiche(p)
       const stockIco=p.instock?'<svg viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>':'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>'
       const etoile=niv==='recommande'?'★ ':''
       const delai=Math.min(cardIdx*35,560)
