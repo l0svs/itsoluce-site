@@ -1146,6 +1146,7 @@ async function rechercher(){
       ? `<div class="cat-empty"><div class="cat-empty-ico">📦</div><div class="cat-empty-title">Tout est en rupture pour "${escapeHtml(modele?modele.nom:qRaw)}"</div><div>${nbRupture} variante${nbRupture>1?'s':''} correspond${nbRupture>1?'ent':''} à cette recherche, mais aucune n'est disponible chez Foneday aujourd'hui.</div></div>`
       : `<div class="cat-empty"><div class="cat-empty-ico">🔍</div><div class="cat-empty-title">Aucun résultat pour "${escapeHtml(qRaw)}"</div><div>Essayez un autre modèle, une référence SKU, ou associez un mot de qualité (ex : iPhone 13 refurbished).</div></div>`)
     filtersBar.style.display='none'
+    results.scrollTo({top:0,behavior:'instant'})
     return
   }
   _resultatsActuels=data
@@ -1153,7 +1154,7 @@ async function rechercher(){
   _qTape=modele&&modele.nom.toLowerCase()!==qModele.toLowerCase()?qRaw:''
   _filtreActif='all'
   renderFiltres()
-  renderResults()
+  renderResults(true)
 }
 
 function renderFiltres(){
@@ -1202,7 +1203,7 @@ window.setFiltre=function(cat){
   const results=document.getElementById('cat-results')
   results.style.transition='opacity .15s ease'
   results.style.opacity='0'
-  setTimeout(()=>{renderResults();results.style.opacity='1'},130)
+  setTimeout(()=>{renderResults(true);results.style.opacity='1'},130)
 }
 
 /* ─── Prix par réparation (variante 1) ───
@@ -1335,7 +1336,9 @@ function blocAge(){
     <div class="cat-age-seg" role="group" aria-label="Qualités affichées"><button type="button" class="${i.ancien?'':'on'}" onclick="choisirModeAge(false)">Qualités habituelles</button><button type="button" class="${i.ancien?'on':''}" onclick="choisirModeAge(true)">+ Gammes économiques</button></div></div>`
 }
 window.choisirModeAge=function(v){_modeAncien=v;rechercher()}
-function renderResults(){
+// enHaut : nouvelle recherche ou autre catégorie, la liste repart du début
+// (sinon elle garde la position de défilement de la liste précédente).
+function renderResults(enHaut){
   const results=document.getElementById('cat-results')
   const q=_qActuel
   // Filtrer selon la catégorie active
@@ -1410,6 +1413,7 @@ function renderResults(){
     html+=`</div></div>`
   })
   results.innerHTML=html
+  if(enHaut)results.scrollTo({top:0,behavior:'instant'})
   observerRevelation()
 }
 
@@ -1428,7 +1432,9 @@ function observerRevelation(){
         _catRevealObserver.unobserve(entry.target)
       }
     })
-  },{root:document.getElementById('cat-results'),rootMargin:'0px 0px -40px 0px',threshold:0.08})
+  // threshold 0 : un groupe de 10 pièces ou plus est plus haut que la zone
+  // de résultats sur téléphone, un seuil en % ne serait jamais atteint.
+  },{root:document.getElementById('cat-results'),rootMargin:'0px 0px -40px 0px',threshold:0})
   groupes.forEach(g=>_catRevealObserver.observe(g))
 }
 
