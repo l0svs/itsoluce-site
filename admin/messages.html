@@ -265,6 +265,17 @@ textarea.in{min-height:210px; resize:vertical; line-height:1.55;}
 .sig-note{color:var(--t3); font-size:11px; margin-top:5px;}
 .alerte-champ{background:rgba(178,94,9,.1); color:var(--w); border-radius:10px; padding:8px 11px; font-size:12.5px; margin-bottom:10px; display:none;}
 .info-transfert{background:var(--bg3); color:var(--t2); border-radius:10px; padding:8px 11px; font-size:12.5px; margin-bottom:10px;}
+/* ── Envoi programmé ── */
+.info-prog{display:flex; align-items:center; gap:8px; background:var(--ad); color:var(--t1); border-radius:10px; padding:9px 12px; font-size:13px; margin-bottom:10px;}
+.info-prog svg,.row .av.prog svg{width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; flex-shrink:0;}
+.info-prog.ko{background:rgba(200,54,44,.1); color:var(--d);}
+.row .av.prog{background:var(--ad); color:var(--a); display:flex; align-items:center; justify-content:center;}
+.row .ap.ko{color:var(--d);}
+.prog-rapide{display:flex; flex-wrap:wrap; gap:6px; padding:0 18px 12px;}
+.prog-rapide .chip.on{background:var(--a); border-color:var(--a); color:#fff;}
+.prog-champs{display:grid; grid-template-columns:1fr 1fr; gap:10px; padding:0 18px;}
+.prog-resume{margin:4px 18px 0; padding:10px 12px; border-radius:10px; background:var(--bg3); font-size:13px; color:var(--t1); line-height:1.45;}
+.prog-resume.ko{background:rgba(200,54,44,.1); color:var(--d);}
 .comp-bar{display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:12px; flex-wrap:wrap;}
 .comp-bar .gauche,.comp-bar .droite{display:flex; gap:8px; flex-wrap:wrap;}
 
@@ -422,6 +433,20 @@ setTimeout(function(){var v=document.getElementById('voile-nav');if(v)v.remove()
     <div class="pied"><button class="btn btn-secondary" onclick="fermerChoixDoc()">Annuler</button></div>
   </div>
 </div>
+<!-- Programmer l'envoi d'un mail -->
+<div class="modal-fond" id="progModal" onclick="if(event.target===this)fermerProgrammer()">
+  <div class="modal" style="max-width:440px;">
+    <h3>Programmer l'envoi</h3>
+    <p>Le mail part tout seul à l'heure choisie (heure de Bruxelles), même si l'ERP est fermé.</p>
+    <div class="prog-rapide" id="progRapide"></div>
+    <div class="prog-champs">
+      <div class="fg"><label for="progDate">Date</label><input class="in" type="date" id="progDate" oninput="majResumeProg()"/></div>
+      <div class="fg"><label for="progHeure">Heure</label><input class="in" type="time" id="progHeure" step="300" oninput="majResumeProg()"/></div>
+    </div>
+    <div class="prog-resume" id="progResume"></div>
+    <div class="pied" style="gap:8px;"><button class="btn btn-secondary" onclick="fermerProgrammer()">Annuler</button><button class="btn btn-primary" id="btnProgrammer" onclick="confirmerProgrammer()">Programmer</button></div>
+  </div>
+</div>
 <input type="file" id="fichiers" multiple style="display:none" onchange="ajouterFichiers(this)"/>
 
 <div class="toast" id="toast"></div>
@@ -521,6 +546,7 @@ const DOSSIERS=[
   {cle:'INBOX', nom:'Reçus'},
   {cle:'Sent',  nom:'Envoyés'},
   {cle:'brouillons', nom:'Brouillons'},
+  {cle:'programmes', nom:'Programmés'},
   {cle:'Junk',  nom:'Indésirables'},
   {cle:'Trash', nom:'Corbeille'}
 ]
@@ -540,6 +566,7 @@ let filtre=null
 let mails=[]
 let complet=false
 let brouillons=[]
+let programmes=[]          // mails programmés (table mail_programmes)
 let nonLus=0
 let selection=null        // id du mail ouvert
 let filCourant=[]         // mails de la conversation ouverte
@@ -680,6 +707,8 @@ async function chargerListe(silencieux){
     const {data,error}=await sb.from('mail_brouillons').select('*').order('updated_at',{ascending:false}).limit(200)
     if(error)throw new Error(error.message)
     brouillons=data||[]
+  }else if(dossier==='programmes'){
+    await chargerProgrammes(true)
   }else{
     const {data,error}=await sb.from('mails').select(COLONNES_LISTE)
       .eq('dossier',dossier).order('date_mail',{ascending:false,nullsFirst:false}).limit(PAGE_LISTE+1)
@@ -700,7 +729,7 @@ window.chargerPlus=async function(){
 
 /* ═══ Colonne des dossiers ═══ */
 function afficherDossiers(){
-  const n=c=>c==='INBOX'&&nonLus?`<small>${nonLus}</small>`:(c==='brouillons'&&brouillons.length?`<small>${brouillons.length}</small>`:'')
+  const n=c=>c==='INBOX'&&nonLus?`<small>${nonLus}</small>`:(c==='brouillons'&&brouillons.length?`<small>${brouillons.length}</small>`:(c==='programmes'&&programmes.length?`<small${programmes.some(p=>p.statut==='echec')?' style="background:var(--d);color:#fff"':''}>${programmes.length}</small>`:''))
   document.getElementById('dossiers').innerHTML=DOSSIERS.map(d=>
     `<button class="fold${d.cle===dossier?' on':''}" onclick="changerDossier('${d.cle}')">${d.nom}${n(d.cle)}</button>`).join('')
   document.getElementById('filtres').innerHTML=FILTRES.map(f=>
@@ -711,7 +740,7 @@ function afficherDossiers(){
   document.getElementById('segf').innerHTML=
     principal.map(c=>{const d=DOSSIERS.find(x=>x.cle===c);return `<button class="${c===dossier?'on':''}" onclick="changerDossier('${c}')">${d.nom}${c==='INBOX'&&nonLus?' · '+nonLus:''}</button>`}).join('')+
     `<label class="seg-sel${autre?' on':''}">${autre?autre.nom:'Plus'} ▾<select aria-label="Autres dossiers" onchange="changerDossier(this.value)" style="position:absolute;inset:0;opacity:0;width:100%;cursor:pointer;">
-      <option value="" disabled ${autre?'':'selected'}>Plus</option><option value="Junk" ${dossier==='Junk'?'selected':''}>Indésirables</option><option value="Trash" ${dossier==='Trash'?'selected':''}>Corbeille</option></select></label>`
+      <option value="" disabled ${autre?'':'selected'}>Plus</option><option value="programmes" ${dossier==='programmes'?'selected':''}>Programmés${programmes.length?' · '+programmes.length:''}</option><option value="Junk" ${dossier==='Junk'?'selected':''}>Indésirables</option><option value="Trash" ${dossier==='Trash'?'selected':''}>Corbeille</option></select></label>`
 }
 function afficherSynchro(){
   const el=document.getElementById('synchro')
@@ -755,6 +784,20 @@ window.afficherListe=function(){
       <div class="obj">${escHtml(b.objet||'(sans objet)')}</div><div class="ap">${escHtml(String(b.corps||'').replace(/\s+/g,' ').slice(0,120))}</div></div>
       <button type="button" class="suppr" title="Supprimer le brouillon" aria-label="Supprimer le brouillon" onclick="event.stopPropagation();supprimerBrouillon(${b.id})"><svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg></button></div>`).join('')
       :'<div class="vide-liste">Aucun brouillon.</div>'
+    afficherDossiers()
+    return
+  }
+  if(dossier==='programmes'){
+    const l=programmes.filter(b=>!q||[(b.a||[]).join(' '),b.objet,b.corps].some(v=>norm(v).includes(q)))
+    zone.innerHTML=l.length?l.map(b=>{
+      const etat=b.statut==='echec'?`<div class="ap ko">Échec : ${escHtml(b.erreur||'erreur inconnue')} · ouvre-le pour réessayer</div>`
+        :b.statut==='envoi'?'<div class="ap">Envoi en cours…</div>'
+        :`<div class="ap">Part ${escHtml(texteEnvoi(b.envoyer_le))}</div>`
+      return `<div class="row${redaction&&redaction.programme_id===b.id?' sel':''}" onclick="ouvrirProgramme(${b.id})">
+      <div class="av prog">${ICONE_HORLOGE}</div>
+      <div class="m"><div class="l1"><span class="nom">${escHtml((b.a||[]).join(', ')||'(sans destinataire)')}</span><span class="hr">${escHtml(heureCourte(b.envoyer_le))}</span></div>
+      <div class="obj">${escHtml(b.objet||'(sans objet)')}</div>${etat}</div></div>`}).join('')
+      :'<div class="vide-liste">Aucun mail programmé.<br>Dans un nouveau message, choisis « Programmer » à côté de « Envoyer ».</div>'
     afficherDossiers()
     return
   }
@@ -1066,7 +1109,7 @@ window.modeleRapide=function(i){
 
 /* ═══ Rédaction ═══ */
 function nouvelleRedaction(init){
-  redaction=Object.assign({a:'',cc:'',objet:'',corps:'',pieces:[],repondre_a_id:null,transfert_de_id:null,brouillon_id:null,indices:{},modele:null,titre:'Nouveau message'},init||{})
+  redaction=Object.assign({a:'',cc:'',objet:'',corps:'',pieces:[],repondre_a_id:null,transfert_de_id:null,brouillon_id:null,programme_id:null,indices:{},modele:null,titre:'Nouveau message'},init||{})
   selection=null
   afficherListe()
   vue('lecture')
@@ -1114,7 +1157,7 @@ function afficherRedaction(){
       <button class="retour" onclick="annulerRedaction()">‹ Annuler</button>
       <b style="font-size:15px;">${escHtml(r.titre)}</b>
       <span class="espace"></span>
-      <button type="button" class="btn btn-primary btn-sm" onclick="document.getElementById('btnEnvoyer').click()">Envoyer</button>
+      <button type="button" class="btn btn-primary btn-sm" onclick="document.getElementById('btnEnvoyer').click()">${r.programme_id?'Envoyer maintenant':'Envoyer'}</button>
     </div>
     <div class="lect-corps">
       <div class="grid2">
@@ -1122,6 +1165,7 @@ function afficherRedaction(){
         <div class="fg"><label>Objet</label><input class="in" id="c-objet" type="text" value="${escHtml(r.objet)}"/></div>
       </div>
       <div class="fg" id="fg-cc" style="${r.cc||r.ccOuvert?'':'display:none'}"><label>Cc</label><input class="in" id="c-cc" type="text" inputmode="email" autocomplete="off" placeholder="Séparer les adresses par une virgule" value="${escHtml(r.cc)}"/></div>
+      ${r.programme_id?`<div class="info-prog${r.statut_prog==='echec'?' ko':''}">${ICONE_HORLOGE}<span>${r.statut_prog==='echec'?`L'envoi prévu ${escHtml(texteEnvoi(r.envoyer_le))} a échoué : ${escHtml(r.erreur_prog||'erreur inconnue')}. Corrige si besoin, puis envoie ou reprogramme.`:`Envoi prévu <b>${escHtml(texteEnvoi(r.envoyer_le))}</b>. Tes modifications sont prises en compte quand tu cliques sur « Programmer ».`}</span></div>`:''}
       ${r.transfert_de_id?`<div class="info-transfert">Le message d'origine sera ajouté sous ton texte${r.nbPiecesOrigine?`, avec ses ${r.nbPiecesOrigine} pièce${r.nbPiecesOrigine>1?'s':''} jointe${r.nbPiecesOrigine>1?'s':''}`:''}.</div>`:''}
       <div class="fg"><label>Modèle</label><div class="chips">${reglages.modeles.map((t,i)=>`<button type="button" class="chip${r.modele===i?' on':''}" onclick="appliquerModele(${i})">${escHtml(t.nom)}</button>`).join('')}</div></div>
       <div class="alerte-champ" id="alerteChamps"></div>
@@ -1138,8 +1182,9 @@ function afficherRedaction(){
         </div>
         <div class="droite">
           ${r.brouillon_id?`<button type="button" class="btn btn-danger" onclick="supprimerBrouillon(${r.brouillon_id})">Supprimer le brouillon</button>`:''}
-          <button type="button" class="btn btn-secondary" id="btnBrouillon" onclick="enregistrerBrouillon()">Brouillon</button>
-          <button type="button" class="btn btn-primary" id="btnEnvoyer" onclick="envoyer()">Envoyer</button>
+          ${r.programme_id?`<button type="button" class="btn btn-danger" onclick="annulerProgramme(${r.programme_id})">Annuler l'envoi</button>`:`<button type="button" class="btn btn-secondary" id="btnBrouillon" onclick="enregistrerBrouillon()">Brouillon</button>`}
+          <button type="button" class="btn btn-secondary" id="btnProg" onclick="ouvrirProgrammer()">${ICONE_HORLOGE_BTN}${r.programme_id?'Changer l\'heure':'Programmer'}</button>
+          <button type="button" class="btn btn-primary" id="btnEnvoyer" onclick="envoyer()">${r.programme_id?'Envoyer maintenant':'Envoyer'}</button>
         </div>
       </div>
     </div>`
@@ -1286,6 +1331,126 @@ window.ouvrirBrouillon=function(id){
   const b=brouillons.find(x=>x.id===id); if(!b)return
   nouvelleRedaction({a:b.a,cc:b.cc,objet:b.objet,corps:b.corps,repondre_a_id:b.repondre_a_id,transfert_de_id:b.transfert_de_id,brouillon_id:b.id,titre:'Brouillon'})
 }
+/* ── Envoi programmé ──
+   Le mail est rangé dans la table mail_programmes (pièces jointes comprises).
+   Le serveur l'envoie à l'heure prévue, à la minute près, même ERP fermé,
+   par le même chemin qu'un envoi normal (SMTP OVH + copie dans Envoyés). */
+const ICONE_HORLOGE='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg>'
+const ICONE_HORLOGE_BTN='<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="margin-right:5px;vertical-align:-2px"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg>'
+const FUSEAU='Europe/Brussels'
+// Heure de Bruxelles ↔ instant réel, quel que soit le fuseau de l'appareil.
+function partiesBxl(dt){return Object.fromEntries(new Intl.DateTimeFormat('en-GB',{timeZone:FUSEAU,hourCycle:'h23',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}).formatToParts(dt).map(x=>[x.type,x.value]))}
+function bxlVersDate(d,h){
+  const [Y,M,D]=d.split('-').map(Number),[hh,mm]=h.split(':').map(Number)
+  const voulu=Date.UTC(Y,M-1,D,hh,mm);let t=voulu
+  for(let i=0;i<3;i++){const p=partiesBxl(new Date(t));t+=voulu-Date.UTC(+p.year,p.month-1,+p.day,+p.hour,+p.minute)}
+  return new Date(t)
+}
+function dateVersBxl(dt){const p=partiesBxl(dt);return {d:`${p.year}-${p.month}-${p.day}`,h:`${p.hour}:${p.minute}`}}
+function texteEnvoi(iso){return 'le '+new Date(iso).toLocaleString('fr-BE',{timeZone:FUSEAU,weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}).replace(/ (\d{2}):(\d{2})$/,' à $1:$2').replace(' à à ',' à ')}
+function heureCourte(iso){return new Date(iso).toLocaleString('fr-BE',{timeZone:FUSEAU,day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}
+async function chargerProgrammes(sansAffichage){
+  const {data,error}=await sb.from('mail_programmes').select('id,a,cc,objet,corps,envoyer_le,statut,erreur,repondre_a_id,transfert_de_id').order('envoyer_le',{ascending:true}).limit(200)
+  if(error){console.warn('mail_programmes',error.message);return}
+  programmes=data||[]
+  afficherDossiers()
+  if(!sansAffichage&&dossier==='programmes')afficherListe()
+}
+window.ouvrirProgramme=async function(id){
+  const {data:b,error}=await sb.from('mail_programmes').select('*').eq('id',id).maybeSingle()
+  if(error||!b){showToast(error?error.message:'Ce mail est déjà parti.','err');await chargerProgrammes();return}
+  const pieces=(Array.isArray(b.pieces)?b.pieces:[]).map(p=>({nom:p.nom,type:p.type,base64:p.base64,taille:Math.floor(String(p.base64||'').length*3/4)}))
+  nouvelleRedaction({a:(b.a||[]).join(', '),cc:(b.cc||[]).join(', '),objet:b.objet,corps:b.corps,pieces,repondre_a_id:b.repondre_a_id,transfert_de_id:b.transfert_de_id,
+    programme_id:b.id,envoyer_le:b.envoyer_le,statut_prog:b.statut,erreur_prog:b.erreur,titre:'Envoi programmé'})
+}
+let _progChoix=null
+function choixRapides(){
+  const now=new Date(),j=dateVersBxl(now)
+  const demain=dateVersBxl(new Date(now.getTime()+86400000)).d
+  const jourSem=new Date(j.d+'T12:00:00Z').getUTCDay() // 0 = dimanche
+  const lundi=dateVersBxl(new Date(now.getTime()+(((8-jourSem)%7)||7)*86400000)).d
+  const dans1h=dateVersBxl(new Date(Math.ceil((now.getTime()+3600000)/300000)*300000))
+  return [{lib:'Dans 1 heure',d:dans1h.d,h:dans1h.h},{lib:'Demain 8:00',d:demain,h:'08:00'},{lib:'Demain 13:00',d:demain,h:'13:00'},{lib:'Lundi 8:00',d:lundi,h:'08:00'}]
+}
+window.ouvrirProgrammer=function(){
+  lireChamps()
+  const r=redaction
+  const a=String(r.a).split(/[,;]/).map(norm).filter(Boolean)
+  if(!a.length){showToast('Indique un destinataire','err');return}
+  if(!r.objet.trim()){showToast("L'objet est vide",'err');return}
+  if(!r.corps.trim()){showToast('Le message est vide','err');return}
+  const reste=champsRestants(r.objet+' '+r.corps)
+  if(reste.length){showToast(`Complète d'abord : ${reste.join(', ')}`,'err');verifierChamps();return}
+  const ch=choixRapides()
+  document.getElementById('progRapide').innerHTML=ch.map((c,i)=>`<button type="button" class="chip" onclick="choixProg(${i})">${c.lib}</button>`).join('')
+  const depart=r.envoyer_le&&new Date(r.envoyer_le)>new Date()?dateVersBxl(new Date(r.envoyer_le)):ch[1]
+  document.getElementById('progDate').value=depart.d
+  document.getElementById('progHeure').value=depart.h
+  document.getElementById('progDate').min=dateVersBxl(new Date()).d
+  majResumeProg()
+  document.getElementById('progModal').classList.add('open')
+}
+window.choixProg=function(i){
+  const c=choixRapides()[i]
+  document.getElementById('progDate').value=c.d;document.getElementById('progHeure').value=c.h
+  majResumeProg()
+}
+window.fermerProgrammer=function(){document.getElementById('progModal').classList.remove('open')}
+// Contrôle de la date choisie : renvoie l'instant, ou un message d'erreur.
+function lireDateProg(){
+  const d=document.getElementById('progDate').value,h=document.getElementById('progHeure').value
+  if(!d||!h)return {err:'Choisis une date et une heure.'}
+  const dt=bxlVersDate(d,h)
+  if(isNaN(dt))return {err:'Date invalide.'}
+  if(dt.getTime()<Date.now()+60000)return {err:'Choisis un moment dans le futur (au moins 1 minute).'}
+  if(dt.getTime()>Date.now()+366*86400000)return {err:'Un an maximum.'}
+  return {dt}
+}
+window.majResumeProg=function(){
+  const r=lireDateProg(),el=document.getElementById('progResume')
+  const ch=choixRapides(),d=document.getElementById('progDate').value,h=document.getElementById('progHeure').value
+  document.querySelectorAll('#progRapide .chip').forEach((b,i)=>b.classList.toggle('on',ch[i].d===d&&ch[i].h===h))
+  el.className='prog-resume'+(r.err?' ko':'')
+  el.textContent=r.err||`Le mail partira ${texteEnvoi(r.dt.toISOString())}.`
+  document.getElementById('btnProgrammer').disabled=!!r.err
+}
+window.confirmerProgrammer=async function(){
+  const choix=lireDateProg();if(choix.err){majResumeProg();return}
+  lireChamps()
+  const r=redaction
+  const ligne={a:String(r.a).split(/[,;]/).map(norm).filter(Boolean),cc:String(r.cc||'').split(/[,;]/).map(norm).filter(Boolean),
+    objet:r.objet.trim(),corps:r.corps,repondre_a_id:r.repondre_a_id,transfert_de_id:r.transfert_de_id,
+    pieces:r.pieces.map(p=>({nom:p.nom,type:p.type,base64:p.base64})),...signatureEnvoi(),
+    envoyer_le:choix.dt.toISOString(),statut:'programme',erreur:null,updated_at:new Date().toISOString()}
+  const btn=document.getElementById('btnProgrammer');btn.disabled=true;btn.innerHTML='<span class="spin"></span>'
+  const res=r.programme_id
+    ?await sb.from('mail_programmes').update(ligne).eq('id',r.programme_id).in('statut',['programme','echec']).select('id')
+    :await sb.from('mail_programmes').insert(ligne).select('id')
+  btn.textContent='Programmer'
+  if(res.error||!res.data||!res.data.length){showToast(res.error?'Programmation : '+res.error.message:'Ce mail est déjà parti ou en cours d\'envoi.','err');btn.disabled=false;return}
+  if(r.brouillon_id){await sb.from('mail_brouillons').delete().eq('id',r.brouillon_id);brouillons=brouillons.filter(b=>b.id!==r.brouillon_id)}
+  fermerProgrammer()
+  showToast(`Programmé : ${texteEnvoi(ligne.envoyer_le)}`,'ok')
+  redaction=null
+  await chargerProgrammes(true)
+  await changerDossier('programmes')
+  if(estMobile())retourListe();else lectureVide()
+}
+window.annulerProgramme=async function(id){
+  if(!confirm("Annuler l'envoi programmé ?\nLe mail ne partira pas : il est remis dans les Brouillons (sans les pièces jointes)."))return
+  const {data:b}=await sb.from('mail_programmes').select('*').eq('id',id).in('statut',['programme','echec']).maybeSingle()
+  if(!b){showToast('Ce mail est déjà parti ou en cours d\'envoi.','err');await chargerProgrammes();return}
+  const {error:eb}=await sb.from('mail_brouillons').insert({a:(b.a||[]).join(', '),cc:(b.cc||[]).join(', '),objet:b.objet,corps:b.corps,repondre_a_id:b.repondre_a_id,transfert_de_id:b.transfert_de_id,updated_at:new Date().toISOString()})
+  if(eb){showToast('Annulation : '+eb.message,'err');return}
+  await sb.from('mail_programmes').delete().eq('id',id)
+  const {data}=await sb.from('mail_brouillons').select('*').order('updated_at',{ascending:false}).limit(200)
+  brouillons=data||[]
+  showToast("Envoi annulé : le mail est dans les Brouillons",'ok')
+  redaction=null
+  await chargerProgrammes(true)
+  afficherListe()
+  if(estMobile())retourListe();else lectureVide()
+}
 window.envoyer=async function(){
   lireChamps()
   const r=redaction
@@ -1298,20 +1463,28 @@ window.envoyer=async function(){
   if(reste.length){showToast(`Complète d'abord : ${reste.join(', ')}`,'err');verifierChamps();return}
   const btn=document.getElementById('btnEnvoyer')
   btn.disabled=true;btn.innerHTML='<span class="spin"></span> Envoi…'
+  // Mail programmé envoyé à la main : on le retire d'abord de la file, pour
+  // que l'envoi automatique ne le reparte pas une seconde fois.
+  if(r.programme_id){
+    const {data:pris,error:ep}=await sb.from('mail_programmes').update({statut:'envoi',updated_at:new Date().toISOString()}).eq('id',r.programme_id).in('statut',['programme','echec']).select('id')
+    if(ep||!pris||!pris.length){showToast(ep?ep.message:'Ce mail est déjà parti ou en cours d\'envoi.','err');btn.disabled=false;btn.textContent='Envoyer maintenant';await chargerProgrammes();return}
+  }
   try{
     const res=await appelMail({action:'envoyer',a,cc,objet:r.objet.trim(),corps:r.corps,
       repondre_a_id:r.repondre_a_id,transfert_de_id:r.transfert_de_id,
       pieces:r.pieces.map(p=>({nom:p.nom,type:p.type,base64:p.base64})),...signatureEnvoi()})
     if(r.brouillon_id)await sb.from('mail_brouillons').delete().eq('id',r.brouillon_id)
     brouillons=brouillons.filter(b=>b.id!==r.brouillon_id)
+    if(r.programme_id){await sb.from('mail_programmes').delete().eq('id',r.programme_id);await chargerProgrammes()}
     showToast(res.avertissement||`Envoyé à ${a.join(', ')}`,res.avertissement?'err':'ok')
     const retour=r.repondre_a_id
     redaction=null
     if(retour){await ouvrirMail(retour)}
     else{await changerDossier('Sent');if(estMobile())retourListe();else lectureVide()}
   }catch(e){
+    if(r.programme_id){await sb.from('mail_programmes').update({statut:'echec',erreur:String(e.message).slice(0,300)}).eq('id',r.programme_id);await chargerProgrammes()}
     showToast('Envoi : '+e.message,'err')
-    btn.disabled=false;btn.textContent='Envoyer'
+    btn.disabled=false;btn.textContent=r.programme_id?'Envoyer maintenant':'Envoyer'
   }
 }
 
@@ -1322,6 +1495,7 @@ await Promise.all([chargerListe(),compterNonLus(),chargerEtat()])
   const {data}=await sb.from('mail_brouillons').select('*').order('updated_at',{ascending:false}).limit(200)
   brouillons=data||[]
 }
+await chargerProgrammes(true)
 afficherDossiers()
 document.getElementById('ldr').style.display='none'
 app.style.display=''
@@ -1344,7 +1518,7 @@ if(!etat||!etat.derniere_synchro)synchroniser()
 // la page recharge la liste chaque minute et au retour sur l'onglet.
 async function rafraichir(){
   if(document.hidden)return
-  try{await Promise.all([chargerListe(true),compterNonLus(),chargerEtat()])}catch(e){console.warn(e)}
+  try{await Promise.all([chargerListe(true),compterNonLus(),chargerEtat(),dossier==='programmes'?null:chargerProgrammes(true)])}catch(e){console.warn(e)}
 }
 setInterval(rafraichir,60000)
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)rafraichir()})

@@ -242,6 +242,16 @@ body{font-family:'Inter',-apple-system,sans-serif;background:var(--bg);color:var
 .cs-note{font-size:11px;color:var(--t3);margin-top:4px;line-height:1.4;}
 .cat-opt-price-big .barre{font-size:13px;color:var(--t3);text-decoration:line-through;margin-left:6px;font-weight:500;}
 .cat-hint{font-size:12px;color:var(--t3);margin-top:10px;}
+.cat-sugg{position:absolute;left:0;right:0;top:calc(100% + 6px);background:var(--bg2);border:1px solid var(--ln2);border-radius:12px;box-shadow:0 14px 34px rgba(0,0,0,.16);z-index:60;overflow:hidden;display:none;}
+.cat-sugg.open{display:block;}
+.cat-sugg button{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;text-align:left;font-family:inherit;padding:10px 14px;cursor:pointer;color:var(--t1);font-size:14px;}
+.cat-sugg button+button{border-top:1px solid var(--ln);}
+.cat-sugg button.on,.cat-sugg button:hover{background:var(--ad);}
+.cat-sugg .nm{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.cat-sugg .nm small{color:var(--t3);font-size:12px;margin-left:6px;}
+.cat-sugg .nb{flex-shrink:0;font-size:11.5px;color:var(--t3);}
+.cat-sugg .aide{padding:7px 14px;font-size:11.5px;color:var(--t3);background:var(--bg3);}
+.cat-tape{color:var(--t3);}
 .cat-filters{margin-top:12px;position:relative;display:inline-block;}
 .cat-filter-btn{display:inline-flex;align-items:center;gap:8px;background:var(--bg2);border:1px solid var(--ln2);border-radius:99px;padding:9px 14px;cursor:pointer;font-family:inherit;transition:border-color .15s;}
 .cat-filter-btn:hover{border-color:var(--a);}
@@ -671,7 +681,8 @@ setTimeout(function(){var v=document.getElementById('voile-nav');if(v)v.remove()
       <div class="cat-search-zone">
         <div class="cat-search-big">
           <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-          <input type="text" id="catSearch" placeholder="Rechercher un modèle… ex : iPhone 13, Galaxy S23, iPad Air" oninput="catSearchDebounce()"/>
+          <input type="text" id="catSearch" placeholder="Modèle… ex : 13 pro max, s23, redmi note 12" oninput="catSearchDebounce()" onkeydown="catSuggTouche(event)" onfocus="afficherSuggestions()" onblur="setTimeout(fermerSuggestions,150)" autocomplete="off" autocapitalize="off" spellcheck="false" role="combobox" aria-autocomplete="list" aria-controls="catSugg" aria-expanded="false"/>
+          <div class="cat-sugg" id="catSugg" role="listbox"></div>
         </div>
         <div class="cat-client">
           <select id="catClient" onchange="choisirClientCat()" aria-label="Client avec un pack"><option value="">Client avec un pack (facultatif)</option></select>
@@ -875,24 +886,104 @@ function niveauAncien(p){
   if(c==='Battery'||c==='Integrated Circuit (IC)')return null
   return q==='Pulled'?'occasion':null
 }
-// Année de sortie, seulement pour les gammes dont la règle est sûre.
-// Modèle inconnu : null, et c'est le bouton qui décide.
+// Année de sortie, calculée par la règle de nommage de chaque gamme, sans
+// liste figée : un nouveau modèle (iPhone 18, Galaxy S26, Pixel 11…) est
+// reconnu tout seul le jour où Foneday le référence. Combinée au seuil de
+// ANS_ANCIEN ans compté depuis l'année en cours, chaque appareil devient
+// « ancien » automatiquement au fil des années.
+// Gamme ou modèle sans règle sûre : null, et c'est le bouton qui décide.
 function anneeSortie(q){
   const t=' '+String(q||'').toLowerCase().replace(/\s+/g,' ')+' '
+  const an=anneeBrute(t)
+  // Un nom qui donnerait une année future (règle de nommage changée par la
+  // marque) compte comme un appareil de l'année : jamais « ancien » à tort.
+  return an==null?null:Math.min(an,new Date().getFullYear())
+}
+function anneeBrute(t){
   let m
+  // Apple — iPhone N (depuis le 11) : sorti en 2008+N ; iPhone Ne : 2009+N.
   if(/iphone se/.test(t)){m=t.match(/se\s*\(?(20(?:16|20|22))/);return m?+m[1]:null}
   if(/iphone 6s/.test(t))return 2015
   if(/iphone x[sr]/.test(t))return 2018
   if(/iphone x\b/.test(t))return 2017
-  if(m=t.match(/iphone (\d{1,2})(e?)\b/)){const n=+m[1];if(m[2]==='e')return n===16?2025:null;const an={6:2014,7:2016,8:2017}[n]||(n>=11&&n<=17?2008+n:null);return /iphone 6s/.test(t)?2015:an}
-  if(m=t.match(/galaxy s(2[0134]) ?fe\b/))return {20:2020,21:2022,23:2023,24:2024}[m[1]]
-  if(/galaxy s\d{1,2} ?fe\b/.test(t))return null
-  if(m=t.match(/galaxy s(\d{1,2})\b/)){const n=+m[1];return n>=20&&n<=25?2000+n:n>=8&&n<=10?2009+n:null}
-  if(m=t.match(/galaxy a5([2-6])\b/))return 2019+(+m[1])
+  if(/iphone air\b/.test(t))return 2025
+  if(m=t.match(/iphone (\d{1,2})(e?)\b/)){const n=+m[1];if(m[2]==='e')return n>=16?2009+n:null;return {6:2014,7:2016,8:2017}[n]||(n>=11?2008+n:null)}
+  // Samsung — Galaxy S N (depuis le S20) : 2000+N ; S8 à S10 : 2009+N.
+  if(m=t.match(/galaxy s(\d{2}) ?fe\b/)){const n=+m[1];return n===21?2022:n>=20?2000+n:null}
+  if(m=t.match(/galaxy s(\d{1,2})\b/)){const n=+m[1];return n>=20?2000+n:n>=8&&n<=10?2009+n:null}
+  // Galaxy A3N / A5N (depuis A32 / A52) : 2019+N.
+  if(m=t.match(/galaxy a([35])(\d)s?\b/)){const n=+m[2];return n>=2?2019+n:null}
+  // Google — Pixel N (depuis le 6) : 2015+N ; Pixel Na : 2016+N.
+  if(m=t.match(/pixel (\d{1,2})(a?)\b/)){const n=+m[1];if(n<6)return null;return m[2]?2016+n:2015+n}
+  // Xiaomi — Redmi Note N (depuis la 10) : 2011+N.
+  if(m=t.match(/redmi note (\d{2})\b/)){const n=+m[1];return n>=10?2011+n:null}
   return null
 }
 let _modeAncien=null // null = automatique (selon l'année), true / false = choisi à la main
 let _infoAge=null
+// ─── RECHERCHE TOLÉRANTE D'APPAREIL ───
+// La liste des modèles vient de la base (fonction foneday_modeles : chaque
+// modèle cité dans « suitable_for », une seule fois). La saisie est comparée
+// mot à mot : ordre libre, mots collés (« iphone13 »), abréviations
+// (« ip 13 », « promax »), début de mot (« 13 pro m ») et une faute de frappe
+// par mot (« iphnoe », « samsumg »). Les nombres doivent être exacts, sauf le
+// dernier en cours de frappe : « 13 » ne trouve jamais un iPhone 12.
+// BEGIN_MATCHER
+const ALIAS_MOTS={ip:['iphone'],iph:['iphone'],ifone:['iphone'],promax:['pro','max'],pm:['pro','max'],sam:['samsung'],sams:['samsung'],ss:['samsung'],xiaomi:['xiaomi'],mi:['mi']}
+const MOTS_BRUIT=new Set(['5g','4g','3g','lte','nfc','wifi','gps','for','de','du','pour','ecran','batterie'])
+function motsRecherche(s){
+  const t=String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/\+/g,' plus ')
+  return t.match(/\d+g(?![a-z])|\d+(?:[.,]\d+)?|[a-z]+/g)||[]
+}
+function distanceMots(a,b,max){
+  if(Math.abs(a.length-b.length)>max)return max+1
+  const d=[];for(let i=0;i<=a.length;i++){d[i]=[i];for(let j=1;j<=b.length;j++)d[i][j]=i?0:j}
+  for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++){
+    const c=a[i-1]===b[j-1]?0:1
+    d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+c)
+    if(i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])d[i][j]=Math.min(d[i][j],d[i-2][j-2]+1)
+  }
+  return d[a.length][b.length]
+}
+function preparerModele(nom,marque,n){
+  const m=String(marque||'').replace(/^for\s+/i,'').trim()
+  const tous=motsRecherche(nom+' '+m)
+  const principaux=motsRecherche(String(nom).replace(/\([^)]*\)/g,' ')).filter(x=>!MOTS_BRUIT.has(x))
+  return {nom,marque:m,n:n||0,tous,principaux}
+}
+// Note d'un mot tapé face aux mots d'un modèle (0 = absent).
+function noteMot(q,mots,dernier){
+  const num=/^\d/.test(q)
+  let best=0
+  for(const w of mots){
+    let v=0
+    if(w===q)v=3
+    else if(num){if(dernier&&w.startsWith(q)&&/^\d/.test(w))v=2}
+    else if(w.startsWith(q)&&(dernier||q.length>=3))v=2.2
+    else if(q.length>=4&&!/^\d/.test(w)&&distanceMots(q,w,q.length>=7?2:1)<=(q.length>=7?2:1))v=1.5
+    if(v>best){best=v;if(v===3)break}
+  }
+  return best
+}
+function chercherModeles(saisie,modeles,max){
+  let q=[];for(const w of motsRecherche(saisie)){if(MOTS_BRUIT.has(w))continue;q.push(...(ALIAS_MOTS[w]||[w]))}
+  if(!q.length)return []
+  const res=[]
+  for(const m of modeles){
+    let total=0,ok=true,utilises=0
+    for(let i=0;i<q.length;i++){const v=noteMot(q[i],m.tous,i===q.length-1);if(!v){ok=false;break}total+=v}
+    if(!ok)continue
+    // Mots du modèle non tapés : « iphone 13 » passe avant « iPhone 13 Pro Max ».
+    const restants=m.principaux.filter(w=>!q.some(x=>w===x||w.startsWith(x)||(x.length>=4&&distanceMots(x,w,1)<=1))).length
+    res.push({m,note:Math.round((total-0.7*restants)*10)/10})
+  }
+  // À note égale : le nom le plus court, puis le modèle le mieux fourni.
+  res.sort((a,b)=>b.note-a.note||a.m.nom.length-b.m.nom.length||b.m.n-a.m.n)
+  return res.slice(0,max||8).map(r=>r.m)
+}
+// END_MATCHER
+let _modeles=[]   // liste des modèles (recherche tolérante) ; vide = ancienne recherche
+let _suggestions=[],_suggIdx=0
 
 // Info dernière synchro
 async function loadSyncInfo(){
@@ -930,7 +1021,9 @@ function animateCount(el,target,opts){
 let _resultatsActuels=[]
 let _filtreActif='all'
 let _qModelePrec=null
+let _seqRecherche=0
 let _qActuel=''
+let _qTape=''
 
 // Empeche "iPhone 15" de remonter aussi "iPhone 15 Plus/Pro/Pro Max" etc,
 // sauf si ce complement est explicitement demande dans la recherche.
@@ -1003,24 +1096,42 @@ async function rechercher(){
   results.innerHTML='<div class="cat-loading">Recherche en cours…</div>'
   // Recherche sur suitable_for + title + sku, limitee aux qualites retenues par Linton
   const QUALITES_RETENUES=['OEM-Equivalent','Service Pack','Pulled A','Refurbished']
-  if(qModele!==_qModelePrec){_modeAncien=null;_qModelePrec=qModele}
-  const annee=anneeSortie(qModele)
+  // Modèle reconnu par la recherche tolérante : on cherche CE modèle exact.
+  // Sinon (référence SKU, texte libre, liste pas encore chargée) : ancienne recherche.
+  const modele=qModele.length>=2&&_modeles.length
+    ?(_modeles.find(m=>m.nom.toLowerCase()===qModele.toLowerCase())||chercherModeles(qModele,_modeles,1)[0]||null):null
+  const cible=modele?modele.nom:qModele
+  if(cible!==_qModelePrec){_modeAncien=null;_qModelePrec=cible}
+  const annee=anneeSortie(cible)
   const ancienAuto=annee!=null&&(new Date().getFullYear()-annee)>=ANS_ANCIEN
   const ancien=_modeAncien??ancienAuto
-  _infoAge=qModele.length>=2?{annee,ancien,auto:_modeAncien==null}:null
+  const infoAge=qModele.length>=2?{annee,ancien,auto:_modeAncien==null}:null
+  const seq=++_seqRecherche
   const qualites=ancien?[...QUALITES_RETENUES,...QUALITES_ANCIEN]:QUALITES_RETENUES
   let query=sb.from('foneday_produits').select('*').in('quality',qualites)
-  if(qModele.length>=2){
-    query=query.or(`suitable_for.ilike.%${qModele}%,title.ilike.%${qModele}%,sku.ilike.%${qModele}%`)
+  if(modele){
+    query=query.ilike('suitable_for',`%${modele.nom.replace(/[%_\\]/g,'')}%`)
+  }else if(qModele.length>=2){
+    // Chaque mot tapé doit apparaître, dans n'importe quel ordre.
+    for(const w of qModele.split(/\s+/).map(x=>x.replace(/[,()%*\\"]/g,'')).filter(Boolean))
+      query=query.or(`suitable_for.ilike.%${w}%,title.ilike.%${w}%,sku.ilike.%${w}%`)
   }
   if(qualiteDetectee){
     query=query.eq('quality',qualiteDetectee)
   }
-  const {data:dataRaw,error}=await query.order('category').limit(500)
+  const {data:dataRaw,error}=await query.order('category').limit(1000)
+  // Une recherche plus récente est partie entre-temps : sa réponse fait foi.
+  if(seq!==_seqRecherche)return
+  _infoAge=infoAge
   // La politique de qualités et de catégories s'applique en premier et reste
   // inchangée : QUALITES_RETENUES côté requête, puis le modèle exact, puis les
   // exclusions par catégorie (FDX, Battery sans BMS, high capacity).
-  const dataPolitique=dataRaw?filtrerModeleExact(dataRaw,qModele).filter(r=>exclusionsQualite(r,ancien)):dataRaw
+  // Modèle reconnu : la pièce doit citer exactement ce modèle dans sa liste de
+  // compatibilité (« iPhone 13 Pro Max, iPhone 13 Pro, iPhone 13 » convient
+  // pour l'iPhone 13 ; « iPhone 13 Pro » seul ne convient pas).
+  const nomCible=modele?modele.nom.toLowerCase():''
+  const filtreModele=rows=>modele?rows.filter(r=>String(r.suitable_for||'').split(',').some(x=>x.trim().toLowerCase()===nomCible)):filtrerModeleExact(rows,qModele)
+  const dataPolitique=dataRaw?filtreModele(dataRaw).filter(r=>exclusionsQualite(r,ancien)):dataRaw
   // Le stock vient en dernier, une fois la politique appliquée : une pièce en
   // rupture ne peut être ni commandée ni promise au client, elle n'a donc rien
   // à faire dans les résultats.
@@ -1031,14 +1142,15 @@ async function rechercher(){
     // Deux écrans vides très différents : « ta recherche ne correspond à rien »
     // et « elle correspond, mais tout est en rupture ». Les confondre ferait
     // passer une recherche juste pour une recherche ratée.
-    results.innerHTML=nbRupture>0
-      ? `<div class="cat-empty"><div class="cat-empty-ico">📦</div><div class="cat-empty-title">Tout est en rupture pour "${escapeHtml(qRaw)}"</div><div>${nbRupture} variante${nbRupture>1?'s':''} correspond${nbRupture>1?'ent':''} à cette recherche, mais aucune n'est disponible chez Foneday aujourd'hui.</div></div>`
-      : `<div class="cat-empty"><div class="cat-empty-ico">🔍</div><div class="cat-empty-title">Aucun résultat pour "${escapeHtml(qRaw)}"</div><div>Essayez un autre modèle, une référence SKU, ou associez un mot de qualité (ex : iPhone 13 refurbished).</div></div>`
+    results.innerHTML=blocAge()+(nbRupture>0
+      ? `<div class="cat-empty"><div class="cat-empty-ico">📦</div><div class="cat-empty-title">Tout est en rupture pour "${escapeHtml(modele?modele.nom:qRaw)}"</div><div>${nbRupture} variante${nbRupture>1?'s':''} correspond${nbRupture>1?'ent':''} à cette recherche, mais aucune n'est disponible chez Foneday aujourd'hui.</div></div>`
+      : `<div class="cat-empty"><div class="cat-empty-ico">🔍</div><div class="cat-empty-title">Aucun résultat pour "${escapeHtml(qRaw)}"</div><div>Essayez un autre modèle, une référence SKU, ou associez un mot de qualité (ex : iPhone 13 refurbished).</div></div>`)
     filtersBar.style.display='none'
     return
   }
   _resultatsActuels=data
-  _qActuel=qRaw
+  _qActuel=modele?modele.nom+(qualiteDetectee?' · '+qualiteDetectee:''):qRaw
+  _qTape=modele&&modele.nom.toLowerCase()!==qModele.toLowerCase()?qRaw:''
   _filtreActif='all'
   renderFiltres()
   renderResults()
@@ -1239,7 +1351,7 @@ function renderResults(){
   window._catProduits={}
   const nomMarque=p=>(p.model_brand||'').replace(/^for\s+/i,'').trim()
   const plusieursMarques=new Set(data.map(nomMarque)).size>1
-  let html=blocAge()+`<div class="cat-count">${data.length} variante${data.length>1?'s':''} ${_filtreActif==='all'?'trouvée'+(data.length>1?'s':''):'dans « '+escapeHtml(_filtreActif)+' »'} pour "${escapeHtml(q)}"</div>`
+  let html=blocAge()+`<div class="cat-count">${data.length} variante${data.length>1?'s':''} ${_filtreActif==='all'?'trouvée'+(data.length>1?'s':''):'dans « '+escapeHtml(_filtreActif)+' »'} pour "${escapeHtml(q)}"${_qTape?` <span class="cat-tape">· tapé : « ${escapeHtml(_qTape)} »</span>`:''}</div>`
   // Pour chaque catégorie, trier par niveau puis prix
   Object.keys(groupes).sort().forEach(cle=>{
     let cardIdx=0
@@ -1403,12 +1515,52 @@ window.ajouterAuPanierFoneday=async function(sku,titre,btn){
 }
 
 window.catSearchDebounce=function(){
+  afficherSuggestions()
   clearTimeout(_timer)
   _timer=setTimeout(rechercher,350)
 }
-window.catSet=function(v){document.getElementById('catSearch').value=v;rechercher()}
+window.catSet=function(v){document.getElementById('catSearch').value=v;fermerSuggestions();rechercher()}
+// ─── Suggestions de modèles sous le champ ───
+window.afficherSuggestions=function(){
+  const box=document.getElementById('catSugg'),inp=document.getElementById('catSearch')
+  const q=inp.value.trim()
+  _suggestions=q&&_modeles.length?chercherModeles(q,_modeles,6):[]
+  // Modèle déjà choisi tel quel : rien à proposer.
+  if(!_suggestions.length||(_suggestions[0].nom.toLowerCase()===q.toLowerCase()&&_suggestions.length===1)){fermerSuggestions();return}
+  _suggIdx=0
+  box.innerHTML=_suggestions.map((m,i)=>`<button type="button" role="option" class="${i===0?'on':''}" onmousedown="event.preventDefault()" onclick="choisirSuggestion(${i})"><span class="nm">${escapeHtml(m.nom)}<small>${escapeHtml(m.marque)}</small></span><span class="nb">${m.n?m.n+' en stock':'rupture'}</span></button>`).join('')
+    +(window.matchMedia('(hover:hover)').matches?'<div class="aide">Entrée : choisir · ↑ ↓ : parcourir · Échap : fermer</div>':'')
+  box.classList.add('open');inp.setAttribute('aria-expanded','true')
+}
+window.fermerSuggestions=function(){
+  const box=document.getElementById('catSugg');if(!box)return
+  box.classList.remove('open');document.getElementById('catSearch').setAttribute('aria-expanded','false')
+}
+window.choisirSuggestion=function(i){
+  const m=_suggestions[i];if(!m)return
+  const inp=document.getElementById('catSearch')
+  inp.value=m.nom;fermerSuggestions();clearTimeout(_timer);rechercher()
+  if(window.matchMedia('(hover:none)').matches)inp.blur()
+}
+window.catSuggTouche=function(e){
+  const box=document.getElementById('catSugg'),ouvert=box.classList.contains('open')
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){
+    if(!ouvert)return
+    e.preventDefault()
+    _suggIdx=(_suggIdx+(e.key==='ArrowDown'?1:-1)+_suggestions.length)%_suggestions.length
+    box.querySelectorAll('button').forEach((b,i)=>b.classList.toggle('on',i===_suggIdx))
+  }else if(e.key==='Enter'){
+    e.preventDefault()
+    if(ouvert)choisirSuggestion(_suggIdx);else{clearTimeout(_timer);rechercher()}
+  }else if(e.key==='Escape')fermerSuggestions()
+}
 
 document.getElementById('cat-results').innerHTML=welcomeHtml()
+// Liste des modèles pour la recherche tolérante (sans bloquer la page).
+sb.rpc('foneday_modeles').then(({data,error})=>{
+  if(error||!Array.isArray(data)){console.warn('foneday_modeles',error&&error.message);return}
+  _modeles=data.map(x=>preparerModele(x[0],x[1],x[2]))
+}).catch(e=>console.warn('foneday_modeles',e))
 await loadSyncInfo()
 
 } catch(err){

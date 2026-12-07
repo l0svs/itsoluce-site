@@ -14,6 +14,9 @@
 //   - deplacer  : vers la Corbeille, les Reçus ou les Indésirables.
 //   - effacer   : suppression définitive (uniquement depuis la Corbeille).
 //   - piece     : renvoie le contenu d'une pièce jointe, à la demande.
+//   - programmes : envoie les mails programmés arrivés à échéance (table
+//                 mail_programmes). Lancée chaque minute par pg_cron, et
+//                 seulement quand un mail est dû.
 //
 //  SÉCURITÉ
 //   - Identifiants de la boîte : secrets Supabase OVH_MAIL_USER et
@@ -22,7 +25,8 @@
 //     accès à la page Messages (le propriétaire y a toujours accès).
 //   - Appel par pg_cron : en-tête x-mail-jeton, comparé au jeton stocké
 //     dans la table mail_jeton (illisible par les comptes de l'ERP). Ce
-//     jeton ne permet QUE la synchronisation.
+//     jeton ne permet QUE la synchronisation et l'envoi des mails programmés
+//     (écrits auparavant par un compte autorisé de la page Mails).
 // ═══════════════════════════════════════════════════════════
 
 import { Imap } from "./imap.ts";
@@ -502,6 +506,56 @@ async function actionPiece(c: Record<string, unknown>) {
   } finally { await imap.deconnexion(); }
 }
 
+// ── Mails programmés ────────────────────────────────────
+// Chaque mail dû est d'abord « réservé » (programme → envoi) par une mise à
+// jour conditionnelle : deux passages simultanés ne peuvent pas l'envoyer deux
+// fois. Envoyé : la ligne est effacée (le mail est dans « Envoyés »). Échec :
+// statut « echec » avec le motif, visible dans l'ERP, sans nouvel essai
+// automatique (pas de risque d'envoyer trois fois le même mail).
+type Programme = {
+  id: number; a: string[]; cc: string[]; objet: string; corps: string;
+  repondre_a_id: number | null; transfert_de_id: number | null; pieces: unknown;
+  signature_html: string | null; signature_texte: string | null;
+};
+async function actionProgrammes() {
+  const maintenant = new Date().toISOString();
+  // Envoi resté « en cours » plus de 15 minutes (fonction interrompue) : on ne
+  // sait pas si le mail est parti. On le signale au lieu de le renvoyer.
+  await db(`mail_programmes?statut=eq.envoi&updated_at=lt.${new Date(Date.now() - 15 * 60000).toISOString()}`, {
+    method: "PATCH",
+    body: JSON.stringify({ statut: "echec", erreur: "Envoi interrompu : vérifie dans « Envoyés » s'il est parti avant de le renvoyer.", updated_at: maintenant }),
+  });
+  const dus = await db(`mail_programmes?statut=eq.programme&envoyer_le=lte.${maintenant}&select=id&order=envoyer_le.asc&limit=5`) as { id: number }[];
+  let envoyes = 0, echecs = 0;
+  for (const { id } of dus) {
+    const pris = await db(`mail_programmes?id=eq.${id}&statut=eq.programme`, {
+      method: "PATCH",
+      headers: { Prefer: "return=representation" },
+      body: JSON.stringify({ statut: "envoi", updated_at: new Date().toISOString() }),
+    }) as Programme[];
+    const m = pris?.[0];
+    if (!m) continue; // pris entre-temps (envoi manuel depuis l'ERP)
+    try {
+      await actionEnvoyer({
+        a: m.a, cc: m.cc, objet: m.objet, corps: m.corps,
+        repondre_a_id: m.repondre_a_id, transfert_de_id: m.transfert_de_id,
+        pieces: m.pieces, signature_html: m.signature_html ?? "", signature_texte: m.signature_texte ?? "",
+      });
+      await db(`mail_programmes?id=eq.${id}`, { method: "DELETE" });
+      envoyes++;
+    } catch (e) {
+      const msg = e instanceof Error ? e.message : String(e);
+      console.error("programme", id, msg);
+      await db(`mail_programmes?id=eq.${id}`, {
+        method: "PATCH",
+        body: JSON.stringify({ statut: "echec", erreur: msg.slice(0, 300), updated_at: new Date().toISOString() }),
+      });
+      echecs++;
+    }
+  }
+  return { ok: true, envoyes, echecs };
+}
+
 // ── Point d'entrée ──────────────────────────────────────
 Deno.serve(async (req) => {
   const entetes = cors(req.headers.get("Origin"));
@@ -519,6 +573,7 @@ Deno.serve(async (req) => {
     // Tâche planifiée : synchronisation seulement.
     if (req.headers.get("x-mail-jeton") !== null) {
       if (!(await jetonCronValide(req))) return json({ error: "Jeton invalide" }, 401);
+      if (action === "programmes") return json(await actionProgrammes());
       if (action !== "synchro") return json({ error: "Action non autorisée" }, 403);
       return json(await actionSynchro());
     }
