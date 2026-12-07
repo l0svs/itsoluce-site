@@ -927,6 +927,7 @@ function anneeBrute(t){
   if(m=t.match(/redmi note (\d{2})\b/)){const n=+m[1];return n>=10?2011+n:null}
   return null
 }
+let _garderFiltre=false // vrai le temps d'une bascule de qualités (garde la catégorie)
 let _modeAncien=null // null = automatique (selon l'année), true / false = choisi à la main
 let _infoAge=null
 // ─── RECHERCHE TOLÉRANTE D'APPAREIL ───
@@ -1069,6 +1070,7 @@ function exclusionsQualite(row,ancien){
 }
 
 async function rechercher(){
+  const garderFiltre=_garderFiltre;_garderFiltre=false
   const qRaw=document.getElementById('catSearch').value.trim()
   const qLower=qRaw.toLowerCase()
   const results=document.getElementById('cat-results')
@@ -1160,7 +1162,9 @@ async function rechercher(){
   _resultatsActuels=data
   _qActuel=modele?modele.nom+(qualiteDetectee?' · '+qualiteDetectee:''):qRaw
   _qTape=modele&&modele.nom.toLowerCase()!==qModele.toLowerCase()?qRaw:''
-  _filtreActif='all'
+  // Bascule Qualités habituelles / Gammes économiques : on reste sur la
+  // catégorie choisie si elle a encore des pièces, sinon toutes.
+  if(!(garderFiltre&&_filtreActif!=='all'&&data.some(p=>(p.category||'Autre')===_filtreActif)))_filtreActif='all'
   renderFiltres()
   renderResults(true)
 }
@@ -1343,7 +1347,7 @@ function blocAge(){
   return `<div class="cat-age ${i.ancien?'ancien':''}"><div class="cat-age-txt">${txt}${i.auto?'':' <span style="color:var(--t3)">· choisi à la main</span>'}</div>
     <div class="cat-age-seg" role="group" aria-label="Qualités affichées"><button type="button" class="${i.ancien?'':'on'}" onclick="choisirModeAge(false)">Qualités habituelles</button><button type="button" class="${i.ancien?'on':''}" onclick="choisirModeAge(true)">+ Gammes économiques</button></div></div>`
 }
-window.choisirModeAge=function(v){_modeAncien=v;rechercher()}
+window.choisirModeAge=function(v){_modeAncien=v;_garderFiltre=true;rechercher()}
 // enHaut : nouvelle recherche ou autre catégorie, la liste repart du début
 // (sinon elle garde la position de défilement de la liste précédente).
 function renderResults(enHaut){
