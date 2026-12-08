@@ -155,13 +155,23 @@ Deno.serve(async (req) => {
   }
 
   try {
-    const { to, subject, html, pdfBase64, pdfName } = await req.json();
+    const { to, cc, subject, html, pdfBase64, pdfName } = await req.json();
 
     if (!to || !subject || !html) {
       return json({ error: "Champs manquants (to, subject, html requis)" }, 400);
     }
     if (typeof to !== "string" || !EMAIL_RE.test(to.trim())) {
       return json({ error: "Adresse destinataire invalide." }, 400);
+    }
+    // Copie facultative : même contrôle que le destinataire, 5 adresses maximum.
+    let copies: string[] = [];
+    if (cc !== undefined && cc !== null && cc !== "") {
+      const brut = Array.isArray(cc) ? cc : String(cc).split(/[,;]/);
+      copies = [...new Set(brut.map((x) => String(x).trim().toLowerCase()).filter(Boolean))]
+        .filter((x) => x !== to.trim().toLowerCase());
+      if (copies.length > 5) return json({ error: "Trop d'adresses en copie (5 maximum)." }, 400);
+      const fausse = copies.find((x) => !EMAIL_RE.test(x));
+      if (fausse) return json({ error: `Adresse en copie invalide : ${fausse}` }, 400);
     }
     if (typeof subject !== "string" || subject.length > MAX_SUBJECT) {
       return json({ error: "Sujet trop long." }, 400);
@@ -197,6 +207,7 @@ Deno.serve(async (req) => {
       subject: subject,
       html: html || "Veuillez trouver votre document en pièce jointe.",
     };
+    if (copies.length) emailBody.cc = copies;
 
     // Pièce jointe uniquement si elle est fournie
     if (pdfBase64) {

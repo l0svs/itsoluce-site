@@ -823,6 +823,7 @@ setTimeout(function(){var v=document.getElementById('voile-nav');if(v)v.remove()
     <div class="email-head"><span>Aperçu de l'email</span><button class="email-close" onclick="closeEmailModal()" aria-label="Fermer">×</button></div>
     <div class="email-body">
       <div class="fg"><label for="em-to">Destinataire</label><input type="email" id="em-to"/></div>
+      <div class="fg"><label for="em-cc">En copie <span style="font-weight:400;color:var(--muted,#6b7a8a)">(facultatif)</span></label><input type="text" id="em-cc" inputmode="email" autocomplete="off" placeholder="autre@exemple.be, plusieurs adresses séparées par une virgule"/></div>
       <div class="fg"><label for="em-subject">Objet</label><input type="text" id="em-subject"/></div>
       <div class="fg"><label for="em-body">Message</label><textarea id="em-body" rows="9"></textarea></div>
       <div class="email-attach">Pièce jointe : <span id="em-pdfname"></span> · la signature IT Soluce est ajoutée automatiquement à l'envoi.</div>
@@ -2185,6 +2186,7 @@ window.preparerEmail=async function(){
     const solde=Math.max(0,Number(courant.total||0)-acompte)
     _enAttente={doc:courant,pdfBase64,pdfName}
     document.getElementById('em-to').value=courant.client_email
+    document.getElementById('em-cc').value=''
     document.getElementById('em-subject').value=`Devis ${courant.numero} — IT Soluce`
     const lien=lienDevisEnLigne(courant)
     document.getElementById('em-body').value=alaLigne(
@@ -2208,13 +2210,20 @@ window.confirmerEnvoiEmail=async function(){
   const to=document.getElementById('em-to').value.trim()
   const subject=document.getElementById('em-subject').value.trim()
   if(!to){showToast('Le destinataire est requis','err');return}
+  // Copie : virgule, point-virgule ou espace comme séparateur ; le destinataire
+  // principal et les doublons sont retirés.
+  const cc=[...new Set(document.getElementById('em-cc').value.split(/[\s,;]+/).map(x=>x.trim().toLowerCase()).filter(Boolean))]
+    .filter(x=>x!==to.toLowerCase())
+  const ccInvalide=cc.find(x=>!/^[^\s@<>(),;:"]+@[^\s@<>(),;:"]+\.[^\s@<>(),;:"]{2,}$/.test(x))
+  if(ccInvalide){showToast('Adresse en copie invalide : '+ccInvalide,'err');document.getElementById('em-cc').focus();return}
+  if(cc.length>5){showToast('5 adresses en copie maximum','err');return}
   const btn=document.getElementById('confirmSendBtn')
   const htmlBtn=btn.innerHTML
   btn.disabled=true;btn.textContent='Envoi en cours…'
   try{
     const html=textToHtml(document.getElementById('em-body').value)+signatureHTML('complete')
     const {data:{session}}=await sb.auth.getSession()
-    const envoi=await envoyerMailERP({SB,jeton:session.access_token,to,subject,html,pdfBase64,pdfName,repli:'send-invoice'})
+    const envoi=await envoyerMailERP({SB,jeton:session.access_token,to,cc,subject,html,pdfBase64,pdfName,repli:'send-invoice'})
     if(envoi.avertissement)setTimeout(()=>showToast(envoi.avertissement,'err'),3600)
     // Les colonnes email_envoye et date_envoi n'existaient pas sur devis :
     // l'écriture échouait en silence et le statut ne passait jamais à « envoyé ».
@@ -2227,7 +2236,7 @@ window.confirmerEnvoiEmail=async function(){
     if(courant&&courant.id===f.id){Object.assign(courant,maj);chargerDansFormulaire(courant)}
     closeEmailModal();closePdf()
     majResume();renderCards()
-    showToast(`Devis ${f.numero} envoyé à ${to}`,'ok')
+    showToast(`Devis ${f.numero} envoyé à ${to}`+(cc.length?` (copie : ${cc.join(', ')})`:''),'ok')
   }catch(e){
     showToast('Erreur envoi : '+(e.message||e),'err')
   }finally{
