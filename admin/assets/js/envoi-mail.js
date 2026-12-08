@@ -10,7 +10,7 @@
  * Renvoie { via: 'ovh' | 'resend', avertissement }.
  */
 window.envoyerMailERP = async function (o) {
-  // o = { SB, jeton, to, subject, html, pdfBase64?, pdfName?, repli: 'send-invoice' | 'send-reminder' }
+  // o = { SB, jeton, to, cc?: string[], subject, html, pdfBase64?, pdfName?, repli: 'send-invoice' | 'send-reminder' }
   const entetes = { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + o.jeton };
   let raisonRepli = null;
   try {
@@ -18,7 +18,7 @@ window.envoyerMailERP = async function (o) {
       method: 'POST',
       headers: entetes,
       body: JSON.stringify({
-        action: 'envoyer_html', a: o.to, objet: o.subject, html: o.html,
+        action: 'envoyer_html', a: o.to, cc: o.cc || [], objet: o.subject, html: o.html,
         pieces: o.pdfBase64 ? [{ nom: o.pdfName || 'document.pdf', type: 'application/pdf', base64: o.pdfBase64 }] : []
       })
     });
@@ -33,6 +33,7 @@ window.envoyerMailERP = async function (o) {
   }
   console.warn('Envoi OVH impossible, repli sur Resend :', raisonRepli);
   const corps = { to: o.to, subject: o.subject, html: o.html };
+  if (o.cc && o.cc.length) corps.cc = o.cc;
   if (o.pdfBase64) { corps.pdfBase64 = o.pdfBase64; corps.pdfName = o.pdfName; }
   const res2 = await fetch(o.SB + '/functions/v1/' + o.repli, { method: 'POST', headers: entetes, body: JSON.stringify(corps) });
   const r2 = await res2.json().catch(() => ({}));

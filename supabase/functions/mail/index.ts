@@ -437,6 +437,8 @@ async function expedier(m: {
 async function actionEnvoyerHtml(c: Record<string, unknown>) {
   const a = listeAdresses(c.a, "À");
   if (!a.length) throw new ErreurClient("Indique au moins un destinataire.");
+  // Copie facultative (ex. devis envoyé aussi à un conjoint ou un comptable).
+  const cc = listeAdresses(c.cc, "Cc").filter((x) => !a.includes(x));
   const objet = String(c.objet ?? "").replace(/[\r\n]+/g, " ").trim();
   if (!objet) throw new ErreurClient("L'objet est vide.");
   if (objet.length > 300) throw new ErreurClient("Objet trop long (300 caractères maximum).");
@@ -446,7 +448,7 @@ async function actionEnvoyerHtml(c: Record<string, unknown>) {
   const pieces = lirePieces(c.pieces);
   const nomEntreprise = (await reglage("entreprise_nom")) || "IT Soluce";
   const corps = `<div style="font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.6;color:#12212e">${html}</div>`;
-  return await expedier({ nomEntreprise, a, cc: [], objet, texte: htmlVersTexte(html) + "\n", html: corps, pieces });
+  return await expedier({ nomEntreprise, a, cc, objet, texte: htmlVersTexte(html) + "\n", html: corps, pieces });
 }
 
 // ── Actions sur un mail ─────────────────────────────────
