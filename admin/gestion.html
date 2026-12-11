@@ -297,26 +297,6 @@ body{font-size:14px;}
 .toast.ok{border-color:rgba(26,138,82,.35); color:var(--ok);}
 .toast.err{border-color:rgba(200,54,44,.35); color:var(--d);}
 @media(max-width:900px){.toast{left:16px; right:16px; bottom:calc(84px + env(safe-area-inset-bottom)); max-width:none;}}
-.ed-drop{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin:10px 0 16px;padding:16px 18px;border:1.5px dashed var(--ln2);border-radius:14px;background:var(--bg3);transition:border-color .15s,background .15s}
-.ed-drop.over{border-color:var(--a);background:var(--ad)}
-.ed-drop b{display:block;font-size:14px;font-weight:600}.ed-drop span{font-size:12.5px;color:var(--t3)}
-.ed-res{margin:0 0 16px}
-.ed-chips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}
-.ed-chip{font-size:12px;font-weight:600;padding:5px 11px;border-radius:999px;background:var(--bg3);color:var(--t2)}
-.ed-chip.n{background:rgba(26,138,82,.12);color:var(--ok)}.ed-chip.m{background:var(--ad);color:var(--a)}.ed-chip.x{background:rgba(200,54,44,.11);color:var(--d)}.ed-chip.w{background:rgba(178,94,9,.12);color:var(--w)}
-.ed-msg{font-size:12.5px;line-height:1.5;color:var(--t2);margin:6px 0}
-.ed-msg.err{color:var(--d)}
-.ed-tbl{max-height:300px;overflow:auto;border:1px solid var(--ln);border-radius:12px;margin:8px 0 12px}
-.ed-tr{display:grid;grid-template-columns:88px 92px minmax(0,1fr) 120px;gap:10px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--ln);font-size:12.5px}
-.ed-tr:last-child{border-bottom:none}.ed-tr em{font-style:normal;color:var(--t3)}.ed-tr b{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.ed-acts{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin:6px 0 14px}
-.ed-chk{display:flex;gap:8px;align-items:flex-start;font-size:13px;margin:8px 0}
-.ed-sel{background:var(--bg2);border:1px solid var(--ln);border-radius:11px;padding:8px 10px;font-family:inherit;font-size:13px;color:var(--t1)}
-.ed-jour{padding:10px 17px 6px;font-size:11.5px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--t3);background:var(--bg3);border-bottom:1px solid var(--ln)}
-.ed-jour.auj{color:var(--a)}
-.ed-row .lrow-n em{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
-.ed-h{font-size:12.5px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--t2);width:64px;flex-shrink:0}
-@media(max-width:700px){.ed-tr{grid-template-columns:76px minmax(0,1fr);}.ed-tr .ed-c3,.ed-tr .ed-c4{grid-column:2}.ed-h{width:52px}}
 .lrow{display:flex; align-items:center; gap:14px; padding:13px 17px; border-bottom:1px solid var(--ln); cursor:pointer; transition:background .12s;}
 .lrow:last-child{border-bottom:none;}
 .lrow:hover{background:var(--bg3);}
@@ -759,9 +739,6 @@ setTimeout(function(){var v=document.getElementById('voile-nav');if(v)v.remove()
         <div class="sn-group">Pilotage</div>
         <button class="sn-item" data-sec="businessplan" onclick="showSec(this)"><svg viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>Business plan</button>
 
-        <div class="sn-group">Réseaux sociaux</div>
-        <button class="sn-item" data-sec="editorial" onclick="showSec(this)"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><path d="M8 15h5"/></svg>Calendrier éditorial<span class="cnt" id="cnt-editorial"></span></button>
-
         <div class="sn-group">Activité</div>
         <button class="sn-item active" data-sec="prestations" onclick="showSec(this)"><svg viewBox="0 0 24 24"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>Prestations<span class="cnt" id="cnt-prestations"></span></button>
         <button class="sn-item" data-sec="fournisseurs" onclick="showSec(this)"><svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>Fournisseurs<span class="cnt" id="cnt-fournisseurs"></span></button>
@@ -808,42 +785,6 @@ setTimeout(function(){var v=document.getElementById('voile-nav');if(v)v.remove()
               <div class="row"><div class="row-l"><b>Avis Google visés</b></div><div class="row-f"><input type="number" min="0" step="1" id="s-bp-avis-obj" data-cle="bp_obj_avis" placeholder="ex : 10"/></div></div>
               <div class="row"><div class="row-l"><b>Avis Google actuels</b><em>À recopier depuis ta fiche Google</em></div><div class="row-f"><input type="number" min="0" step="1" id="s-bp-avis" data-cle="bp_avis_google" placeholder="ex : 4"/></div></div>
             </div>
-          </section>
-
-          <!-- ── CALENDRIER ÉDITORIAL (réseaux sociaux) ── -->
-          <section class="sec large" id="sec-editorial">
-            <h1 class="sec-title">Calendrier éditorial</h1>
-            <p class="sec-desc">Importe le fichier Excel du mois : chaque publication apparaît dans le Planning et sur le tableau de bord, avec le réseau, l'heure et le texte à publier.<br>
-              Réimporter une nouvelle version met les publications à jour, sans doublon. Ce que tu as marqué « publié » le reste.</p>
-            <div class="card ed-imp">
-              <div class="card-lbl">Importer un fichier</div>
-              <div class="ed-drop" id="ed-drop">
-                <input type="file" id="ed-file" accept=".xlsx,.xlsm,.xls" hidden onchange="edChoisir(this.files[0])"/>
-                <div><b>Glisse ici le fichier Excel</b><span>ou</span></div>
-                <button type="button" class="btn btn-primary" onclick="document.getElementById('ed-file').click()">Choisir le fichier</button>
-              </div>
-              <div id="ed-apercu"></div>
-            </div>
-            <div class="card" id="ed-cal" hidden>
-              <div class="card-lbl">Dans le calendrier de ton iPhone</div>
-              <p style="font-size:13.5px;color:var(--t2);line-height:1.55;margin:0 0 12px;">Un calendrier à part, « IT Soluce · Publications », avec chaque publication à son heure (ou sur la journée), les réseaux et le texte à publier. Il se met à jour tout seul après chaque import ; tu peux l'afficher ou le masquer sans toucher à tes rendez-vous.</p>
-              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;">
-                <a class="btn btn-primary" id="ed-cal-iphone" href="#" style="display:inline-flex;">Ajouter au calendrier de l'iPhone</a>
-                <button class="btn btn-secondary" type="button" onclick="copierCalPub()">Copier le lien</button>
-              </div>
-            </div>
-            <div class="sec-bar">
-              <div class="srch-wrap"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-                <input type="search" id="q-ed" placeholder="Rechercher un sujet, un texte…" oninput="renderEditorial()"/></div>
-              <div class="segf" id="seg-ed">
-                <button class="on" data-v="avenir" onclick="filtreEd(this)">À venir</button>
-                <button data-v="retard" onclick="filtreEd(this)">En retard</button>
-                <button data-v="publie" onclick="filtreEd(this)">Publiées</button>
-                <button data-v="" onclick="filtreEd(this)">Toutes</button>
-              </div>
-              <select id="ed-reseau" class="ed-sel" onchange="renderEditorial()" aria-label="Réseau"><option value="">Tous les réseaux</option></select>
-            </div>
-            <div class="liste" id="liste-ed"></div>
           </section>
 
           <!-- ── PRESTATIONS ── -->
@@ -1215,7 +1156,7 @@ setTimeout(function(){var v=document.getElementById('voile-nav');if(v)v.remove()
                 <button class="btn btn-secondary" type="button" onclick="copierAgenda()">Copier le lien</button>
                 <button class="btn btn-secondary" type="button" onclick="regenererAgenda()">Régénérer le lien</button>
               </div>
-              <p style="font-size:12.5px;color:var(--t3);line-height:1.55;margin:12px 0 0;">Les publications des réseaux sociaux ont leur propre calendrier : Gestion › Calendrier éditorial.<br>Google Agenda : sur ordinateur, « Autres agendas » › « + » › « À partir de l'URL », puis colle le lien.</p>
+              <p style="font-size:12.5px;color:var(--t3);line-height:1.55;margin:12px 0 0;">Google Agenda : sur ordinateur, « Autres agendas » › « + » › « À partir de l'URL », puis colle le lien.</p>
             </div>
           </section>
 
@@ -2055,118 +1996,6 @@ document.addEventListener('visibilitychange',()=>{
 })
 
 /** Appelée par showSec() à chaque changement de section. */
-/* ── Calendrier éditorial ─────────────────────────────────────
-   Import du fichier Excel (aperçu avant enregistrement), liste des
-   publications. Lecture et fiche : admin/assets/js/editorial.js (ED). */
-let _ed=[],_fEd='avenir',_edImport=null
-async function loadEditorial(){
-  ED.css()
-  // Lien d'abonnement : même jeton secret que l'agenda des rendez-vous (Gestion › Intégrations).
-  sb.rpc('agenda_jeton_lire',{p_regenerer:false}).then(({data,error})=>{
-    if(error||!data)return
-    const url=SB+'/functions/v1/agenda-ics?quoi=publications&t='+data
-    window._calPub=url
-    document.getElementById('ed-cal-iphone').href=url.replace(/^https:/,'webcal:')
-    document.getElementById('ed-cal').hidden=false
-  })
-  const {data,error}=await sb.from('editorial').select('*').order('date_pub',{ascending:true}).limit(5000)
-  if(error)throw error
-  _ed=(data||[]).sort(ED.tri)
-  const codes=new Set();_ed.forEach(p=>(p.reseaux_codes||[]).forEach(c=>codes.add(c)))
-  const sel=document.getElementById('ed-reseau'),v=sel.value
-  sel.innerHTML='<option value="">Tous les réseaux</option>'+Object.keys(ED.RESEAUX).filter(k=>codes.has(k)).map(k=>`<option value="${k}">${ED.RESEAUX[k].l}</option>`).join('')+(_ed.some(ED.estTache)?'<option value="tache">Tournages et tâches</option>':'')
-  sel.value=[...sel.options].some(o=>o.value===v)?v:''
-  renderEditorial()
-}
-window.copierCalPub=async function(){
-  try{await navigator.clipboard.writeText(window._calPub||'');showToast('Lien copié','ok')}catch(e){showToast('Copie impossible','err')}
-}
-window.filtreEd=function(b){_fEd=b.dataset.v;document.querySelectorAll('#seg-ed button').forEach(x=>x.classList.toggle('on',x===b));renderEditorial()}
-window.renderEditorial=function(){
-  const q=norm(document.getElementById('q-ed').value.trim()),res=document.getElementById('ed-reseau').value,a=ED.auj()
-  const retard=_ed.filter(p=>ED.etat(p).cle==='retard').length
-  majCompteur('editorial',retard||_ed.filter(p=>p.date_pub===a&&!p.publie_le).length,retard>0)
-  let l=_ed.slice()
-  if(_fEd==='avenir')l=l.filter(p=>p.date_pub>=a)
-  else if(_fEd==='retard')l=l.filter(p=>ED.etat(p).cle==='retard')
-  else if(_fEd==='publie')l=l.filter(p=>p.publie_le)
-  if(res==='tache')l=l.filter(ED.estTache);else if(res)l=l.filter(p=>(p.reseaux_codes||[]).includes(res))
-  if(q)l=l.filter(p=>[p.sujet,p.description,p.reseaux,p.type_contenu,p.serie,p.a_faire,p.ref].some(x=>norm(x).includes(q)))
-  if(_fEd==='publie')l.reverse()
-  const box=document.getElementById('liste-ed')
-  if(!l.length){box.innerHTML=`<div class="vide-l"><h4>${_ed.length?'Aucune publication ne correspond':'Aucune publication pour le moment'}</h4><p>${_ed.length?'Change de filtre ou vide la recherche.':'Importe le fichier Excel du calendrier éditorial ci-dessus.'}</p></div>`;return}
-  let html='',jour=null
-  l.forEach(p=>{
-    if(p.date_pub!==jour){jour=p.date_pub;const d=ED.DATE_LONGUE(jour);html+=`<div class="ed-jour ${jour===a?'auj':''}">${escHtml(jour===a?"Aujourd'hui · "+d:d)}</div>`}
-    const e=ED.etat(p)
-    html+=`<div class="lrow ed-row ${p.publie_le?'off':''}" onclick="voirEd(${Number(p.id)})">
-      <span class="ed-h">${escHtml(ED.heureLbl(p).length>5?'Journée':ED.heureLbl(p)||'—')}</span>
-      <div class="lrow-n"><b>${escHtml(p.sujet)}</b><em>${ED.badges(p)}${escHtml(p.type_contenu||'')}</em></div>
-      <span class="ed-st ${e.cls}">${escHtml(e.libelle)}</span></div>`
-  })
-  box.innerHTML=html
-}
-window.voirEd=function(id){const p=_ed.find(x=>x.id===id);if(p)ED.ouvrir(p,{sb,apres:()=>renderEditorial()})}
-
-// Import : lecture du fichier → aperçu (nouvelles, modifiées, inchangées, retirées, erreurs) → enregistrement.
-{const z=document.getElementById('ed-drop')
- z.addEventListener('dragover',e=>{e.preventDefault();z.classList.add('over')})
- z.addEventListener('dragleave',()=>z.classList.remove('over'))
- z.addEventListener('drop',e=>{e.preventDefault();z.classList.remove('over');if(e.dataTransfer.files[0])edChoisir(e.dataTransfer.files[0])})}
-window.edChoisir=async function(file){
-  const box=document.getElementById('ed-apercu')
-  document.getElementById('ed-file').value=''
-  if(!file)return
-  box.innerHTML='<div class="ed-msg">Lecture du fichier…</div>'
-  let r
-  try{r=await ED.lireFichier(file)}catch(err){box.innerHTML=`<div class="ed-msg err">Fichier refusé : ${escHtml(err.message||err)}.</div>`;_edImport=null;return}
-  if(!r.lignes.length){box.innerHTML=`<div class="ed-msg err">Aucune publication lisible dans « ${escHtml(r.fichier)} ».</div>`+r.erreurs.map(x=>`<div class="ed-msg err">Ligne ${x.ligne} : ${escHtml(x.message)}</div>`).join('');_edImport=null;return}
-  // Comparaison avec ce qui est déjà en base : par ID, et sur la période couverte par le fichier.
-  const debut=r.lignes[0].date_pub,fin=r.lignes[r.lignes.length-1].date_pub
-  const {data:exist,error}=await sb.from('editorial').select('*').or(`ref.in.(${r.lignes.map(l=>'"'+l.ref.replace(/"/g,'')+'"').join(',')}),and(date_pub.gte.${debut},date_pub.lte.${fin})`).limit(5000)
-  if(error){box.innerHTML=`<div class="ed-msg err">Lecture du calendrier actuel impossible : ${escHtml(error.message)}</div>`;return}
-  const parRef=new Map((exist||[]).map(p=>[p.ref,p]))
-  const nouvelles=[],modifiees=[],identiques=[]
-  r.lignes.forEach(l=>{const p=parRef.get(l.ref);if(!p)nouvelles.push(l);else if(ED.egal(l,p))identiques.push(l);else modifiees.push(l)})
-  const refs=new Set(r.lignes.map(l=>l.ref))
-  const retirees=(exist||[]).filter(p=>!refs.has(p.ref)&&p.date_pub>=debut&&p.date_pub<=fin)
-  _edImport={...r,nouvelles,modifiees,identiques,retirees,debut,fin}
-  const ligne=(l,t,cls)=>`<div class="ed-tr"><em>${escHtml(l.date_pub.split('-').reverse().join('/'))}</em><span>${ED.badges(l)}</span><b class="ed-c3" title="${escHtml(l.sujet)}">${escHtml(l.sujet)}</b><span class="ed-c4"><span class="ed-chip ${cls}">${t}</span></span></div>`
-  const dF=s=>s.split('-').reverse().join('/')
-  box.innerHTML=`<div class="ed-res">
-    <div class="ed-msg">« <b>${escHtml(r.fichier)}</b> » · feuille « ${escHtml(r.feuille)} » · ${r.lignes.length} publication${r.lignes.length>1?'s':''} du ${dF(debut)} au ${dF(fin)}</div>
-    <div class="ed-chips"><span class="ed-chip n">${nouvelles.length} nouvelle${nouvelles.length>1?'s':''}</span><span class="ed-chip m">${modifiees.length} modifiée${modifiees.length>1?'s':''}</span><span class="ed-chip">${identiques.length} inchangée${identiques.length>1?'s':''}</span>${retirees.length?`<span class="ed-chip w">${retirees.length} absente${retirees.length>1?'s':''} du fichier</span>`:''}${r.erreurs.length?`<span class="ed-chip x">${r.erreurs.length} ligne${r.erreurs.length>1?'s':''} ignorée${r.erreurs.length>1?'s':''}</span>`:''}</div>
-    ${r.avertissements.map(a=>`<div class="ed-msg">${escHtml(a)}</div>`).join('')}
-    ${r.erreurs.map(x=>`<div class="ed-msg err">Ligne ${x.ligne} ignorée : ${escHtml(x.message)}</div>`).join('')}
-    ${nouvelles.length+modifiees.length+retirees.length?`<div class="ed-tbl">${nouvelles.map(l=>ligne(l,'Nouvelle','n')).join('')}${modifiees.map(l=>ligne(l,'Modifiée','m')).join('')}${retirees.map(l=>ligne(l,'Absente du fichier','w')).join('')}</div>`:'<div class="ed-msg">Rien de nouveau : le calendrier est déjà à jour avec ce fichier.</div>'}
-    ${retirees.length?`<label class="ed-chk"><input type="checkbox" id="ed-retirer" ${retirees.some(p=>p.publie_le)?'':'checked'}><span>Retirer du calendrier les ${retirees.length} publication${retirees.length>1?'s':''} de cette période absente${retirees.length>1?'s':''} du nouveau fichier${retirees.some(p=>p.publie_le)?' (attention : certaines sont déjà marquées publiées)':''}</span></label>`:''}
-    <div class="ed-acts"><button class="btn btn-secondary" onclick="edAnnuler()">Annuler</button>${nouvelles.length+modifiees.length+retirees.length?`<button class="btn btn-primary" id="ed-ok" onclick="edImporter()">Importer</button>`:''}</div></div>`
-}
-window.edAnnuler=function(){_edImport=null;document.getElementById('ed-apercu').innerHTML=''}
-window.edImporter=async function(){
-  const I=_edImport;if(!I)return
-  const b=document.getElementById('ed-ok');b.disabled=true;b.textContent='Import…'
-  const maintenant=new Date().toISOString()
-  // publie_le n'est jamais envoyé : ce qui est marqué publié dans l'ERP le reste.
-  const lignes=[...I.nouvelles,...I.modifiees].map(l=>{const o={};['ref',...ED.CHAMPS].forEach(c=>o[c]=l[c]??null);o.fichier=I.fichier;o.importe_le=maintenant;o.maj_le=maintenant;return o})
-  try{
-    for(let i=0;i<lignes.length;i+=200){
-      const {error}=await sb.from('editorial').upsert(lignes.slice(i,i+200),{onConflict:'ref'})
-      if(error)throw error
-    }
-    let retirees=0
-    const chk=document.getElementById('ed-retirer')
-    if(I.retirees.length&&chk&&chk.checked){
-      const {error}=await sb.from('editorial').delete().in('id',I.retirees.map(p=>p.id))
-      if(error)throw error
-      retirees=I.retirees.length
-    }
-    showToast(`Calendrier importé : ${I.nouvelles.length} nouvelle${I.nouvelles.length>1?'s':''}, ${I.modifiees.length} modifiée${I.modifiees.length>1?'s':''}${retirees?`, ${retirees} retirée${retirees>1?'s':''}`:''}`,'ok')
-    _edImport=null;document.getElementById('ed-apercu').innerHTML=''
-    await loadEditorial()
-  }catch(err){showToast('Import interrompu : '+(err.message||err),'err');b.disabled=false;b.textContent='Importer'}
-}
-
 window.chargerSection=async function(id){
   // Business plan : rechargé à chaque ouverture, pour refléter les dernières factures.
   if(id==='businessplan'){try{await loadBusinessPlan()}catch(err){showToast('Erreur de chargement : '+(err.message||err),'err')}return}
@@ -2180,7 +2009,6 @@ window.chargerSection=async function(id){
     else if(id==='fournisseurs')await loadFournisseurs()
     else if(id==='commandes')await loadCommandes()
     else if(id==='garanties')await loadGaranties()
-    else if(id==='editorial')await loadEditorial()
     else if(id==='integrations')await loadAgenda()
     else if(id==='absence')majAbsence()
   }catch(err){
@@ -3273,7 +3101,6 @@ document.addEventListener('click',function(e){
 })
 </script>
 <script src="/admin/assets/js/mail-modeles.js?v=20261130"></script>
-<script src="/admin/assets/js/editorial.js?v=20261201"></script>
 <script src="/admin/assets/js/protection.js?v=20261206"></script>
 <script src="/admin/assets/js/signature-mail.js?v=20261117"></script>
 <script src="/admin/assets/js/admin-palette.js?v=20261116"></script>
