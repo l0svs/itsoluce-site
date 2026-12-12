@@ -665,7 +665,9 @@ html{scroll-behavior:smooth;}
 .pl .m{display:flex;flex-direction:column;gap:5px}
 .pl .m .v{display:flex;align-items:baseline;gap:7px}.pl .m .v b{font-size:17px;font-variant-numeric:tabular-nums;letter-spacing:-.3px}.pl .m .v span{font-size:11.5px;color:var(--t3)}
 .pl .bar{height:6px;border-radius:99px;background:#eef2f6;overflow:hidden}.pl .bar i{display:block;height:100%;border-radius:99px}
-.pl .ac{display:flex;gap:6px;justify-content:flex-end}
+.pl .ac{display:flex;gap:6px;justify-content:flex-end;align-items:center}
+.pl .clrw{display:flex;align-items:center;gap:8px;margin-top:6px;font-size:12px;color:var(--t2)}
+.pl .clrw select{padding:5px 8px;border-radius:8px;border:1px solid var(--ln2);background:var(--bg2);color:var(--t1);font:inherit;font-size:12.5px;cursor:pointer;max-width:180px}
 .pl .ac button{padding:6px 10px;border-radius:8px;font:inherit;font-size:12px;font-weight:500;cursor:pointer;border:1px solid var(--ln2);background:var(--bg2);color:var(--t2);white-space:nowrap}
 .pl .ac button.p{border-color:#bfdbfe;background:#eff6ff;color:#1d4ed8}
 .hint{font-size:11px;color:#b45309}
@@ -1568,9 +1570,34 @@ function tech(p){const t=p.title||'',x=[]
   const m=t.match(/\b(LTPO|LTPS)\b/i);if(m)x.push(m[1].toUpperCase())
   if(/calibrated used|\bused\b/i.test(t))x.push('calibrée')
   if(/^fdx/i.test(t))x.unshift(t.match(/^FDX \w+/i)[0])
+  const lot=t.match(/\b(\d+)\s*pieces\b/i);if(lot&&+lot[1]>1)x.push('Lot de '+lot[1])
+  if(/soldering required/i.test(t))x.push('à souder')
   return x.join(' · ')}
 const techSans=p=>{const t=tech(p),q=(p.quality||'').toLowerCase();return t.toLowerCase().startsWith(q)?t.slice(q.length).replace(/^ · /,''):t}
 window._selQ=window._selQ||{}
+/* ─── Couleurs : Foneday a une référence par couleur pour la même pièce.
+   Même qualité, même prix et même titre hors couleur : une seule ligne,
+   la couleur se choisit dans la ligne (+ Stock, Panier et dossier suivent ce choix). */
+const MOTS_COUL=new Set(COULEURS.source.match(/\(([^)]*)\)/)[1].split('|'))
+const MOD_COUL=['light','dark','space','rose','alpine','sierra','pacific']
+const COUL_FR={black:'Noir',white:'Blanc',silver:'Argent',gold:'Or',graphite:'Graphite',lavender:'Lavande',cream:'Crème',red:'Rouge',green:'Vert',blue:'Bleu',orange:'Orange',purple:'Violet',pink:'Rose',yellow:'Jaune',grey:'Gris',gray:'Gris',titanium:'Titane',natural:'Naturel',desert:'Désert',teal:'Bleu sarcelle',ultramarine:'Outremer',midnight:'Minuit',starlight:'Lumière stellaire',violet:'Violet',navy:'Bleu marine',mint:'Menthe',bronze:'Bronze',copper:'Cuivre',beige:'Beige',lime:'Citron vert',burgundy:'Bordeaux'}
+const PHR_FR={'light blue':'Bleu clair','dark blue':'Bleu foncé','sky blue':'Bleu ciel','space gray':'Gris sidéral','space grey':'Gris sidéral','black titanium':'Titane noir','white titanium':'Titane blanc','natural titanium':'Titane naturel','desert titanium':'Titane désert','blue titanium':'Titane bleu','rose gold':'Or rose','deep purple':'Violet intense','light green':'Vert clair','light pink':'Rose clair'}
+function couleurDe(t){const w=String(t||'').split(/\s+/),est=x=>MOTS_COUL.has(x.toLowerCase())
+  for(let i=0;i<w.length;i++){let j=i
+    while(j<w.length&&(est(w[j])||(MOD_COUL.includes(w[j].toLowerCase())&&j+1<w.length&&est(w[j+1]))))j++
+    if(j>i)return{i,j,txt:w.slice(i,j).join(' ')}}
+  return null}
+function couleurFr(c){const k=c.toLowerCase();if(PHR_FR[k])return PHR_FR[k]
+  const m=k.split(/\s+/);return m.length===1&&COUL_FR[k]?COUL_FR[k]:c.replace(/\b\w/g,x=>x.toUpperCase())}
+function fusionCouleurs(L){const out=[],idx={}
+  for(const x of L){const c=couleurDe(x.p.title),nom=c?couleurFr(c.txt):''
+    const k=c?[x.p.quality,x.achat,x.px,String(x.p.title).split(/\s+/).filter((_,i)=>i<c.i||i>=c.j).join(' ').toLowerCase()].join('|'):null
+    if(k&&idx[k]){idx[k].cl.push({sku:x.p.sku,nom});continue}
+    const v={...x,cl:c?[{sku:x.p.sku,nom}]:[]};out.push(v);if(k)idx[k]=v}
+  return out}
+window._clr=window._clr||{}
+window.choisirCouleur=function(rep,sku){window._clr[rep]=sku}
+window.skuLigne=function(btn){const s=btn.closest('.pl').querySelector('select.clr');return s?s.value:btn.closest('.ac').dataset.sku}
 window.choisirPiece=function(cle,sku){window._selQ[cle]=sku;renderResults()}
 function renderResults(enHaut){
   const results=document.getElementById('cat-results')
@@ -1581,14 +1608,15 @@ function renderResults(enHaut){
   const casClient=CLIENT_CAT?droitPack(packDuClient(CLIENT_CAT.id)):null
   const voirPacks=!!CLIENT_CAT||document.getElementById('catSimuler')?.checked
   const modele=_qActuel,pro=/\bpro\b/i.test(modele)
-  let html=`<div class="cat-count">${data.length} pièce${data.length>1?'s':''} pour "${escapeHtml(modele)}"</div>`
+  let html='',nLignes=0
   Object.keys(groupes).sort((a,b)=>a.startsWith('Display')?-1:b.startsWith('Display')?1:a.localeCompare(b)).forEach(cle=>{
     const g=groupes[cle],type=typeReparation(g[0]),ref=refMarche(type,g[0]),R=ref.R
-    const L=g.map(p=>{const achat=Number(p.prix_achat)||0;return{p,achat,cout:r2(achat+fraisLivraison())}})
+    let L=g.map(p=>{const achat=Number(p.prix_achat)||0;return{p,achat,cout:r2(achat+fraisLivraison())}})
     const pg=prixBase(ref,L.map(x=>x.cout),Math.max(...L.map(x=>x.achat)))
     L.forEach(x=>{const pp=prixPiece(pg,x.cout,ref);x.px=pp.prix;x.etat=pp.etat
       x.marge=r2(x.px-x.cout);x.niv=niveauMarge(x.marge);window._prixReparation[x.p.sku]=x.px;window._catProduits[x.p.sku]=x.p})
     L.sort((a,b)=>b.marge-a.marge) // tri d'affichage : de la plus rentable à la moins rentable
+    L=fusionCouleurs(L);nLignes+=L.length // une ligne par pièce, la couleur se choisit dans la ligne
     // Aucune pièce n'est choisie d'office : c'est toi qui choisis.
     const sel=L.find(x=>x.p.sku===window._selQ[cle])||null
     const maxM=Math.max(1,...L.map(x=>x.marge))
@@ -1621,7 +1649,7 @@ function renderResults(enHaut){
         ${sel&&L.length>1?`<div class="rg">De <b>${eurN(L[L.length-1].marge)}</b> à <b>${eurN(L[0].marge)}</b> selon la pièce choisie.</div>`:''}
         ${enPerte?`<div class="rg">${enPerte} pièce${enPerte>1?'s':''} sous ${MARGE_MIN} € de marge.</div>`:''}
         ${sel?.etat==='hors'?`<div class="rg" style="color:var(--c-rouge);margin-top:6px">${mSel<0?'À perte au prix du marché.':`Moins de ${MARGE_MIN} € de marge au prix du marché.`}</div>`:''}
-        ${CLIENT_CAT&&sel?`<div class="cta"><button class="btn-cl" onclick="creerDossierClientCat('${escapeJs(sel.p.sku)}',this)">Créer le dossier de ${escapeHtml(CLIENT_CAT.nom||'')} · ${eurN(pc??vente)}</button></div>`:''}
+        ${CLIENT_CAT&&sel?`<div class="cta"><button class="btn-cl" onclick="creerDossierClientCat((window._clr||{})['${escapeJs(sel.p.sku)}']||'${escapeJs(sel.p.sku)}',this)">Créer le dossier de ${escapeHtml(CLIENT_CAT.nom||'')} · ${eurN(pc??vente)}</button></div>`:''}
       </div>
      </div>
      <div class="pl-h"><span></span><span>Pièce</span><span>Coût</span><span>Ta marge</span><span>Rentabilité</span><span></span></div>
@@ -1629,19 +1657,20 @@ function renderResults(enHaut){
       return `<div class="pl ${x===sel?'on':''} ${x.etat==='hors'?'hors':''}" onclick="choisirPiece('${escapeJs(cle)}','${escapeJs(x.p.sku)}')">
         <span class="rd"></span>
         <div class="q"><div class="n"><span class="nv ${n}">${escapeHtml(NIVEAU_LABEL[n]||n)}</span>${escapeHtml(x.p.quality||'')}</div>
-          <div class="tc">${escapeHtml(tech(x.p)||'Réf. '+x.p.sku)}${pro&&type.cle==='ecran'&&/ltps/i.test(x.p.title)?' · <span class="hint">modèle Pro : prends plutôt la version LTPO</span>':''}</div>
+          <div class="tc">${escapeHtml([tech(x.p),x.cl.length>1?x.cl.length+' couleurs':x.cl.length===1?x.cl[0].nom:''].filter(Boolean).join(' · ')||'Réf. '+x.p.sku)}${pro&&type.cle==='ecran'&&/ltps/i.test(x.p.title)?' · <span class="hint">modèle Pro : prends plutôt la version LTPO</span>':''}</div>
+          ${x.cl.length>1?`<div class="clrw" onclick="event.stopPropagation()"><span>Couleur</span><select class="clr" aria-label="Couleur" onchange="choisirCouleur('${escapeJs(x.p.sku)}',this.value)">${x.cl.map(c=>`<option value="${escapeHtml(c.sku)}" ${(window._clr[x.p.sku]||x.p.sku)===c.sku?'selected':''}>${escapeHtml(c.nom)}</option>`).join('')}</select></div>`:''}
           ${x.etat==='ajuste'?`<div class="pxp">Prix client ${eurN(x.px)}</div>`:x.etat==='hors'?`<div class="pxp hors">Hors prix du marché · ${eurN(x.px)} maximum</div>`:''}</div>
         <div class="ct">${eurN(x.achat)}<small>+ ${eurN(fraisLivraison())} livraison</small></div>
         <div class="m"><div class="v"><b style="color:${NIV[x.niv][1]}">${x.marge>=0?'+':''}${eurN(x.marge)}</b><span>${Math.round(x.marge/x.px*100)} %</span></div><div class="bar"><i style="width:${w}%;background:${NIV[x.niv][1]}"></i></div></div>
         <div class="lv"><span class="lvl ${x.niv}">${NIV[x.niv][0]}</span></div>
-        <div class="ac" onclick="event.stopPropagation()"><button class="p" onclick="ajouterAuStock('${escapeJs(x.p.sku)}')">+ Stock</button><button onclick="ajouterAuPanierFoneday('${escapeJs(x.p.sku)}','${escapeJs(x.p.title||'')}',this)">Panier</button></div>
+        <div class="ac" data-sku="${escapeHtml(x.p.sku)}" onclick="event.stopPropagation()"><button class="p" onclick="ajouterAuStock(skuLigne(this))">+ Stock</button><button onclick="const s=skuLigne(this);ajouterAuPanierFoneday(s,(window._catProduits[s]||{}).title||'',this)">Panier</button></div>
       </div>`}).join('')}
      <div class="rp-f">${R?`<span>iServices <b>${eurN(R)}</b> (${escapeHtml(ref.nom)}) − ${Math.round(POSITION*100)} % = <b>${eurN(sous9(R*(1-POSITION)))}</b></span>`
        :ref.est?`<span>Estimation : ${escapeHtml(ref.nom)} <b>${eurN(ref.est)}</b> − ${Math.round(POSITION*100)} % = <b>${eurN(sous9(ref.est*(1-POSITION)))}</b></span>`
        :`<span>Grille actuelle sur la pièce la plus chère</span>`}<span>Marge minimale : <b>${MARGE_MIN} €</b> par pièce</span><span>Prix ajustés : <b>${L.filter(x=>x.etat==='ajuste').length}</b></span><span>Hors prix du marché : <b>${L.filter(x=>x.etat==='hors').length}</b></span></div>
     </section>`
   })
-  results.innerHTML=html
+  results.innerHTML=`<div class="cat-count">${nLignes} pièce${nLignes>1?'s':''} pour "${escapeHtml(modele)}"${nLignes!==data.length?` · ${data.length} références avec les couleurs`:''}</div>`+html
   if(enHaut)remonterResultats()
 }
 window.ongletCat=function(v){
