@@ -109,9 +109,6 @@ body{font-size:14px;}
 
 .page-head{padding:26px 28px 0; display:flex; align-items:flex-end; justify-content:space-between; gap:14px; flex-wrap:wrap; flex-shrink:0;}
 .ph-left h1{font-size:27px; font-weight:600; letter-spacing:-.03em; color:var(--t1);}
-.ph-resume{font-size:13.5px; color:var(--t2); margin-top:4px;}
-.ph-resume b{color:var(--t1); font-weight:600;}
-.ph-resume .alerte{color:var(--w); font-weight:600;}
 .ph-right{display:flex; gap:8px; flex-wrap:wrap;}
 
 .btn{display:inline-flex; align-items:center; justify-content:center; gap:7px; border:none; cursor:pointer; font-family:inherit; border-radius:980px; padding:9px 17px; font-size:13px; font-weight:500; line-height:1.2; transition:.15s;}
@@ -686,7 +683,6 @@ setTimeout(function(){var v=document.getElementById('voile-nav');if(v)v.remove()
       <div class="page-head">
         <div class="ph-left">
           <h1>Stock</h1>
-          <p class="ph-resume" id="ph-resume">—</p>
         </div>
         <div class="ph-right">
           <button class="btn btn-secondary" onclick="exportCSV()"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>Exporter</button>
@@ -1068,6 +1064,8 @@ function controle(p){
     if(r.statut!=='rendu')continue
     const fin=new Date(r.date_fin||r.created_at)
     if(ok&&fin<=ok)continue
+    // Pièce déjà sortie du stock par le dossier (passage « Prêt ») : rien à vérifier.
+    if(r.stock_decremente===true)continue
     const decomptee=allFact.some(f=>f.reparation_id===r.id&&!['brouillon','annulee'].includes(f.statut)
       &&(Array.isArray(f.lignes)?f.lignes:[]).some(l=>Number(l.stock_id)===p.id))
     if(!decomptee)return r
@@ -1095,7 +1093,7 @@ async function charger(){
   const [st,fo,re,co,fa]=await Promise.all([
     sb.from('stock').select('*',{count:'exact'}).order('nom').limit(5000),
     sb.from('fournisseurs').select('id,nom,actif,frais_livraison,franco,delai_livraison').order('nom'),
-    sb.from('reparations').select('id,numero,client_nom,appareil,modele,statut,pieces,date_fin,created_at').order('created_at',{ascending:false}).limit(3000),
+    sb.from('reparations').select('id,numero,client_nom,appareil,modele,statut,pieces,date_fin,created_at,stock_decremente').order('created_at',{ascending:false}).limit(3000),
     sb.from('commandes_pieces').select('*').order('created_at',{ascending:false}).limit(3000),
     sb.from('factures').select('reparation_id,statut,lignes').not('reparation_id','is',null).limit(5000)
   ])
@@ -1126,24 +1124,10 @@ function renderAll(){
   renderSide()
 }
 
-// ── Résumé en une phrase ──
+// ── Compteur du menu (réserve à racheter + pièces à vérifier) ──
 function majResume(){
-  const c={client:0,sans:0,reserve:0,epuisee:0}
-  allStock.forEach(p=>c[classe(p)]++)
-  const immob=allStock.filter(p=>classe(p)==='sans').reduce((a,p)=>a+num(p.quantite)*num(p.prix_achat),0)
   const racheter=allStock.filter(p=>p.usage==='reserve'&&etatReserve(p)!=='ok').length
   const verif=allStock.filter(p=>classe(p)==='sans'&&controle(p)).length
-  const enRoute=allCmd.filter(x=>['commandee','expediee'].includes(x.statut)).length
-  const b=[]
-  if(!allStock.length&&!enRoute){document.getElementById('ph-resume').innerHTML='Aucune pièce référencée pour le moment.';majBadge(0);return}
-  b.push(`<b>${c.client}</b> pièce${c.client>1?'s':''} pour un client`)
-  b.push(`<b>${c.sans}</b> en stock sans dossier (${eur(immob)})`)
-  b.push(`<b>${c.reserve}</b> consommable${c.reserve>1?'s':''} suivi${c.reserve>1?'s':''}`)
-  if(enRoute)b.push(`<b>${enRoute}</b> commande${enRoute>1?'s':''} en cours`)
-  if(racheter)b.push(`<span class="alerte">${racheter} à racheter</span>`)
-  if(verif)b.push(`<span class="alerte">${verif} à vérifier</span>`)
-  if(!racheter&&!verif)b.push('aucune alerte')
-  document.getElementById('ph-resume').innerHTML=b.join(' · ')
   majBadge(racheter+verif)
 }
 function majBadge(n){
@@ -1496,8 +1480,9 @@ window.lierCommande=async function(cmdId,btn){
   btn.disabled=true
   const {error}=await sb.from('commandes_pieces').update({reparation_id:Number(v),updated_at:new Date().toISOString()}).eq('id',cmdId)
   if(error){btn.disabled=false;showToast('Erreur : '+error.message,'err');return}
-  const c=allCmd.find(x=>x.id===cmdId),r=repDe(Number(v))
-  if(c)c.reparation_id=Number(v)
+  const r=repDe(Number(v))
+  // Rechargement : le statut du dossier a pu changer (en attente de la pièce).
+  try{await charger()}catch(e){const c=allCmd.find(x=>x.id===cmdId);if(c)c.reparation_id=Number(v)}
   renderAll()
   showToast(`Commande rattachée à ${r?r.numero:'ce dossier'}`,'ok')
 }
