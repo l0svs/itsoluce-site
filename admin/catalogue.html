@@ -618,6 +618,126 @@ html{scroll-behavior:smooth;}
   #pageBody{flex:none !important;overflow:visible !important;}
   .cat-results{flex:none !important;overflow:visible !important;}
 }
+/* ── Maquette v4 : un prix client, tu choisis la pièce ── */
+.fr-tabs{display:inline-flex;background:var(--bg3);border:1px solid var(--ln2);border-radius:10px;padding:3px;gap:2px;flex-shrink:0}
+.fr-tabs button{border:0;background:none;padding:7px 14px;border-radius:7px;font:inherit;font-size:13px;font-weight:500;color:var(--t2);cursor:pointer;white-space:nowrap}
+.fr-tabs button.on{background:var(--bg2);color:var(--t1);box-shadow:0 1px 2px rgba(16,24,40,.08),0 0 0 1px rgba(16,24,40,.04)}
+.rp{background:var(--bg2);border:1px solid var(--ln2);border-radius:20px;margin-bottom:24px;box-shadow:0 1px 2px rgba(16,24,40,.04),0 12px 32px -18px rgba(16,24,40,.12);overflow:hidden}
+.rp-top{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--ln)}
+.rp-l{padding:22px 26px}
+.rp-k{display:flex;align-items:center;gap:8px;font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--t3)}
+.rp-k .cat{background:var(--bg3);color:var(--t2);border-radius:6px;padding:2px 7px;letter-spacing:.04em}
+.rp-t{font-size:15px;font-weight:600;margin:10px 0 2px;color:var(--t2)}
+.rp-px{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.rp-px b{font-size:52px;font-weight:750;letter-spacing:-2px;line-height:1.05;color:var(--t1)}
+.rp-vs{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;color:#047857;background:#ecfdf5;border:1px solid #d1fae5;border-radius:99px;padding:4px 10px}
+.rp-vs.n{color:var(--t2);background:var(--bg3);border-color:var(--ln2)}
+.rp-pk{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
+.rp-pk div{border:1px solid var(--ln2);border-radius:10px;padding:7px 11px;min-width:128px}
+.rp-pk div.on{border-color:#2563eb;background:rgba(37,99,235,.05)}
+.rp-pk span{display:block;font-size:11px;color:var(--t3)}
+.rp-pk b{font-size:15px}
+.rp-r{padding:22px 26px;background:linear-gradient(180deg,#f8fafc,#f1f5f9);border-left:1px solid var(--ln);display:flex;flex-direction:column;justify-content:center}
+.rp-r .t{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--t3)}
+.rp-r .pc{font-size:14px;font-weight:600;margin-top:4px}
+.rp-r .mg{display:flex;align-items:baseline;gap:10px;margin-top:6px}
+.rp-r .mg b{font-size:40px;font-weight:750;letter-spacing:-1.4px;line-height:1}
+.rp-r .mg span{font-size:13px;color:var(--t2);font-weight:600}
+.rp-g{height:8px;border-radius:99px;background:#e2e8f0;margin:12px 0 8px;position:relative;overflow:hidden}
+.rp-g i{position:absolute;left:0;top:0;bottom:0;border-radius:99px}
+.rp-r .rg{font-size:12px;color:var(--t2)}
+.rp-r .cta{margin-top:12px}
+.lvl{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:650;border-radius:99px;padding:2px 9px;white-space:nowrap}
+.lvl:before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.lvl.l4{color:#047857;background:#ecfdf5}.lvl.l3{color:#15803d;background:#f0fdf4}.lvl.l2{color:#b45309;background:#fffbeb}.lvl.l1{color:#b91c1c;background:#fef2f2}
+.pl-h{display:grid;grid-template-columns:28px 1.6fr 110px 1.5fr 130px 150px;gap:14px;padding:12px 26px 8px;font-size:10.5px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--t3)}
+.pl{display:grid;grid-template-columns:28px 1.6fr 110px 1.5fr 130px 150px;gap:14px;align-items:center;padding:12px 26px;border-top:1px solid var(--ln);cursor:pointer;transition:background .12s}
+.pl:hover{background:#f8fafc}
+.pl.on{background:rgba(37,99,235,.05);box-shadow:inset 3px 0 0 #2563eb}
+.pl .rd{width:18px;height:18px;border-radius:50%;border:2px solid #cbd5e1;display:flex;align-items:center;justify-content:center}
+.pl.on .rd{border-color:#2563eb}.pl.on .rd:after{content:"";width:8px;height:8px;border-radius:50%;background:#2563eb}
+.pl .q{display:flex;flex-direction:column;gap:3px;min-width:0}
+.pl .q .n{display:flex;align-items:center;gap:7px;flex-wrap:wrap;font-weight:600;font-size:13.5px}
+.pl .q .tc{font-size:12px;color:var(--t2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nv{font-size:10.5px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;border-radius:5px;padding:1px 6px}
+.nv.oled_souple,.nv.oled_rigide{color:#0369a1;background:#e0f2fe}.nv.recommande{color:#1d4ed8;background:#dbeafe}.nv.recommande_plus,.nv.occasion{color:#6d28d9;background:#ede9fe}.nv.premium{color:#b45309;background:#fef3c7}.nv.eco{color:#047857;background:#d1fae5}.nv.a_valider{color:var(--t2);background:var(--bg3)}
+.pl .ct{font-size:13px;font-variant-numeric:tabular-nums}.pl .ct small{display:block;font-size:11px;color:var(--t3)}
+.pl .m{display:flex;flex-direction:column;gap:5px}
+.pl .m .v{display:flex;align-items:baseline;gap:7px}.pl .m .v b{font-size:17px;font-variant-numeric:tabular-nums;letter-spacing:-.3px}.pl .m .v span{font-size:11.5px;color:var(--t3)}
+.pl .bar{height:6px;border-radius:99px;background:#eef2f6;overflow:hidden}.pl .bar i{display:block;height:100%;border-radius:99px}
+.pl .ac{display:flex;gap:6px;justify-content:flex-end}
+.pl .ac button{padding:6px 10px;border-radius:8px;font:inherit;font-size:12px;font-weight:500;cursor:pointer;border:1px solid var(--ln2);background:var(--bg2);color:var(--t2);white-space:nowrap}
+.pl .ac button.p{border-color:#bfdbfe;background:#eff6ff;color:#1d4ed8}
+.hint{font-size:11px;color:#b45309}
+.rp-f{display:flex;flex-wrap:wrap;gap:6px 22px;padding:12px 26px;border-top:1px solid var(--ln);background:var(--bg3);font-size:12px;color:var(--t2)}
+.rp-f b{color:var(--t1)}
+.btn-cl{width:100%;padding:10px 14px;border-radius:10px;border:0;background:#2563eb;color:#fff;font:inherit;font-weight:600;font-size:13px;cursor:pointer}
+/* Veille */
+#veille{flex:1;overflow-y:auto;padding:14px 24px 24px}
+.vk{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.vk>div{background:var(--bg2);border:1px solid var(--ln2);border-radius:16px;padding:15px 18px;box-shadow:0 1px 2px rgba(16,24,40,.04)}
+.vk .l{font-size:11px;color:var(--t3);text-transform:uppercase;letter-spacing:.06em;font-weight:600}
+.vk .v{font-size:28px;font-weight:750;letter-spacing:-.9px;margin-top:2px}
+.vk .s{font-size:11.5px;color:var(--t3)}
+.vg{display:grid;grid-template-columns:1fr 340px;gap:16px;align-items:start}
+.vc{background:var(--bg2);border:1px solid var(--ln2);border-radius:18px;overflow:hidden;box-shadow:0 1px 2px rgba(16,24,40,.04)}
+.vc h3{font-size:14px;padding:15px 20px;border-bottom:1px solid var(--ln);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}
+.vc h3 span{font-weight:400;color:var(--t3);font-size:12px}
+.vt{width:100%;border-collapse:collapse}
+.vt th{font-size:10.5px;text-align:left;color:var(--t3);font-weight:600;padding:10px 16px;border-bottom:1px solid var(--ln);text-transform:uppercase;letter-spacing:.06em;background:var(--bg3)}
+.vt td{padding:12px 16px;border-bottom:1px solid var(--ln);vertical-align:middle}
+.vt tr:last-child td{border-bottom:0}
+.vt .n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.vt .rg{display:flex;align-items:center;gap:8px;font-size:12.5px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.vt .rg .tr{flex:1;min-width:90px;height:6px;border-radius:99px;background:linear-gradient(90deg,#f59e0b,#10b981)}
+.vs{padding:16px 20px;display:flex;flex-direction:column;gap:15px}
+.vf label{display:block;font-size:12px;color:var(--t2);margin-bottom:6px;font-weight:500}
+.vf input,.vf select{background:var(--bg3);border:1px solid var(--ln2);border-radius:9px;padding:9px 11px;color:var(--t1);font:inherit;width:100%}
+.vf small{display:block;color:var(--t3);font-size:11.5px;margin-top:5px}
+.vx{background:var(--bg3);border-radius:12px;padding:12px 14px;font-size:12.5px;color:var(--t2)}
+.vx b{color:var(--t1)}
+.vm{display:none}
+@media(max-width:900px){
+ .rp-top{grid-template-columns:1fr}.rp-r{border-left:0;border-top:1px solid var(--ln)}
+ .rp-l,.rp-r{padding:18px}.rp-px b{font-size:46px}
+ .pl-h{display:none}
+ .pl{grid-template-columns:24px 1fr auto;grid-template-areas:"rd q m" "rd ct ct" ". ac ac";gap:8px 12px;padding:14px 18px}
+ .pl .rd{grid-area:rd;align-self:start;margin-top:2px}.pl .q{grid-area:q}.pl .ct{grid-area:ct;display:flex;gap:8px;align-items:center;flex-wrap:wrap}.pl .ct small{display:inline}
+ .pl .m{grid-area:m;align-items:flex-end}.pl .m .bar{display:none}.pl .lv{display:none}.pl .ac{grid-area:ac;justify-content:flex-start}
+ .pl .q .tc{white-space:normal}
+ .rp-f{padding:12px 18px}
+ #veille{padding:12px 16px 20px;overflow:visible}.vk{grid-template-columns:1fr 1fr}.vg{grid-template-columns:1fr}
+ .vt{display:none}.vm{display:block}
+ .vi{padding:14px 18px;border-bottom:1px solid var(--ln)}.vi:last-child{border-bottom:0}
+}
+
+.rp-vs.e{color:#6d28d9;background:#f5f3ff;border-color:#ede9fe}
+.mg-plage{flex-wrap:wrap;align-items:baseline}.mg-plage b{font-size:32px!important;white-space:nowrap}
+.rp-aj{font-size:12px;color:#b45309;font-weight:600;margin-top:2px}
+.pl .pxp{font-size:11.5px;color:#b45309;font-weight:600;margin-top:2px}
+.pl .pxp.hors{color:#b91c1c}
+:root{--c-rouge:#b91c1c;--c-orange:#b45309;--c-vert:#047857;--c-bleu:#2563eb}
+/* Mode sombre des blocs de prix et de l'onglet Prix du marché */
+[data-mode="dark"]{--c-rouge:#f87171;--c-orange:#fbbf24;--c-vert:#34d399;--c-bleu:#60a5fa}
+[data-mode="dark"] .rp-r{background:linear-gradient(180deg,#15171a,#121316)}
+[data-mode="dark"] .rp-g,[data-mode="dark"] .pl .bar{background:rgba(255,255,255,.08)}
+[data-mode="dark"] .pl:hover{background:rgba(255,255,255,.03)}
+[data-mode="dark"] .pl.on{background:rgba(59,130,246,.10)}
+[data-mode="dark"] .pl .rd{border-color:#4b5059}
+[data-mode="dark"] .rp-vs{color:#34d399;background:rgba(16,185,129,.10);border-color:rgba(16,185,129,.25)}
+[data-mode="dark"] .rp-vs.n{color:var(--t2);background:var(--bg3);border-color:var(--ln2)}
+[data-mode="dark"] .rp-vs.e{color:#c4b5fd;background:rgba(139,92,246,.12);border-color:rgba(139,92,246,.25)}
+[data-mode="dark"] .rp-pk div.on{background:rgba(59,130,246,.10)}
+[data-mode="dark"] .lvl.l4{color:#34d399;background:rgba(16,185,129,.12)}
+[data-mode="dark"] .lvl.l3{color:#4ade80;background:rgba(34,197,94,.12)}
+[data-mode="dark"] .lvl.l2{color:#fbbf24;background:rgba(245,158,11,.12)}
+[data-mode="dark"] .lvl.l1{color:#f87171;background:rgba(239,68,68,.12)}
+[data-mode="dark"] .pl .ac button.p{border-color:rgba(59,130,246,.35);background:rgba(59,130,246,.12);color:#93c5fd}
+[data-mode="dark"] .rp-aj,[data-mode="dark"] .pl .pxp,[data-mode="dark"] .hint{color:#fbbf24}
+[data-mode="dark"] .pl .pxp.hors{color:#f87171}
+.pl.hors .q .n,.pl.hors .ct{opacity:.6}
+.vr{display:flex;flex-direction:column;gap:3px;font-size:12.5px;color:var(--t2)}
+.vr b{color:var(--t1);font-size:13px}
 </style>
 <style id="voile-nav">.hnav,.sidebar{visibility:hidden}</style>
 <script>
@@ -684,7 +804,7 @@ setTimeout(function(){var v=document.getElementById('voile-nav');if(v)v.remove()
     <div class="loader" id="ldr"><div class="spin"></div>Chargement</div>
     <div id="pageBody" style="display:none;flex-direction:column;flex:1;overflow:hidden;">
       <div class="page-head">
-        <div class="ph-left"><h1>Catalogue Foneday</h1><p id="ph-sub">Recherchez une pièce par modèle d'appareil</p></div>
+        <div class="ph-left"><h1>Catalogue Foneday</h1><p id="ph-sub">Recherchez une pièce par modèle d'appareil</p></div><div class="fr-tabs"><button class="on" data-v="pieces" onclick="ongletCat('pieces')">Pièces</button><button data-v="veille" onclick="ongletCat('veille')">Prix du marché</button></div>
       </div>
       <div class="cat-search-zone">
         <div class="cat-search-big">
@@ -700,7 +820,7 @@ setTimeout(function(){var v=document.getElementById('voile-nav');if(v)v.remove()
         <div class="cat-hint"><span class="cat-sync-info" id="sync-info"></span> · <span id="cat-total">—</span> pièces dans le catalogue</div>
         <div class="cat-filters" id="cat-filters" style="display:none;"></div>
       </div>
-      <div class="cat-results" id="cat-results"></div>
+      <div class="cat-results" id="cat-results"></div><div id="veille" style="display:none"></div>
     </div>
   </div>
 </div>
@@ -1062,7 +1182,7 @@ function exclusionsQualite(row,ancien){
   const t=(row.title||'').toLowerCase()
   // Gammes économiques : seulement pour un appareil ancien, selon la catégorie.
   if(QUALITES_ANCIEN.includes(row.quality))return !!ancien&&niveauAncien(row)!=null
-  if(t.includes('fdx'))return false // marque interne Foneday, hors appareil ancien
+  if(t.includes('fdx')&&row.category!=='Battery')return false // marque interne Foneday ; batteries FDX autorisées
   if(row.category==='Battery'){
     if(t.includes('without bms')||t.includes('high capacity'))return false
   }
@@ -1114,7 +1234,7 @@ async function rechercher(){
   if(cible!==_qModelePrec){_modeAncien=null;_qModelePrec=cible}
   const annee=anneeSortie(cible)
   const ancienAuto=annee!=null&&(new Date().getFullYear()-annee)>=ANS_ANCIEN
-  const ancien=_modeAncien??ancienAuto
+  const ancien=true // filtre des 4 ans retiré
   const infoAge=qModele.length>=2?{annee,ancien,auto:_modeAncien==null}:null
   const seq=++_seqRecherche
   const qualites=ancien?[...QUALITES_RETENUES,...QUALITES_ANCIEN]:QUALITES_RETENUES
@@ -1166,6 +1286,7 @@ async function rechercher(){
   // catégorie choisie si elle a encore des pièces, sinon toutes.
   if(!(garderFiltre&&_filtreActif!=='all'&&data.some(p=>(p.category||'Autre')===_filtreActif)))_filtreActif='all'
   renderFiltres()
+  await chargerMarche(modele?modele.nom:qModele)
   renderResults(true)
 }
 
@@ -1291,8 +1412,9 @@ function droitPack(p){
   if(p.par_mois)return !moisPackUtilise(p)&&packRestantes(p)>0?'inclus':'remise'
   return p.formule==='mobile'?'remise':null
 }
-function prixSelonPack(achat,cas){
-  const vente=calcPrixVente(achat)
+function prixSelonPack(achat,cas,venteMarche){
+  // venteMarche : prix client affiché (prix du marché) ; à défaut, la grille.
+  const vente=venteMarche>0?venteMarche:calcPrixVente(achat)
   if(!cas||!(vente>0))return {vente,prix:vente,cas:null}
   const cout=achat+fraisLivraison(),t=getPalier(cout)
   const piece=Math.min(vente,r2(Math.max(cout*(Number(t.coef)||1),cout*1.2)))
@@ -1301,9 +1423,9 @@ function prixSelonPack(achat,cas){
   const remise=r2(mo*0.20)
   return {vente,prix:r2(vente-remise),cas,piece,mo,remise}
 }
-function prixPourClient(achat){
+function prixPourClient(achat,venteMarche){
   const pack=CLIENT_CAT?packDuClient(CLIENT_CAT.id):null
-  return {...prixSelonPack(achat,droitPack(pack)),pack}
+  return {...prixSelonPack(achat,droitPack(pack),venteMarche),pack}
 }
 // Prospect au téléphone : le prix de la réparation avec chaque formule.
 window.majSimulation=function(){if(_resultatsActuels&&_resultatsActuels.length)renderResults()}
@@ -1337,96 +1459,230 @@ window.choisirClientCat=function(){
   if(_resultatsActuels&&_resultatsActuels.length)renderResults()
 }
 
-function niveauAffiche(p){return (QUALITES_ANCIEN.includes(p.quality)&&niveauAncien(p))||p.niveau||'a_valider'}
-function blocAge(){
-  const i=_infoAge;if(!i)return ''
-  const quand=i.annee?`sorti en ${i.annee}`:'année de sortie inconnue'
-  const txt=i.ancien
-    ?`<b>Appareil ancien</b> (${quand}) : les gammes économiques sont affichées en plus des qualités habituelles, sur toutes les pièces.`
-    :`<b>${i.annee?'Appareil récent':'Modèle non reconnu'}</b> (${quand}) : qualités habituelles uniquement.`
-  return `<div class="cat-age ${i.ancien?'ancien':''}"><div class="cat-age-txt">${txt}${i.auto?'':' <span style="color:var(--t3)">· choisi à la main</span>'}</div>
-    <div class="cat-age-seg" role="group" aria-label="Qualités affichées"><button type="button" class="${i.ancien?'':'on'}" onclick="choisirModeAge(false)">Qualités habituelles</button><button type="button" class="${i.ancien?'on':''}" onclick="choisirModeAge(true)">+ Gammes économiques</button></div></div>`
-}
+function niveauAffiche(p){
+  // Batteries FDX autorisées : la synchro les marque encore « à valider », on les affiche comme les autres batteries OEM.
+  const t=String(p.title||'').toLowerCase()
+  if(p.category==='Battery'&&p.quality==='OEM-Equivalent'&&t.includes('fdx')&&!/without bms|high capacity/.test(t))return 'eco'
+  return (QUALITES_ANCIEN.includes(p.quality)&&niveauAncien(p))||p.niveau||'a_valider'}
 window.choisirModeAge=function(v){_modeAncien=v;_garderFiltre=true;rechercher()}
 // enHaut : nouvelle recherche ou autre catégorie, la liste repart du début
 // (sinon elle garde la position de défilement de la liste précédente).
+/* ─── Prix client : toujours rentable, au prix du marché ───
+   Référence : prix iServices relevés chaque semaine (table prix_marche).
+   1. Prix de base de la réparation = iServices − 15 %, arrondi vers le bas en …9 €.
+      La pièce la moins chère doit laisser 40 € de marge : sinon le prix remonte,
+      sans dépasser iServices − 1 € (toujours moins cher qu'iServices).
+   2. Pièce par pièce : si le prix de base ne laisse pas 40 €, le prix de cette pièce
+      monte à coût + 40 € (en …9 €), plafonné au prix du marché : iServices + 25 %.
+      Au-delà du plafond, la pièce est signalée « hors prix du marché ».
+      Aucune pièce n'est choisie d'office : la marge de chaque pièce est affichée, tu choisis.
+   Référence : toujours le tarif iServices standard, jamais leur tarif « Original ».
+   3. Sans prix iServices : petites pièces internes estimées par la médiane des réparations
+      semblables d'iServices sur le même modèle ; sinon la grille actuelle.
+   Marge = prix client − (prix d'achat + livraison). */
+const POSITION=0.15, MARGE_MIN=40, MARGE_MARCHE=0.25
+const PETITES=['ecouteur','haut-parleur','micro','boutons','capteur','antenne','jack','vibreur']
+const CAT_PETITES=['Speakers/loud','Headphone/mic','Wifi/Antenna/Bluetooth','Home button','Buzzer','Power/volume','Flash/Sensor','NFC','Earphones']
+const GRANDES=['ecran','batterie','charge','vitre-arriere','chassis-arriere','cam-arriere','cam-avant','chassis']
+const sous9=v=>Math.max(9,Math.floor((v+1)/10)*10-1), sur9=v=>Math.ceil((v+1)/10)*10-1
+const eurN=v=>(Math.round(v*100)/100).toLocaleString('fr-BE',{minimumFractionDigits:Math.round(v*100)%100?2:0,maximumFractionDigits:2})+' €'
+const sgn=v=>(v>=0?'+':'')+eurN(v)
+const NIV={l4:['Très rentable','#10b981'],l3:['Rentable','#22c55e'],l2:['Peu rentable','#f59e0b'],l1:['À perte','#ef4444']}
+const niveauMarge=m=>m>=100?'l4':m>=MARGE_MIN?'l3':m>=0?'l2':'l1'
+const mediane=a=>{a=[...a].sort((x,y)=>x-y);const n=a.length;return n?(n%2?a[(n-1)/2]:(a[n/2-1]+a[n/2])/2):null}
+let _marche={},_marcheModele=''
+// Désignation iServices → type de réparation du catalogue.
+function cleIServ(nom){
+  const n=String(nom||'').toLowerCase()
+  if(/origin/.test(n))return null // tarif « Original » d'iServices : jamais utilisé comme référence
+  if(/transfert|nettoyage|intervention|liquide|diagnostic|logiciel|donn[ée]es|sauvegarde/.test(n))return null
+  if(/^verre \/ [ée]cran|^[ée]cran/.test(n))return 'ecran'
+  if(/^lcd/.test(n))return 'lcd' // dalle seule : utilisée seulement sans tarif écran complet
+  if(/^batterie/.test(n))return 'batterie'
+  if(/sans fil/.test(n))return null // chargement sans fil : autre réparation que le port de charge
+  if(/charge/.test(n))return 'charge'
+  if(/coque arri[eè]re compl|couverture m[ée]tallique/.test(n))return 'chassis-arriere'
+  if(/couverture arri[eè]re|vitre arri[eè]re|quatri[eè]me de couverture/.test(n))return 'vitre-arriere'
+  if(/objectif/.test(n))return 'lentille'
+  if(/cam[ée]ra (frontale|avant)/.test(n))return 'cam-avant'
+  if(/cam[ée]ra/.test(n))return 'cam-arriere'
+  if(/r[ée]cepteur|[ée]couteur/.test(n))return 'ecouteur'
+  if(/haut.?parleur|colonne/.test(n))return 'haut-parleur'
+  if(/micro/.test(n))return 'micro'
+  if(/bouton/.test(n))return 'boutons'
+  if(/capteur/.test(n))return 'capteur'
+  if(/antenne/.test(n))return 'antenne'
+  if(/vibration/.test(n))return 'vibreur'
+  if(/audio|jack/.test(n))return 'jack'
+  return null
+}
+const cleMarche=(type,p)=>/^charge/.test(type.cle)?'charge':/^bouton|nappe-boutons/.test(type.cle)?'boutons'
+  :/^cam-(ultra|tele|periscope)/.test(type.cle)?'cam-arriere'
+  :p.category==='Flash/Sensor'?'capteur':p.category==='Buzzer'?'vibreur':type.cle==='ecran-chassis'?'ecran':type.cle
+const libRep=(type,p)=>type.lib||(p.category==='Buzzer'?'Vibreur':p.category)
+// Prix iServices actifs du modèle recherché. Le rapprochement des noms
+// (ex. « iPad 9 10.2 (2021) » ↔ « iPad 10.2 (2021) ») se fait en base : prix_marche_pour.
+async function chargerMarche(nom){
+  const n=String(nom||'').trim()
+  _marche={};_marcheModele=n
+  if(!n)return
+  const {data,error}=await sb.rpc('prix_marche_pour',{nom:n})
+  if(error||!Array.isArray(data))return
+  for(const r of data){const k=cleIServ(r.reparation);if(!k)continue
+    const R=Number(r.prix);if(!(R>0))continue
+    if(!_marche[k]||R<_marche[k].R)_marche[k]={R,nom:r.reparation,vu:r.vu_le}}
+  if(!_marche.ecran&&_marche.lcd)_marche.ecran=_marche.lcd
+  delete _marche.lcd
+}
+function refMarche(type,p){
+  const k=cleMarche(type,p),m=_marche[k]
+  if(m)return{R:m.R,nom:m.nom}
+  if(GRANDES.includes(k))return{}
+  // Estimation seulement pour une petite pièce interne (pas pour adhésif, vis, tiroir SIM, circuit…)
+  if(!PETITES.includes(k)&&!CAT_PETITES.includes(p.category))return{}
+  const est=mediane(PETITES.map(x=>_marche[x]?.R).filter(Boolean))
+  return est?{est,nom:'médiane des petites pièces iServices de ce modèle'}:{}
+}
+// Prix de base de la réparation (identique pour toutes les pièces qui le permettent).
+function prixBase(ref,couts,achatMax){
+  const plancher=sur9(Math.min(...couts)+MARGE_MIN)
+  if(!ref.R&&ref.est){const c=sous9(ref.est*(1-POSITION));return c>=plancher?{prix:c,src:'estime'}:{prix:plancher,src:'estime'}}
+  if(!ref.R)return{prix:Math.max(sur9(calcPrixVente(achatMax)),plancher),src:'grille'}
+  const cible=sous9(ref.R*(1-POSITION)),plafond=sous9(ref.R-1)
+  if(cible>=plancher)return{prix:cible,src:'marche'}
+  return{prix:Math.min(plancher,plafond),src:plancher<=plafond?'ajuste':'limite'}
+}
+// Prix pour une pièce donnée : on garde le prix de base tant qu'il laisse 40 €.
+function prixPiece(pg,cout,ref){
+  if(pg.prix-cout>=MARGE_MIN)return{prix:pg.prix,etat:'base'}
+  const voulu=sur9(cout+MARGE_MIN)
+  const base=ref.R||ref.est
+  if(!base)return{prix:voulu,etat:'ajuste'}
+  const plafond=sous9(base*(1+MARGE_MARCHE))
+  if(voulu<=plafond)return{prix:voulu,etat:'ajuste'}
+  return{prix:Math.max(pg.prix,plafond),etat:'hors'}
+}
+const prixPack=(vente,achat,cas)=>prixSelonPack(achat,cas,vente).prix
+function tech(p){const t=p.title||'',x=[]
+  if(/soft oled/i.test(t))x.push('Soft OLED');else if(/hard oled/i.test(t))x.push('Hard OLED');else if(/in-cell/i.test(t))x.push('In-Cell')
+  const m=t.match(/\b(LTPO|LTPS)\b/i);if(m)x.push(m[1].toUpperCase())
+  if(/calibrated used|\bused\b/i.test(t))x.push('calibrée')
+  if(/^fdx/i.test(t))x.unshift(t.match(/^FDX \w+/i)[0])
+  return x.join(' · ')}
+const techSans=p=>{const t=tech(p),q=(p.quality||'').toLowerCase();return t.toLowerCase().startsWith(q)?t.slice(q.length).replace(/^ · /,''):t}
+window._selQ=window._selQ||{}
+window.choisirPiece=function(cle,sku){window._selQ[cle]=sku;renderResults()}
 function renderResults(enHaut){
   const results=document.getElementById('cat-results')
-  const q=_qActuel
-  // Filtrer selon la catégorie active
   const data=_filtreActif==='all'?_resultatsActuels:_resultatsActuels.filter(p=>(p.category||'Autre')===_filtreActif)
-  // Grouper par catégorie (Display, Battery...), puis par réparation
   const groupes={}
-  data.forEach(p=>{
-    const cle=cleGroupe(p)
-    if(!groupes[cle])groupes[cle]=[]
-    groupes[cle].push(p)
-  })
-  window._prixReparation={}
-  window._catProduits={}
-  const nomMarque=p=>(p.model_brand||'').replace(/^for\s+/i,'').trim()
-  const plusieursMarques=new Set(data.map(nomMarque)).size>1
-  let html=blocAge()+`<div class="cat-count">${data.length} variante${data.length>1?'s':''} ${_filtreActif==='all'?'trouvée'+(data.length>1?'s':''):'dans « '+escapeHtml(_filtreActif)+' »'} pour "${escapeHtml(q)}"${_qTape?` <span class="cat-tape">· tapé : « ${escapeHtml(_qTape)} »</span>`:''}</div>`
-  // Pour chaque catégorie, trier par niveau puis prix
-  Object.keys(groupes).sort().forEach(cle=>{
-    let cardIdx=0
-    const items=groupes[cle].sort((a,b)=>{
-      const na=NIVEAU_ORDRE[niveauAffiche(a)]??9, nb=NIVEAU_ORDRE[niveauAffiche(b)]??9
-      if(na!==nb)return na-nb
-      return (b.prix_achat||0)-(a.prix_achat||0) // même qualité : la plus chère (la meilleure) d'abord
-    })
-    // Prix propre à chaque qualité : la marge reste la même quelle que soit
-    // la pièce, et le client paie moins cher une pièce moins chère.
-    const prixQualites=items.map(p=>calcPrixVente(Number(p.prix_achat)||0)).filter(v=>v>0)
-    const prixMin=prixQualites.length?Math.min(...prixQualites):0
-    const prixMax=prixQualites.length?Math.max(...prixQualites):0
-    const prixRep=prixMin===prixMax?`${prixMax.toFixed(2)} €`:`${prixMin.toFixed(2)} – ${prixMax.toFixed(2)} €`
-    const typeLib=typeReparation(items[0]).lib
-    html+=`<div class="cat-piece-group"><div class="cat-piece-head"><span class="cat-cat-badge">${escapeHtml(items[0].category||'Autre')}</span>${typeLib||plusieursMarques?`<span class="cat-rep-type">${escapeHtml([typeLib,plusieursMarques?nomMarque(items[0]):''].filter(Boolean).join(' · '))}</span>`:''}<span class="cat-rep-nb">${items.length} option${items.length>1?'s':''}</span><span class="cat-rep-prix">${prixRep}</span></div><div class="cat-options">`
-    items.forEach(p=>{
-      const achat=Number(p.prix_achat)||0
-      const vente=calcPrixVente(achat)
-      window._prixReparation[p.sku]=vente
-      window._catProduits[p.sku]=p
-      const cout=achat+fraisLivraison()
-      const pc=CLIENT_CAT?prixPourClient(achat):null
-      const prixAff=pc?pc.prix:vente
-      const marge=prixAff-cout
-      const niv=niveauAffiche(p)
-      const stockIco=p.instock?'<svg viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>':'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>'
-      const etoile=niv==='recommande'?'★ ':''
-      const delai=Math.min(cardIdx*35,560)
-      cardIdx++
-      html+=`<div class="cat-opt ${p.instock?'':'rupture'}" style="animation-delay:${delai}ms;">
-        <div class="cat-opt-head niv-${niv}">
-          <span class="cat-opt-head-label">${etoile}${(NIVEAU_LABEL[niv]||niv).toUpperCase()}</span>
-          <span class="cat-opt-head-stock">${stockIco}${p.instock?'En stock':'Rupture'}</span>
-        </div>
-        <div class="cat-opt-body">
-          <div class="cat-opt-title">${escapeHtml(p.title||'')}</div>
-          <div class="cat-opt-qual">Qualité : ${escapeHtml(p.quality||'—')} · Réf. ${escapeHtml(p.sku||'')}</div>
-          <div class="cat-opt-price-big"><span><span class="prix">${prixAff.toFixed(2)} €</span>${pc&&pc.cas?`<span class="barre">${vente.toFixed(2)} €</span>`:''}</span><span class="marge">${marge>=0?'+':''}${marge.toFixed(2)} €</span></div>
-          <div class="cat-opt-price-sub">${pc?`prix pour ${escapeHtml(CLIENT_CAT.nom||'ce client')}`:'prix de la réparation avec cette pièce'} · ta marge</div>
-          ${blocSimulation(achat)}
-          <div class="cat-opt-detail">
-            <div class="cat-price-row"><span class="lbl">Prix d'achat</span><span class="val">${achat.toFixed(2)} €</span></div>
-            <div class="cat-price-row"><span class="lbl">+ Livraison</span><span class="val">${LIV_FONEDAY==null?'0.00 € · à renseigner dans Gestion › Fournisseurs':fraisLivraison().toFixed(2)+' €'}</span></div>
-            ${pc&&pc.cas?`<div class="cat-price-row"><span class="lbl">Pièce</span><span class="val">${pc.piece.toFixed(2)} €</span></div>
-            <div class="cat-price-row"><span class="lbl">Main-d'œuvre</span><span class="val">${pc.cas==='inclus'?'incluse dans le pack':pc.mo.toFixed(2)+' € − '+pc.remise.toFixed(2)+' €'}</span></div>`:''}
-          </div>
-        </div>
-        <div class="cat-opt-foot" style="display:flex;gap:6px;">
-          <button class="cat-btn primary" onclick="ajouterAuStock('${escapeJs(p.sku)}')" style="flex:1;"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Stock</button>
-          <button class="cat-btn" onclick="ajouterAuPanierFoneday('${escapeJs(p.sku)}','${escapeJs(p.title||'')}',this)" style="flex:1;background:var(--bg2);border:1px solid var(--ln2);color:var(--t2);" title="Ajouter au panier Foneday (paiement sur leur site)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>Panier</button>
-        </div>
-        ${CLIENT_CAT&&vente>0?`<div class="cat-opt-foot" style="padding-top:0;"><button class="cat-btn primary" style="width:100%;" onclick="creerDossierClientCat('${escapeJs(p.sku)}',this)">Créer le dossier de ${escapeHtml(CLIENT_CAT.nom||'ce client')} · ${prixAff.toFixed(2)} €</button></div>`:''}
-      </div>`
-    })
-    html+=`</div></div>`
+  data.forEach(p=>{const c=cleGroupe(p);(groupes[c]=groupes[c]||[]).push(p)})
+  window._prixReparation={};window._catProduits={}
+  const casClient=CLIENT_CAT?droitPack(packDuClient(CLIENT_CAT.id)):null
+  const voirPacks=!!CLIENT_CAT||document.getElementById('catSimuler')?.checked
+  const modele=_qActuel,pro=/\bpro\b/i.test(modele)
+  let html=`<div class="cat-count">${data.length} pièce${data.length>1?'s':''} pour "${escapeHtml(modele)}"</div>`
+  Object.keys(groupes).sort((a,b)=>a.startsWith('Display')?-1:b.startsWith('Display')?1:a.localeCompare(b)).forEach(cle=>{
+    const g=groupes[cle],type=typeReparation(g[0]),ref=refMarche(type,g[0]),R=ref.R
+    const L=g.map(p=>{const achat=Number(p.prix_achat)||0;return{p,achat,cout:r2(achat+fraisLivraison())}})
+    const pg=prixBase(ref,L.map(x=>x.cout),Math.max(...L.map(x=>x.achat)))
+    L.forEach(x=>{const pp=prixPiece(pg,x.cout,ref);x.px=pp.prix;x.etat=pp.etat
+      x.marge=r2(x.px-x.cout);x.niv=niveauMarge(x.marge);window._prixReparation[x.p.sku]=x.px;window._catProduits[x.p.sku]=x.p})
+    L.sort((a,b)=>b.marge-a.marge) // tri d'affichage : de la plus rentable à la moins rentable
+    // Aucune pièce n'est choisie d'office : c'est toi qui choisis.
+    const sel=L.find(x=>x.p.sku===window._selQ[cle])||null
+    const maxM=Math.max(1,...L.map(x=>x.marge))
+    const vente=sel?sel.px:pg.prix,pc=sel&&casClient?prixPack(vente,sel.achat,casClient):null
+    const mSel=sel?r2((pc??vente)-sel.cout):0,nSel=niveauMarge(mSel)
+    const ecart=R?R-vente:0
+    const vs=(R?(ecart>0?`<span class="rp-vs">${eurN(ecart)} de moins qu'iServices (${eurN(R)})</span>`
+        :`<span class="rp-vs n">${eurN(-ecart)} de plus qu'iServices (${eurN(R)}) ${sel?.etat==='hors'?'· prix maximum du marché':'pour rester rentable'}</span>`)
+      :ref.est?`<span class="rp-vs e">Pas de prix iServices · estimé sur le marché (${eurN(ref.est)})</span>`
+      :`<span class="rp-vs n">Pas de prix iServices · prix de ta grille</span>`)
+    const enPerte=L.filter(x=>x.marge<MARGE_MIN).length
+    html+=`<section class="rp">
+     <div class="rp-top">
+      <div class="rp-l">
+        <div class="rp-k">${escapeHtml(modele)} <span class="cat">${escapeHtml(g[0].category)}</span></div>
+        <div class="rp-t">${escapeHtml(libRep(type,g[0]))} · ${sel?'prix client':'prix de base'}</div>
+        <div class="rp-px"><b>${eurN(pc??vente)}</b>${pc!=null?`<s style="color:var(--t3);font-size:18px">${eurN(vente)}</s>`:''}</div>
+        ${sel&&sel.etat!=='base'?`<div class="rp-aj">Prix ${sel.etat==='hors'?'plafonné au prix du marché':'ajusté pour la pièce choisie'} · prix de base ${eurN(pg.prix)}</div>`:''}
+        <div style="margin-top:8px;display:flex;flex-wrap:wrap;gap:6px">${vs}</div>
+        ${voirPacks?`<div class="rp-pk">${[[null,'Sans pack'],['remise','Sérénité Mobile'],['inclus','Famille ou Pro']].map(([c,l])=>`<div class="${CLIENT_CAT&&casClient===c?'on':''}"><span>${l}</span><b>${eurN(prixPack(vente,(sel||L[0]).achat,c))}</b></div>`).join('')}</div>`:''}
+      </div>
+      <div class="rp-r">
+        ${sel?`<div class="t">Ta marge avec la pièce choisie</div>
+        <div class="pc">${escapeHtml(sel.p.quality||'')}${techSans(sel.p)?' · '+escapeHtml(techSans(sel.p)):''}</div>
+        <div class="mg"><b style="color:${NIV[nSel][1]}">${mSel>=0?'+':''}${eurN(mSel)}</b><span>${Math.round(mSel/(pc??vente)*100)} % du prix</span></div>
+        <div class="rp-g"><i style="width:${Math.max(3,Math.min(100,Math.round(Math.max(0,mSel)/maxM*100)))}%;background:${NIV[nSel][1]}"></i></div>`
+        :`<div class="t">Ta marge selon la pièce</div>
+        <div class="pc">Choisis une pièce dans la liste</div>
+        <div class="mg mg-plage">${L.length>1?`<b style="color:${NIV[niveauMarge(L[L.length-1].marge)][1]}">${sgn(L[L.length-1].marge)}</b><span style="font-size:20px;margin:0 6px">à</span>`:''}<b style="color:${NIV[niveauMarge(L[0].marge)][1]}">${sgn(L[0].marge)}</b></div>`}
+        ${sel&&L.length>1?`<div class="rg">De <b>${eurN(L[L.length-1].marge)}</b> à <b>${eurN(L[0].marge)}</b> selon la pièce choisie.</div>`:''}
+        ${enPerte?`<div class="rg">${enPerte} pièce${enPerte>1?'s':''} sous ${MARGE_MIN} € de marge.</div>`:''}
+        ${sel?.etat==='hors'?`<div class="rg" style="color:var(--c-rouge);margin-top:6px">${mSel<0?'À perte au prix du marché.':`Moins de ${MARGE_MIN} € de marge au prix du marché.`}</div>`:''}
+        ${CLIENT_CAT&&sel?`<div class="cta"><button class="btn-cl" onclick="creerDossierClientCat('${escapeJs(sel.p.sku)}',this)">Créer le dossier de ${escapeHtml(CLIENT_CAT.nom||'')} · ${eurN(pc??vente)}</button></div>`:''}
+      </div>
+     </div>
+     <div class="pl-h"><span></span><span>Pièce</span><span>Coût</span><span>Ta marge</span><span>Rentabilité</span><span></span></div>
+     ${L.map(x=>{const n=niveauAffiche(x.p),w=Math.max(3,Math.round(Math.max(0,x.marge)/maxM*100))
+      return `<div class="pl ${x===sel?'on':''} ${x.etat==='hors'?'hors':''}" onclick="choisirPiece('${escapeJs(cle)}','${escapeJs(x.p.sku)}')">
+        <span class="rd"></span>
+        <div class="q"><div class="n"><span class="nv ${n}">${escapeHtml(NIVEAU_LABEL[n]||n)}</span>${escapeHtml(x.p.quality||'')}</div>
+          <div class="tc">${escapeHtml(tech(x.p)||'Réf. '+x.p.sku)}${pro&&type.cle==='ecran'&&/ltps/i.test(x.p.title)?' · <span class="hint">modèle Pro : prends plutôt la version LTPO</span>':''}</div>
+          ${x.etat==='ajuste'?`<div class="pxp">Prix client ${eurN(x.px)}</div>`:x.etat==='hors'?`<div class="pxp hors">Hors prix du marché · ${eurN(x.px)} maximum</div>`:''}</div>
+        <div class="ct">${eurN(x.achat)}<small>+ ${eurN(fraisLivraison())} livraison</small></div>
+        <div class="m"><div class="v"><b style="color:${NIV[x.niv][1]}">${x.marge>=0?'+':''}${eurN(x.marge)}</b><span>${Math.round(x.marge/x.px*100)} %</span></div><div class="bar"><i style="width:${w}%;background:${NIV[x.niv][1]}"></i></div></div>
+        <div class="lv"><span class="lvl ${x.niv}">${NIV[x.niv][0]}</span></div>
+        <div class="ac" onclick="event.stopPropagation()"><button class="p" onclick="ajouterAuStock('${escapeJs(x.p.sku)}')">+ Stock</button><button onclick="ajouterAuPanierFoneday('${escapeJs(x.p.sku)}','${escapeJs(x.p.title||'')}',this)">Panier</button></div>
+      </div>`}).join('')}
+     <div class="rp-f">${R?`<span>iServices <b>${eurN(R)}</b> (${escapeHtml(ref.nom)}) − ${Math.round(POSITION*100)} % = <b>${eurN(sous9(R*(1-POSITION)))}</b></span>`
+       :ref.est?`<span>Estimation : ${escapeHtml(ref.nom)} <b>${eurN(ref.est)}</b> − ${Math.round(POSITION*100)} % = <b>${eurN(sous9(ref.est*(1-POSITION)))}</b></span>`
+       :`<span>Grille actuelle sur la pièce la plus chère</span>`}<span>Marge minimale : <b>${MARGE_MIN} €</b> par pièce</span><span>Prix ajustés : <b>${L.filter(x=>x.etat==='ajuste').length}</b></span><span>Hors prix du marché : <b>${L.filter(x=>x.etat==='hors').length}</b></span></div>
+    </section>`
   })
   results.innerHTML=html
   if(enHaut)remonterResultats()
-  observerRevelation()
+}
+window.ongletCat=function(v){
+  document.querySelectorAll('.fr-tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===v))
+  document.querySelector('.cat-search-zone').style.display=v==='veille'?'none':''
+  document.getElementById('cat-results').style.display=v==='veille'?'none':''
+  document.getElementById('veille').style.display=v==='veille'?'block':'none'
+  if(v==='veille')renderVeille()
+}
+const dateCourte=d=>d?new Date(d).toLocaleDateString('fr-BE',{day:'numeric',month:'long'}):'—'
+async function renderVeille(){
+  const el=document.getElementById('veille')
+  el.innerHTML='<div class="cat-count">Chargement des prix du marché…</div>'
+  const [a,b,c,f]=await Promise.all([
+    sb.from('prix_marche').select('url',{count:'exact',head:true}).eq('actif',true),
+    sb.from('prix_marche').select('vu_le').eq('actif',true).order('vu_le',{ascending:false}).limit(1),
+    sb.from('prix_marche').select('modele,marque,reparation,prix,prix_precedent,prix_change_le').not('prix_change_le','is',null).order('prix_change_le',{ascending:false}).limit(40),
+    sb.from('prix_marche_file').select('statut')])
+  const err=a.error||b.error||c.error||f.error
+  if(err){el.innerHTML=`<div class="cat-empty"><div class="cat-empty-title">Prix du marché indisponibles</div><div>${escapeHtml(err.message)}</div></div>`;return}
+  const file=f.data||[],faits=file.filter(x=>x.statut==='fait').length,enErreur=file.filter(x=>x.statut==='erreur').length,aFaire=file.filter(x=>x.statut==='a_faire').length
+  const ch=c.data||[],semaine=ch.filter(x=>Date.now()-new Date(x.prix_change_le)<8*864e5).length
+  el.innerHTML=`
+  <div class="vk"><div><div class="l">Prix iServices suivis</div><div class="v">${(a.count||0).toLocaleString('fr-BE')}</div><div class="s">${faits} appareil${faits>1?'s':''} relevé${faits>1?'s':''}${aFaire?` · ${aFaire} en cours`:''}</div></div>
+   <div><div class="l">Dernier relevé</div><div class="v" style="color:var(--c-bleu);font-size:22px">${dateCourte(b.data?.[0]?.vu_le)}</div><div class="s">chaque dimanche, automatique</div></div>
+   <div><div class="l">Prix changés</div><div class="v" style="color:var(--c-orange)">${semaine}</div><div class="s">cette semaine chez iServices</div></div>
+   <div><div class="l">Pages en erreur</div><div class="v" style="color:${enErreur?'var(--c-rouge)':'var(--c-vert)'}">${enErreur}</div><div class="s">dernier prix connu conservé</div></div></div>
+  <div class="vg"><div class="vc"><h3>Changements de prix chez iServices <span>Tes prix suivent automatiquement</span></h3>
+   ${ch.length?`<table class="vt"><thead><tr><th>Réparation</th><th class="n">Avant</th><th class="n">Maintenant</th><th class="n">Écart</th><th>Date</th></tr></thead><tbody>
+   ${ch.map(x=>{const d=r2(x.prix-x.prix_precedent);return `<tr><td><b>${escapeHtml(x.modele)}</b> <span style="color:var(--t2)">· ${escapeHtml(x.reparation)}</span></td><td class="n">${eurN(+x.prix_precedent)}</td><td class="n"><b>${eurN(+x.prix)}</b></td><td class="n" style="color:${d<0?'var(--c-rouge)':'var(--c-vert)'};font-weight:650">${d>0?'+':''}${eurN(d)}</td><td>${dateCourte(x.prix_change_le)}</td></tr>`}).join('')}
+   </tbody></table>
+   <div class="vm">${ch.map(x=>{const d=r2(x.prix-x.prix_precedent);return `<div class="vi"><div style="display:flex;justify-content:space-between;gap:8px"><b>${escapeHtml(x.modele)} · ${escapeHtml(x.reparation)}</b><b>${eurN(+x.prix)}</b></div>
+     <div style="display:flex;justify-content:space-between;font-size:12.5px;color:var(--t2);margin-top:3px"><span>avant ${eurN(+x.prix_precedent)} · ${dateCourte(x.prix_change_le)}</span><span style="color:${d<0?'var(--c-rouge)':'var(--c-vert)'};font-weight:650">${d>0?'+':''}${eurN(d)}</span></div></div>`}).join('')}</div>`
+   :`<div class="vx" style="margin:16px 20px">Aucun changement de prix depuis le premier relevé.<br>Les changements apparaîtront ici après le relevé de dimanche.</div>`}</div>
+   <div class="vc"><h3>Règle de prix</h3><div class="vs">
+    <div class="vr"><b>Position</b><span>iServices − ${Math.round(POSITION*100)} %, arrondi vers le bas à un prix en …9 €.</span></div>
+    <div class="vr"><b>Toujours rentable</b><span>Chaque pièce doit laisser au moins ${MARGE_MIN} € de marge. Sinon, son prix monte à coût + ${MARGE_MIN} €. Si le marché ne le permet pas, la pièce est signalée « hors prix du marché ».</span></div>
+    <div class="vr"><b>Prix du marché</b><span>Référence : le tarif iServices standard, jamais leur tarif « Original ». Un prix ajusté ne dépasse jamais iServices + ${Math.round(MARGE_MARCHE*100)} %.</span></div>
+    <div class="vr"><b>Sans prix iServices</b><span>Petites pièces : médiane des réparations semblables d'iServices sur le même modèle. Sinon : ta grille.</span></div>
+    <div class="vr"><b>Relevé</b><span>${file.length?`Les ${file.length} appareils`:'Tous les appareils'} d'iServices, chaque dimanche matin.</span></div>
+   </div></div></div>`
 }
 
 // Ramène le début des résultats à l'écran. PC : la liste défile seule.
@@ -1484,7 +1740,7 @@ function appareilDe(m){m=String(m||'')
 window.creerDossierClientCat=async function(sku,btn){
   const p=(window._catProduits||{})[sku],c=CLIENT_CAT
   if(!p||!c){showToast('Choisis un client et une pièce','err');return}
-  const achat=Number(p.prix_achat)||0,pc=prixPourClient(achat)
+  const achat=Number(p.prix_achat)||0,pc=prixPourClient(achat,(window._prixReparation||{})[sku])
   if(!(pc.vente>0)){showToast('Prix de la pièce inconnu','err');return}
   const lib=libellePiece({nom:p.title||'',modele:p.suitable_for||''})
   const quoi=pc.cas==='inclus'?`Main-d'œuvre incluse dans le Pack ${pc.pack.nom} : le client paiera la pièce, ${pc.prix.toFixed(2)} €.\nL'intervention du mois est décomptée du pack maintenant.`
