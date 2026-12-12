@@ -2723,6 +2723,95 @@ a.irow:hover .irow__ic { background: #0052CC; border-color: #0052CC; color: #fff
 .abs-depots{color:#b25e09;font-weight:500}
 @media (max-width:600px){.abs .abs-bandeau{font-size:13px;padding:10px 14px}}
 </style>
+<script>document.documentElement.classList.add('hero-js');</script>
+<style id="accueil-offres">
+/* ═══ Accueil plein écran (carrousel en fond) ═══
+   Le titre monte mot par mot seulement si le JavaScript est actif
+   (classe « hero-js » posée dans le <head>) : sans script, il reste visible. */
+body .hero{min-height:100vh;min-height:100svh;align-items:flex-end;text-align:left;padding-bottom:clamp(56px,9vh,110px)}
+body .hero__overlay{background:linear-gradient(90deg,rgba(29,29,31,.86) 0%,rgba(29,29,31,.62) 48%,rgba(29,29,31,.25) 100%)}
+body .hero__slide{transform:scale(1.1);transition:opacity 1.2s ease-in-out,transform 7s linear}
+body .hero__slide.active{transform:scale(1)}
+body .hero__inner{max-width:1200px;padding:0 32px;text-align:left}
+body .hero__title{font-size:clamp(52px,9.2vw,132px);font-weight:700;letter-spacing:-.045em;line-height:.92;margin-bottom:26px;animation:none}
+body .hero__title .hw{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.1em;margin-bottom:-.1em}
+body .hero__title .hw>span{display:inline-block;transition:transform 1s cubic-bezier(.22,.61,.36,1)}
+body .hero__title .hw+br+.hw>span{transition-delay:.12s}
+.hero-js body .hero__title:not(.hw-go) .hw>span{transform:translateY(110%)}
+body .hero__sub{margin:0;max-width:620px;font-size:clamp(16px,1.6vw,20px);color:rgba(255,255,255,.82)}
+body .hero__zones{color:rgba(255,255,255,.62)}
+body .hero__modes{justify-content:flex-start;margin:26px 0 0;max-width:none}
+body .hero__modes li{background:transparent;border-color:rgba(255,255,255,.35);backdrop-filter:none;-webkit-backdrop-filter:none;transition:background .25s,border-color .25s}
+body .hero__modes li:hover{background:rgba(255,255,255,.12);border-color:#fff}
+body .hero__news{align-items:flex-start;margin-top:22px}
+body .hero__pack{border-radius:12px;background:#fff;padding:10px 16px 10px 10px;font-size:15px;box-shadow:0 10px 30px rgba(0,0,0,.25);transition:transform .35s cubic-bezier(.22,.61,.36,1),box-shadow .35s}
+body .hero__pack:hover{transform:translateX(6px)}
+body .hero__pack .hp-badge{border-radius:6px;font-family:ui-monospace,"SF Mono",Menlo,Consolas,"DejaVu Sans Mono","Liberation Mono",monospace;font-size:11px;letter-spacing:.06em;text-transform:uppercase}
+body .hero__pack .hp-fl{transition:transform .35s cubic-bezier(.22,.61,.36,1)}
+body .hero__pack:hover .hp-fl{transform:translateX(4px)}
+body .hero__icons{justify-content:flex-start;margin-top:30px}
+body .hero :is(.hero__sub,.hero__modes,.hero__news,.hero__icons){opacity:0;transform:translateY(16px);animation:heroMonte .9s cubic-bezier(.22,.61,.36,1) forwards}
+body .hero .hero__sub{animation-delay:.45s}
+body .hero .hero__modes{animation-delay:.6s}
+body .hero .hero__news{animation-delay:.75s}
+body .hero .hero__icons{animation-delay:.9s}
+@keyframes heroMonte{to{opacity:1;transform:none}}
+/* Le carrousel tourne toujours ; seuls les points sont masqués. */
+.hero__dots{display:none!important}
+@media (max-width:820px){
+  body .hero{padding-bottom:64px}
+  body .hero__inner{padding:0 20px}
+  body .hero__title{font-size:clamp(46px,13.5vw,64px)}
+}
+
+/* ═══ Section Protection d'écran + Pack Sérénité (#offres) ═══ */
+#offres{--mono:ui-monospace,"SF Mono",Menlo,Consolas,"DejaVu Sans Mono","Liberation Mono",monospace;--ease:cubic-bezier(.22,.61,.36,1);
+  padding:clamp(70px,9vw,120px) 0;background:#f5f5f7}
+#offres .tarifs__inner{display:grid;grid-template-columns:1.25fr 1fr;gap:22px;align-items:stretch}
+#offres .prot-band,#offres .pack-teaser{margin:0;border-radius:20px;padding:38px;position:relative;overflow:hidden;transition:transform .45s var(--ease),box-shadow .45s,opacity .9s var(--ease)}
+#offres .prot-band{background:#fff;border:1px solid #d2d2d7;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:30px}
+#offres .pack-teaser{background:#1d1d1f;border:0;color:#fff;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:30px}
+#offres :is(.prot-band,.pack-teaser):hover{transform:translateY(-6px) rotate(-.4deg);box-shadow:0 24px 50px rgba(29,29,31,.14)}
+#offres .pt-label{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#0052CC}
+#offres .pack-teaser .pt-label{color:#7ea6e8}
+#offres .pt-title{font-size:clamp(26px,2.8vw,38px);font-weight:700;letter-spacing:-.03em;line-height:1.08;margin-top:10px}
+#offres .pack-teaser .pt-title{color:#fff}
+#offres .pack-teaser .pt-sub{color:rgba(255,255,255,.68);font-size:16px;margin-top:12px}
+#offres .prot-pts li{font-size:16px}
+#offres .prot-cta{display:flex;align-items:center;gap:26px;width:100%;justify-content:space-between;flex-wrap:wrap}
+#offres .prot-prix{flex-direction:row;align-items:center;gap:18px}
+#offres .prot-prix>b{display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;width:118px;height:118px;border-radius:50%;background:#0052CC;color:#fff;font-size:27px;
+  transform:rotate(-9deg);box-shadow:0 8px 22px rgba(0,82,204,.32);animation:offPastille 4.5s ease-in-out infinite}
+#offres .prot-prix>span{max-width:150px;font-size:14px;text-align:left}
+@keyframes offPastille{0%,100%{transform:rotate(-9deg)}50%{transform:rotate(-4deg) translateY(-3px)}}
+#offres .pt-btn{border-radius:980px;padding:14px 22px;font-size:15px;transition:transform .3s var(--ease),background .3s}
+#offres .pt-btn:hover{transform:translateX(4px)}
+#offres .pack-teaser .pt-cta{display:flex;align-items:center;justify-content:space-between;gap:20px;width:100%}
+#offres .pack-teaser .pt-prix{color:rgba(255,255,255,.75);font-size:16px}
+#offres .pack-teaser .pt-prix b{color:#fff;font-size:44px;letter-spacing:-.04em;display:block;line-height:1}
+#offres .pack-teaser::after{content:"";position:absolute;right:-70px;top:-70px;width:230px;height:230px;border-radius:50%;border:1.5px dashed rgba(126,166,232,.45);animation:offTourne 30s linear infinite;pointer-events:none}
+@keyframes offTourne{to{transform:rotate(360deg)}}
+/* Apparition au défilement (classe posée par le script : sans script, tout reste visible) */
+#offres .off-rise{opacity:0;transform:translateY(40px)}
+#offres .off-rise.off-in{opacity:1;transform:none}
+#offres .off-rise.off-in:hover{transform:translateY(-6px) rotate(-.4deg)}
+#offres .pack-teaser.off-rise{transition-delay:.12s}
+#offres .pack-teaser.off-rise.off-in:hover{transition-delay:0s}
+@media (max-width:820px){
+  #offres .tarifs__inner{grid-template-columns:1fr}
+  #offres .prot-band,#offres .pack-teaser{padding:28px 22px}
+  #offres .prot-prix>b{width:96px;height:96px;font-size:22px}
+}
+
+/* Animations réduites si le visiteur l'a demandé dans son système */
+@media (prefers-reduced-motion:reduce){
+  body .hero__slide,body .hero__slide.active{transform:none;transition:opacity 1.2s ease-in-out}
+  .hero-js body .hero__title .hw>span{transform:none!important;transition:none}
+  body .hero :is(.hero__sub,.hero__modes,.hero__news,.hero__icons){opacity:1;transform:none;animation:none}
+  #offres *,#offres *::after{animation:none!important}
+  #offres .off-rise{opacity:1;transform:none}
+}
+</style>
 </head>
 <body>
 
@@ -2786,7 +2875,7 @@ a.irow:hover .irow__ic { background: #0052CC; border-color: #0052CC; color: #fff
   <div class="hero__overlay"></div>
 
   <div class="hero__inner">
-    <h1 class="hero__title">Réparation informatique</h1>
+    <h1 class="hero__title"><span class="hw"><span>Réparation</span></span><br> <span class="hw"><span>informatique</span></span></h1>
     <p class="hero__sub">PC, smartphone, console, tablette<br><span class="hero__zones">Tubize · Brabant&nbsp;wallon · Charleroi</span><br><span class="hero__zones">Namur · Bruxelles</span></p>
     <ul class="hero__modes" aria-label="Modes d'intervention">
       <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>À domicile</li>
@@ -2794,8 +2883,8 @@ a.irow:hover .irow__ic { background: #0052CC; border-color: #0052CC; color: #fff
       <li><a href="#adresse" title="Chaussée d'Hondzocht 164, 1480 Tubize"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg>Dépôt à l'atelier (Tubize)</a></li>
     </ul>
     <div class="hero__news">
-      <a class="hero__pack" href="#protection"><span class="hp-badge">Nouveau</span><span>Protection d'écran sur mesure, posée devant vous, <span data-prot="normal">19,95</span> €</span> <span class="hp-fl" aria-hidden="true">→</span></a>
       <a class="hero__pack" href="/pack.html"><span class="hp-badge">Nouveau</span>Pack Sérénité : votre technicien toute l'année, dès 69 € / an <span class="hp-fl" aria-hidden="true">→</span></a>
+      <a class="hero__pack" href="#protection"><span class="hp-badge">Nouveau</span><span>Protection d'écran sur mesure, posée devant vous, <span data-prot="normal">19,95</span> €</span> <span class="hp-fl" aria-hidden="true">→</span></a>
     </div>
     <div class="hero__icons">
       <div class="hero__icon">
@@ -2840,23 +2929,23 @@ a.irow:hover .irow__ic { background: #0052CC; border-color: #0052CC; color: #fff
       <div class="svc">
         <div class="svc__icon">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-            <rect x="2" y="3" width="20" height="14" rx="2"/>
-            <path d="M8 21h8M12 17v4"/>
-          </svg>
-        </div>
-        <div class="svc__name">PC & Laptop</div>
-        <div class="svc__desc">Dépannage, optimisation, upgrade SSD/RAM, réinstallation système et autres.</div>
-      </div>
-
-      <div class="svc">
-        <div class="svc__icon">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
             <rect x="7" y="2" width="10" height="20" rx="2"/>
             <circle cx="12" cy="18" r="1" fill="currentColor" stroke="none"/>
           </svg>
         </div>
         <div class="svc__name">Smartphones</div>
         <div class="svc__desc">Toutes marques — écran, batterie, connecteur de charge et autres.</div>
+      </div>
+
+      <div class="svc">
+        <div class="svc__icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <rect x="2" y="6" width="20" height="12" rx="2"/>
+            <path d="M8 10h8M8 14h4"/>
+          </svg>
+        </div>
+        <div class="svc__name">Consoles</div>
+        <div class="svc__desc">PS4, PS5, Xbox, Switch — surchauffe, lecteur optique et autres.</div>
       </div>
 
       <!-- Featured — diagnostic, 2 cols, fond noir -->
@@ -2880,12 +2969,12 @@ a.irow:hover .irow__ic { background: #0052CC; border-color: #0052CC; color: #fff
       <div class="svc">
         <div class="svc__icon">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-            <rect x="2" y="6" width="20" height="12" rx="2"/>
-            <path d="M8 10h8M8 14h4"/>
+            <rect x="2" y="3" width="20" height="14" rx="2"/>
+            <path d="M8 21h8M12 17v4"/>
           </svg>
         </div>
-        <div class="svc__name">Consoles</div>
-        <div class="svc__desc">PS4, PS5, Xbox, Switch — surchauffe, lecteur optique et autres.</div>
+        <div class="svc__name">PC & Laptop</div>
+        <div class="svc__desc">Dépannage, optimisation, upgrade SSD/RAM, réinstallation système et autres.</div>
       </div>
 
       <div class="svc">
@@ -2914,115 +3003,9 @@ a.irow:hover .irow__ic { background: #0052CC; border-color: #0052CC; color: #fff
   </div>
 </section>
 
-<!-- QUI SUIS-JE -->
-<section class="about" id="about">
-  <div class="about__inner">
-
-    <div class="about__photo reveal">
-      <img src="img/about-photo.jpg" alt="Linton — IT Soluce">
-    </div>
-
-    <div class="about__content reveal">
-      <p class="about__label">À propos</p>
-      <h2 class="about__title">Qui suis-je ?</h2>
-      <div class="about__text">
-        <p>Passionné par la technologie depuis toujours, j'ai fait de la réparation informatique mon métier avant d'en faire une vocation indépendante.</p>
-        <p>Mon parcours s'est forgé au sein d'enseignes spécialisées comme <strong>Mister Genius</strong> et <strong>iServices</strong>, où j'ai développé une expertise concrète sur les smartphones, ordinateurs et tablettes, toutes marques confondues. J'ai ensuite travaillé comme <strong>technicien IT en environnement cloud</strong>, au service des utilisateurs en entreprise.</p>
-        <p>C'est cette double expérience, la réparation et le support informatique, que je mets aujourd'hui au service de mes clients avec <strong>IT Soluce</strong> : intervention rapide, prix transparent, et surtout un accompagnement humain.</p>
-        <p>Mon objectif est simple : <strong>redonner vie à vos appareils sans vous compliquer la vie</strong>. Pas de jargon, pas de devis flou, pas de frais cachés.</p>
-        <p>Que vous soyez un particulier avec un écran fissuré ou un professionnel face à un PC qui rame, je m'engage à vous offrir un service honnête, rapide et de qualité.</p>
-      </div>
-    </div>
-
-  </div>
-</section>
-
-<!-- TARIFS -->
-<section class="tarifs" id="tarifs">
+<!-- OFFRES : Pack Sérénité et protection d'écran -->
+<section class="tarifs" id="offres">
   <div class="tarifs__inner">
-
-    <div class="tarifs__header reveal">
-      <p class="tarifs__label">Transparence totale</p>
-      <h2 class="tarifs__title">Tarifs</h2>
-    </div>
-
-    <div class="tarifs__grid reveal-group">
-
-      <div class="tcard">
-        <div class="tcard__head">
-          <div class="tcard__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg></div>
-          <div class="tcard__name">PC & Laptop</div>
-        </div>
-        <div class="tcard__rows">
-          <div class="trow"><span>Diagnostic</span><span class="tprice">30€</span></div>
-          <div class="trow"><span>Nettoyage & optim.</span><span class="tprice">Dès 25€</span></div>
-          <div class="trow"><span>Réinstallation OS</span><span class="tprice">Dès 40€</span></div>
-          <div class="trow"><span>SSD / RAM</span><span class="tprice">Dès 30€</span></div>
-          <div class="trow"><span>Autres réparations</span><span class="tprice">Sur devis</span></div>
-        </div>
-      </div>
-
-      <div class="tcard">
-        <div class="tcard__head">
-          <div class="tcard__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="7" y="2" width="10" height="20" rx="2"/><circle cx="12" cy="18" r="1" fill="currentColor" stroke="none"/></svg></div>
-          <div class="tcard__name">Smartphones</div>
-        </div>
-        <div class="tcard__rows">
-          <div class="trow"><span>Diagnostic</span><span class="tprice">30€</span></div>
-          <div class="trow"><span>Remplacement écran</span><span class="tprice">Dès 40€</span></div>
-          <div class="trow"><span>Batterie</span><span class="tprice">Dès 25€</span></div>
-          <div class="trow"><span>Connecteur de charge</span><span class="tprice">Dès 30€</span></div>
-          <div class="trow"><span>Protection d'écran</span><span class="tprice"><span data-prot="normal">19,95</span>€</span></div>
-          <div class="trow"><span>Autres réparations</span><span class="tprice">Sur devis</span></div>
-        </div>
-      </div>
-
-      <div class="tcard">
-        <div class="tcard__head">
-          <div class="tcard__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M8 10h8M8 14h4"/></svg></div>
-          <div class="tcard__name">Consoles</div>
-        </div>
-        <div class="tcard__rows">
-          <div class="trow"><span>Diagnostic</span><span class="tprice">30€</span></div>
-          <div class="trow"><span>Nettoyage & pâte therm.</span><span class="tprice">Dès 35€</span></div>
-          <div class="trow"><span>Nettoyage manette</span><span class="tprice">Dès 35€</span></div>
-          <div class="trow"><span>Lecteur optique</span><span class="tprice">Dès 45€</span></div>
-          <div class="trow"><span>Extension de stockage</span><span class="tprice">Dès 40€</span></div>
-          <div class="trow"><span>Autres réparations</span><span class="tprice">Sur devis</span></div>
-        </div>
-      </div>
-
-      <div class="tcard">
-        <div class="tcard__head">
-          <div class="tcard__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M9 9h6M9 12h6M9 15h4"/></svg></div>
-          <div class="tcard__name">Tablettes</div>
-        </div>
-        <div class="tcard__rows">
-          <div class="trow"><span>Diagnostic</span><span class="tprice">30€</span></div>
-          <div class="trow"><span>Remplacement écran</span><span class="tprice">Dès 45€</span></div>
-          <div class="trow"><span>Batterie</span><span class="tprice">Dès 30€</span></div>
-          <div class="trow"><span>Connectique</span><span class="tprice">Dès 30€</span></div>
-          <div class="trow"><span>Autres réparations</span><span class="tprice">Sur devis</span></div>
-        </div>
-      </div>
-
-      <div class="tcard">
-        <div class="tcard__head">
-          <div class="tcard__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg></div>
-          <div class="tcard__name">Service supplémentaire</div>
-        </div>
-        <div class="tcard__rows" id="servicesRows">
-          <div class="trow"><span>Transfert de données</span><span class="tprice">85€</span></div>
-          <div class="trow"><span>Sauvegarde de données</span><span class="tprice">85€</span></div>
-          <div class="trow"><span>Configuration d'un nouvel appareil</span><span class="tprice">85€</span></div>
-          <div class="trow"><span>Assistance / conseil</span><span class="tprice">85€ / h</span></div>
-          <div class="trow"><span>Autres interventions</span><span class="tprice">Sur devis</span></div>
-        </div>
-      </div>
-
-    </div>
-
-    <p class="tarifs__note">* Prix hors pièces détachées, toujours incluses dans le devis avant toute intervention.</p>
     <div class="prot-band" id="protection">
       <div class="prot-main">
         <p class="pt-label">Protection d'écran sur mesure</p>
@@ -3042,309 +3025,6 @@ a.irow:hover .irow__ic { background: #0052CC; border-color: #0052CC; color: #fff
       <div><p class="pt-label">Pack Sérénité</p><p class="pt-title">Votre technicien attitré, toute l'année.</p><p class="pt-sub">Mobile, Famille ou Pro · rendez-vous prioritaire · déplacement inclus.</p></div>
       <div class="pt-cta"><span class="pt-prix">Dès <b>69 €</b> / an</span><span class="pt-btn">Découvrir</span></div>
     </a>
-  </div>
-</section>
-
-<!-- ZONE D'INTERVENTION -->
-<section class="zone" id="zone">
-  <div class="zone__inner">
-
-    <div class="zone__header reveal">
-      <p class="zone__label">Zone d'intervention</p>
-      <h2 class="zone__title">Brabant wallon, Charleroi, Namur &amp; Bruxelles</h2>
-      <p class="zone__subtitle">Basé à Tubize, j'interviens à domicile dans tout le Brabant wallon, dans la région de Charleroi, dans toute la province de Namur et dans toute la Région de Bruxelles-Capitale.<br><strong>Réparations également possibles par dépôt à Tubize, sur rendez-vous.</strong></p>
-    </div>
-
-    <div class="zone__map reveal">
-      <div class="zone__stage" id="zoneStage">
-        <svg id="zoneSvg" viewBox="0 0 900 520" role="img" aria-labelledby="zoneMapTitle">
-          <title id="zoneMapTitle">Carte de la zone d'intervention IT Soluce : Brabant wallon, région de Charleroi, province de Namur et Bruxelles</title>
-          <g id="zoneProvinces"></g>
-          <g id="zoneLabels"></g>
-        </svg>
-
-        <button class="zone__base" id="zoneBaseBtn" type="button" aria-expanded="false" aria-controls="zoneBasePop">
-          <span class="zone__basering"></span>
-          <span class="zone__basering zone__basering--2"></span>
-          <span class="zone__basecore"></span>
-          <span class="zone__basetag">Tubize · dépôt</span>
-        </button>
-
-        <div class="zone__pop" id="zoneBasePop" role="dialog" aria-label="Dépôt d'appareil à Tubize">
-          <h3>Dépôt d'appareil — Tubize</h3>
-          <p>Chaussée d'Hondzocht 164<br>1480 Tubize<br><a href="https://www.google.com/maps/search/?api=1&amp;query=Chauss%C3%A9e%20d%27Hondzocht%20164%2C%201480%20Tubize%2C%20Belgique" target="_blank" rel="noopener">Itinéraire →</a></p>
-          <p>Dépôt et retrait sur rendez-vous.<br><a href="tel:+32474056659">+32 474 05 66 59</a></p>
-          <p class="abs-depots" id="absDepots" hidden></p>
-        </div>
-      </div>
-
-      <ul class="zone__legend">
-        <li><span class="zone__dot zone__dot--in"></span>Brabant wallon</li>
-        <li><span class="zone__dot zone__dot--in"></span>Région de Charleroi</li>
-        <li><span class="zone__dot zone__dot--in"></span>Province de Namur</li>
-        <li><span class="zone__dot zone__dot--in"></span>Bruxelles-Capitale</li>
-      </ul>
-
-      <details class="zone__communes">
-        <summary>Voir les communes desservies</summary>
-        <div class="zone__communes-grid">
-          <div>
-            <h3>Brabant wallon</h3>
-            <p>Tubize, Braine-l'Alleud, Braine-le-Château, Waterloo, Nivelles, Wavre, Ottignies-Louvain-la-Neuve, Louvain-la-Neuve, Rixensart, La Hulpe, Lasne, Genappe, Court-Saint-Étienne, Mont-Saint-Guibert, Villers-la-Ville, Chastre, Walhain, Perwez, Ramillies, Jodoigne, Orp-Jauche, Hélécine, Incourt, Beauvechain, Grez-Doiceau, Chaumont-Gistoux, Rebecq, Ittre</p>
-          </div>
-          <div>
-            <h3>Région de Charleroi</h3>
-            <p>Charleroi, Châtelet, Fleurus, Courcelles, Fontaine-l'Évêque, Farciennes, Aiseau-Presles, Gerpinnes, Montigny-le-Tilleul, Ham-sur-Heure-Nalinnes, Pont-à-Celles, Les Bons Villers, Chapelle-lez-Herlaimont, Anderlues</p>
-          </div>
-          <div>
-            <h3>Province de Namur</h3>
-            <p>Namur, Gembloux, Andenne, Ciney, Dinant, Rochefort, Sambreville, Jemeppe-sur-Sambre, Sombreffe, Éghezée, Fernelmont, La Bruyère, Floreffe, Fosses-la-Ville, Profondeville, Assesse, Gesves, Ohey, Hamois, Havelange, Somme-Leuze, Anhée, Yvoir, Onhaye, Hastière, Houyet, Beauraing, Bièvre, Gedinne, Vresse-sur-Semois, Doische, Philippeville, Florennes, Walcourt, Mettet, Couvin, Viroinval, Cerfontaine</p>
-          </div>
-          <div>
-            <h3>Région de Bruxelles-Capitale</h3>
-            <p>Bruxelles, Anderlecht, Auderghem, Berchem-Sainte-Agathe, Etterbeek, Evere, Forest, Ganshoren, Ixelles, Jette, Koekelberg, Molenbeek-Saint-Jean, Saint-Gilles, Saint-Josse-ten-Noode, Schaerbeek, Uccle, Watermael-Boitsfort, Woluwe-Saint-Lambert, Woluwe-Saint-Pierre</p>
-          </div>
-        </div>
-      </details>
-    </div>
-
-  </div>
-</section>
-
-<!-- CONTACT -->
-<section class="contact" id="contact">
-  <div class="contact__inner">
-
-    <div class="contact__header ct-head reveal">
-      <p class="contact__label">Réponse rapide</p>
-      <h2 class="contact__title">Contact</h2>
-      <p class="ct-sub">Un appel, un message ou un formulaire : choisissez ce qui vous arrange.</p>
-    </div>
-
-    <!-- Trois façons de me joindre -->
-    <div class="ct-acts reveal-group">
-      <a class="ct-act" href="tel:+32474056659">
-        <span class="ct-act__ic"><svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg></span>
-        <b>Appeler</b>
-        <span class="ct-act__txt">Le plus rapide pour expliquer la panne et convenir d'un rendez-vous.</span>
-        <span class="ct-act__lien">+32 474 05 66 59</span>
-      </a>
-      <a class="ct-act" href="https://wa.me/32474056659" target="_blank" rel="noopener">
-        <span class="ct-act__ic ct-act__ic--wa"><svg viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-12.42 7.35L3 21l2.1-5.43A8.38 8.38 0 1 1 21 11.5z"/></svg></span>
-        <b>WhatsApp</b>
-        <span class="ct-act__txt">Envoyez une photo de l'appareil, je vous réponds avec une première estimation.</span>
-        <span class="ct-act__lien">Écrire sur WhatsApp →</span>
-      </a>
-      <a class="ct-act ct-act--dark" href="#ct-form">
-        <span class="ct-act__ic"><svg viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg></span>
-        <b>Formulaire</b>
-        <span class="ct-act__txt">Décrivez la panne en une minute, je reviens vers vous avec un devis gratuit.</span>
-        <span class="ct-act__lien">Remplir le formulaire ↓</span>
-      </a>
-    </div>
-    <!-- Adresse du dépôt : les clients demandent souvent où venir -->
-    <div class="ct-adr reveal" id="adresse">
-      <span class="ct-adr__ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></span>
-      <div class="ct-adr__txt">
-        <span class="ct-adr__lbl">Adresse du dépôt · sur rendez-vous</span>
-        <b>Chaussée d'Hondzocht 164, 1480 Tubize</b>
-        <span class="ct-adr__note">Prenez rendez-vous avant de venir : j'interviens aussi à domicile.</span>
-      </div>
-      <div class="ct-adr__btns">
-        <a class="ct-adr__btn" href="https://www.google.com/maps/search/?api=1&amp;query=Chauss%C3%A9e%20d%27Hondzocht%20164%2C%201480%20Tubize%2C%20Belgique" target="_blank" rel="noopener">Itinéraire Google Maps</a>
-        <a class="ct-adr__btn ct-adr__btn--waze" href="https://waze.com/ul?q=Chauss%C3%A9e%20d%27Hondzocht%20164%2C%201480%20Tubize&amp;navigate=yes" target="_blank" rel="noopener">Waze</a>
-      </div>
-    </div>
-    <p class="ct-infos reveal"><a href="mailto:contact@itsoluce.be">contact@itsoluce.be</a><span>·</span><em style="font-style:normal">Disponibilité sur rendez-vous</em></p>
-
-    <!-- Formulaire -->
-    <div class="ct-form reveal" id="ct-form">
-      <h3 class="ct-form__titre">Demande de réparation</h3>
-      <form id="cForm" onsubmit="submitForm(event)">
-        <input type="hidden" name="_subject" value="Nouvelle demande — IT Soluce">
-        <!-- Piège anti-bot (honeypot) : champ invisible pour un humain, souvent rempli par les bots -->
-        <div style="position:absolute;left:-9999px;top:-9999px;height:0;width:0;overflow:hidden;" aria-hidden="true">
-          <label for="website">Ne pas remplir ce champ</label>
-          <input type="text" id="website" name="website" tabindex="-1" autocomplete="off">
-        </div>
-
-        <div class="ct-cols">
-          <div>
-            <div class="frow">
-              <div class="fg">
-                <label class="fl" for="f-prenom">Prénom</label>
-                <input class="fi" id="f-prenom" data-nom type="text" name="prenom" placeholder="Votre prénom" autocomplete="given-name" required>
-              </div>
-              <div class="fg">
-                <label class="fl" for="f-nom">Nom</label>
-                <input class="fi" id="f-nom" data-nom type="text" name="nom" placeholder="Votre nom" autocomplete="family-name" required>
-              </div>
-            </div>
-            <div class="fg">
-              <label class="fl" for="f-email">Email</label>
-              <input class="fi" id="f-email" type="email" name="email" placeholder="votre@email.com" autocomplete="email" required>
-            </div>
-            <div class="fg">
-              <label class="fl" for="f-tel">Téléphone <span class="ct-opt">(facultatif)</span></label>
-              <input class="fi" id="f-tel" type="tel" name="telephone" placeholder="+32 4XX XX XX XX" autocomplete="tel">
-            </div>
-            <div class="fg">
-              <span class="fl">Où ?</span>
-              <div class="ct-seg" role="radiogroup" aria-label="Lieu de l'intervention">
-                <button type="button" class="mode-card" data-value="domicile" role="radio" aria-checked="false">À domicile</button>
-                <button type="button" class="mode-card" data-value="atelier" role="radio" aria-checked="false">Dépôt à Tubize</button>
-              </div>
-              <p class="f-hint" id="modeHint">Choisissez à domicile ou dépôt à Tubize.</p>
-              <input type="hidden" name="mode_intervention" id="modeInterventionInput">
-              <div class="slide" id="adresseSlide">
-                <div class="slide__inner">
-                  <div class="fg" style="margin:10px 0 0;">
-                    <label class="fl" for="adresseInput">Adresse de l'intervention</label>
-                    <input class="fi" type="text" name="adresse" id="adresseInput" placeholder="Rue, numéro, code postal, commune" autocomplete="street-address">
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div>
-            <div class="fg">
-              <span class="fl">Appareil</span>
-              <div class="ct-pills" id="chipGrid" role="radiogroup" aria-label="Type d'appareil">
-                <button type="button" class="chip" data-value="Smartphone" role="radio" aria-checked="false">Smartphone</button>
-                <button type="button" class="chip" data-value="PC / Laptop" role="radio" aria-checked="false">PC / Laptop</button>
-                <button type="button" class="chip" data-value="Tablette" role="radio" aria-checked="false">Tablette</button>
-                <button type="button" class="chip" data-value="Console de jeux" role="radio" aria-checked="false">Console</button>
-                <button type="button" class="chip" data-value="Autre" role="radio" aria-checked="false">Autre</button>
-              </div>
-              <p class="f-hint" id="appareilHint">Choisissez un type d'appareil.</p>
-              <input type="hidden" name="appareil" id="appareilInput">
-            </div>
-            <div class="fg">
-              <label class="fl" for="f-desc">La panne</label>
-              <textarea class="fi fi-ta ct-ta" id="f-desc" name="description" placeholder="Marque, modèle et ce qui ne va pas" rows="5" required></textarea>
-            </div>
-            <div class="fg">
-              <label class="ct-prot" for="f-prot"><input type="checkbox" id="f-prot" name="protection" value="oui">
-                <span>Ajouter une protection d'écran sur mesure<small><span data-prot="reparation">14,95</span> € avec la réparation, <span data-prot="normal">19,95</span> € seule.</small></span></label>
-            </div>
-            <div class="fg">
-              <label class="fl" for="f-origine">Comment m'avez-vous connu ? (facultatif)</label>
-              <select class="fi" id="f-origine" name="origine"><option value="">Choisir…</option><option value="Recherche Google">Recherche Google</option><option value="Google Maps">Google Maps</option><option value="Facebook">Facebook</option><option value="Instagram">Instagram</option><option value="TikTok">TikTok</option><option value="Bouche-à-oreille, un proche">Bouche-à-oreille, un proche</option><option value="Déjà client">Déjà client</option><option value="Flyer, affiche, vitrine">Flyer, affiche, vitrine</option><option value="Autre">Autre</option></select>
-            </div>
-            <button class="btn-send" type="submit" id="submitBtn">
-              <span class="btn-send__label">Envoyer ma demande</span>
-              <span class="btn-send__spin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 2a10 10 0 0 1 10 10"/></svg></span>
-            </button>
-            <p class="f-rgpd">
-              Vos données servent à traiter votre demande et ne sont jamais transmises à des tiers.<br>
-              Si vous devenez client, votre adresse e-mail pourra être utilisée pour vous informer de nos services : vous pourrez vous y opposer à tout moment, gratuitement.<br>
-              Vous pouvez à tout moment demander à les consulter, les corriger ou les supprimer en écrivant à
-              <a href="mailto:contact@itsoluce.be" style="color:#0052CC;">contact@itsoluce.be</a>.<br>
-              <button type="button" data-m="privacy">En savoir plus</button>
-            </p>
-          </div>
-        </div>
-
-        <div class="f-ok" id="fOk">
-          <svg class="f-ok__check" viewBox="0 0 52 52">
-            <circle cx="26" cy="26" r="24"/>
-            <path d="M14 27l7 7 16-16"/>
-          </svg>
-          <div class="f-ok__title">Demande envoyée !</div>
-          <div class="f-ok__text">Merci, votre demande a bien été reçue.<br>Je reviens vers vous dès que possible.</div>
-        </div>
-      </form>
-    </div>
-
-  </div>
-</section>
-
-<!-- FAQ -->
-<section class="faq" id="faq">
-  <div class="faq__inner">
-
-    <div class="faq__header reveal">
-      <p class="faq__label">Questions fréquentes</p>
-      <h2 class="faq__title">Tout ce que vous devez savoir</h2>
-    </div>
-
-    <div class="faq__list reveal-group">
-
-      <div class="faq__item">
-        <button class="faq__q" type="button">Combien de temps prend une réparation ?</button>
-        <div class="faq__a">
-          <p>La plupart des réparations courantes (écran, batterie) sont effectuées dans la journée si la pièce est en stock.</p>
-          <p>Pour les pièces à commander, le délai est généralement de 2 à 5 jours ouvrés.</p>
-          <p>Un délai précis vous est toujours communiqué dans le devis.</p>
-        </div>
-      </div>
-
-      <div class="faq__item">
-        <button class="faq__q" type="button">Où se déroulent les interventions ?</button>
-        <div class="faq__a">
-          <p>Je me déplace à votre domicile ou sur votre lieu de travail principalement à Tubize et ses environs, dans tout le Brabant wallon, dans la région de Charleroi, dans toute la province de Namur et dans toute la Région de Bruxelles-Capitale.</p>
-          <p>Vous pouvez également me déposer votre appareil sur rendez-vous.</p>
-          <p>Tout se fait dans la transparence et la simplicité.</p>
-        </div>
-      </div>
-
-      <div class="faq__item">
-        <button class="faq__q" type="button">Mes données personnelles sont-elles en sécurité ?</button>
-        <div class="faq__a">
-          <p>Absolument.</p>
-          <p>Vos données ne sont jamais consultées, copiées ou conservées.</p>
-          <p>Si un identifiant est nécessaire pour la réparation, il est utilisé uniquement le temps de l'intervention puis supprimé.</p>
-          <p>Je vous recommande malgré tout de réaliser une sauvegarde avant toute intervention.</p>
-        </div>
-      </div>
-
-      <div class="faq__item">
-        <button class="faq__q" type="button">Le devis est-il gratuit ?</button>
-        <div class="faq__a">
-          <p>Oui, tout devis est gratuit et sans engagement.</p>
-          <p>Quand la panne est évidente (écran cassé, batterie usée…), je vous envoie directement le devis.</p>
-          <p>Si la panne doit d'abord être identifiée, ou si vous demandez un diagnostic, celui-ci coûte 30 €, quel que soit l'appareil. Si vous me confiez ensuite la réparation, ces 30 € sont déduits du devis et de la facture.</p>
-          <p>Vous décidez ensuite librement de poursuivre ou non avec la réparation.</p>
-        </div>
-      </div>
-
-      <div class="faq__item">
-        <button class="faq__q" type="button">Y a-t-il une garantie sur les réparations ?</button>
-        <div class="faq__a">
-          <p>Toutes mes réparations bénéficient d'une garantie de 3 mois sur les pièces et la main d'œuvre.</p>
-          <p>Cette garantie ne couvre pas les chocs, oxydations ou dégâts des eaux survenant après l'intervention.</p>
-        </div>
-      </div>
-
-      <div class="faq__item">
-        <button class="faq__q" type="button">Quels modes de paiement acceptez-vous ?</button>
-        <div class="faq__a">
-          <p>Espèces, Bancontact, virement bancaire, et paiement par carte sans contact (Tap to Pay).</p>
-          <p>Le paiement s'effectue en fin d'intervention, après vérification du bon fonctionnement de l'appareil.</p>
-        </div>
-      </div>
-
-      <div class="faq__item">
-        <button class="faq__q" type="button">Qu'est-ce que le Pack Sérénité ?</button>
-        <div class="faq__a">
-          <p>C'est un pack annuel qui fait de moi votre technicien attitré pendant 12 mois.</p>
-          <p>Selon la formule (Mobile, Famille ou Pro), il comprend des protections d'écran, une intervention par mois main-d'œuvre incluse, le déplacement et un rendez-vous prioritaire.</p>
-          <p>Tous les détails sont sur la page <a href="/pack.html">Pack Sérénité</a>.</p>
-        </div>
-      </div>
-
-      <div class="faq__item">
-        <button class="faq__q" type="button">Que se passe-t-il au bout d'un an ?</button>
-        <div class="faq__a">
-          <p>Le pack s'arrête simplement : il n'est jamais renouvelé automatiquement.</p>
-          <p>Si vous souhaitez continuer, vous en reprenez un nouveau.</p>
-          <p>Les avantages non utilisés ne sont ni reportés ni remboursés.</p>
-        </div>
-      </div>
-
-    </div>
-
   </div>
 </section>
 
@@ -3564,6 +3244,422 @@ a.irow:hover .irow__ic { background: #0052CC; border-color: #0052CC; color: #fff
     </div>
 
     <p class="reviews__more"><a href="https://share.google/TLjHgMBOIE1hdwoVD" target="_blank" rel="noopener">Voir tous nos avis sur Google — 5,0 ★</a></p>
+
+  </div>
+</section>
+
+<!-- TARIFS -->
+<section class="tarifs" id="tarifs">
+  <div class="tarifs__inner">
+
+    <div class="tarifs__header reveal">
+      <p class="tarifs__label">Transparence totale</p>
+      <h2 class="tarifs__title">Tarifs</h2>
+    </div>
+
+    <div class="tarifs__grid reveal-group">
+
+      <div class="tcard">
+        <div class="tcard__head">
+          <div class="tcard__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="7" y="2" width="10" height="20" rx="2"/><circle cx="12" cy="18" r="1" fill="currentColor" stroke="none"/></svg></div>
+          <div class="tcard__name">Smartphones</div>
+        </div>
+        <div class="tcard__rows">
+          <div class="trow"><span>Diagnostic</span><span class="tprice">30€</span></div>
+          <div class="trow"><span>Remplacement écran</span><span class="tprice">Dès 40€</span></div>
+          <div class="trow"><span>Batterie</span><span class="tprice">Dès 25€</span></div>
+          <div class="trow"><span>Connecteur de charge</span><span class="tprice">Dès 30€</span></div>
+          <div class="trow"><span>Protection d'écran</span><span class="tprice"><span data-prot="normal">19,95</span>€</span></div>
+          <div class="trow"><span>Autres réparations</span><span class="tprice">Sur devis</span></div>
+        </div>
+      </div>
+
+      <div class="tcard">
+        <div class="tcard__head">
+          <div class="tcard__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M8 10h8M8 14h4"/></svg></div>
+          <div class="tcard__name">Consoles</div>
+        </div>
+        <div class="tcard__rows">
+          <div class="trow"><span>Diagnostic</span><span class="tprice">30€</span></div>
+          <div class="trow"><span>Nettoyage & pâte therm.</span><span class="tprice">Dès 35€</span></div>
+          <div class="trow"><span>Nettoyage manette</span><span class="tprice">Dès 35€</span></div>
+          <div class="trow"><span>Lecteur optique</span><span class="tprice">Dès 45€</span></div>
+          <div class="trow"><span>Extension de stockage</span><span class="tprice">Dès 40€</span></div>
+          <div class="trow"><span>Autres réparations</span><span class="tprice">Sur devis</span></div>
+        </div>
+      </div>
+
+      <div class="tcard">
+        <div class="tcard__head">
+          <div class="tcard__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg></div>
+          <div class="tcard__name">PC & Laptop</div>
+        </div>
+        <div class="tcard__rows">
+          <div class="trow"><span>Diagnostic</span><span class="tprice">30€</span></div>
+          <div class="trow"><span>Nettoyage & optim.</span><span class="tprice">Dès 25€</span></div>
+          <div class="trow"><span>Réinstallation OS</span><span class="tprice">Dès 40€</span></div>
+          <div class="trow"><span>SSD / RAM</span><span class="tprice">Dès 30€</span></div>
+          <div class="trow"><span>Autres réparations</span><span class="tprice">Sur devis</span></div>
+        </div>
+      </div>
+
+      <div class="tcard">
+        <div class="tcard__head">
+          <div class="tcard__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M9 9h6M9 12h6M9 15h4"/></svg></div>
+          <div class="tcard__name">Tablettes</div>
+        </div>
+        <div class="tcard__rows">
+          <div class="trow"><span>Diagnostic</span><span class="tprice">30€</span></div>
+          <div class="trow"><span>Remplacement écran</span><span class="tprice">Dès 45€</span></div>
+          <div class="trow"><span>Batterie</span><span class="tprice">Dès 30€</span></div>
+          <div class="trow"><span>Connectique</span><span class="tprice">Dès 30€</span></div>
+          <div class="trow"><span>Autres réparations</span><span class="tprice">Sur devis</span></div>
+        </div>
+      </div>
+
+      <div class="tcard">
+        <div class="tcard__head">
+          <div class="tcard__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg></div>
+          <div class="tcard__name">Service supplémentaire</div>
+        </div>
+        <div class="tcard__rows" id="servicesRows">
+          <div class="trow"><span>Transfert de données</span><span class="tprice">85€</span></div>
+          <div class="trow"><span>Sauvegarde de données</span><span class="tprice">85€</span></div>
+          <div class="trow"><span>Configuration d'un nouvel appareil</span><span class="tprice">85€</span></div>
+          <div class="trow"><span>Assistance / conseil</span><span class="tprice">85€ / h</span></div>
+          <div class="trow"><span>Autres interventions</span><span class="tprice">Sur devis</span></div>
+        </div>
+      </div>
+
+    </div>
+
+    <p class="tarifs__note">* Prix hors pièces détachées, toujours incluses dans le devis avant toute intervention.</p>
+
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section class="contact" id="contact">
+  <div class="contact__inner">
+
+    <div class="contact__header ct-head reveal">
+      <p class="contact__label">Réponse rapide</p>
+      <h2 class="contact__title">Contact</h2>
+      <p class="ct-sub">Un appel, un message ou un formulaire : choisissez ce qui vous arrange.</p>
+    </div>
+
+    <!-- Trois façons de me joindre -->
+    <div class="ct-acts reveal-group">
+      <a class="ct-act" href="tel:+32474056659">
+        <span class="ct-act__ic"><svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg></span>
+        <b>Appeler</b>
+        <span class="ct-act__txt">Le plus rapide pour expliquer la panne et convenir d'un rendez-vous.</span>
+        <span class="ct-act__lien">+32 474 05 66 59</span>
+      </a>
+      <a class="ct-act" href="https://wa.me/32474056659" target="_blank" rel="noopener">
+        <span class="ct-act__ic ct-act__ic--wa"><svg viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-12.42 7.35L3 21l2.1-5.43A8.38 8.38 0 1 1 21 11.5z"/></svg></span>
+        <b>WhatsApp</b>
+        <span class="ct-act__txt">Envoyez une photo de l'appareil, je vous réponds avec une première estimation.</span>
+        <span class="ct-act__lien">Écrire sur WhatsApp →</span>
+      </a>
+      <a class="ct-act ct-act--dark" href="#ct-form">
+        <span class="ct-act__ic"><svg viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg></span>
+        <b>Formulaire</b>
+        <span class="ct-act__txt">Décrivez la panne en une minute, je reviens vers vous avec un devis gratuit.</span>
+        <span class="ct-act__lien">Remplir le formulaire ↓</span>
+      </a>
+    </div>
+    <!-- Adresse du dépôt : les clients demandent souvent où venir -->
+    <div class="ct-adr reveal" id="adresse">
+      <span class="ct-adr__ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></span>
+      <div class="ct-adr__txt">
+        <span class="ct-adr__lbl">Adresse du dépôt · sur rendez-vous</span>
+        <b>Chaussée d'Hondzocht 164, 1480 Tubize</b>
+        <span class="ct-adr__note">Prenez rendez-vous avant de venir : j'interviens aussi à domicile.</span>
+      </div>
+      <div class="ct-adr__btns">
+        <a class="ct-adr__btn" href="https://www.google.com/maps/search/?api=1&amp;query=Chauss%C3%A9e%20d%27Hondzocht%20164%2C%201480%20Tubize%2C%20Belgique" target="_blank" rel="noopener">Itinéraire Google Maps</a>
+        <a class="ct-adr__btn ct-adr__btn--waze" href="https://waze.com/ul?q=Chauss%C3%A9e%20d%27Hondzocht%20164%2C%201480%20Tubize&amp;navigate=yes" target="_blank" rel="noopener">Waze</a>
+      </div>
+    </div>
+    <p class="ct-infos reveal"><a href="mailto:contact@itsoluce.be">contact@itsoluce.be</a><span>·</span><em style="font-style:normal">Disponibilité sur rendez-vous</em></p>
+
+    <!-- Formulaire -->
+    <div class="ct-form reveal" id="ct-form">
+      <h3 class="ct-form__titre">Demande de réparation</h3>
+      <form id="cForm" onsubmit="submitForm(event)">
+        <input type="hidden" name="_subject" value="Nouvelle demande — IT Soluce">
+        <!-- Piège anti-bot (honeypot) : champ invisible pour un humain, souvent rempli par les bots -->
+        <div style="position:absolute;left:-9999px;top:-9999px;height:0;width:0;overflow:hidden;" aria-hidden="true">
+          <label for="website">Ne pas remplir ce champ</label>
+          <input type="text" id="website" name="website" tabindex="-1" autocomplete="off">
+        </div>
+
+        <div class="ct-cols">
+          <div>
+            <div class="frow">
+              <div class="fg">
+                <label class="fl" for="f-prenom">Prénom</label>
+                <input class="fi" id="f-prenom" data-nom type="text" name="prenom" placeholder="Votre prénom" autocomplete="given-name" required>
+              </div>
+              <div class="fg">
+                <label class="fl" for="f-nom">Nom</label>
+                <input class="fi" id="f-nom" data-nom type="text" name="nom" placeholder="Votre nom" autocomplete="family-name" required>
+              </div>
+            </div>
+            <div class="fg">
+              <label class="fl" for="f-email">Email</label>
+              <input class="fi" id="f-email" type="email" name="email" placeholder="votre@email.com" autocomplete="email" required>
+            </div>
+            <div class="fg">
+              <label class="fl" for="f-tel">Téléphone <span class="ct-opt">(facultatif)</span></label>
+              <input class="fi" id="f-tel" type="tel" name="telephone" placeholder="+32 4XX XX XX XX" autocomplete="tel">
+            </div>
+            <div class="fg">
+              <span class="fl">Où ?</span>
+              <div class="ct-seg" role="radiogroup" aria-label="Lieu de l'intervention">
+                <button type="button" class="mode-card" data-value="domicile" role="radio" aria-checked="false">À domicile</button>
+                <button type="button" class="mode-card" data-value="atelier" role="radio" aria-checked="false">Dépôt à Tubize</button>
+              </div>
+              <p class="f-hint" id="modeHint">Choisissez à domicile ou dépôt à Tubize.</p>
+              <input type="hidden" name="mode_intervention" id="modeInterventionInput">
+              <div class="slide" id="adresseSlide">
+                <div class="slide__inner">
+                  <div class="fg" style="margin:10px 0 0;">
+                    <label class="fl" for="adresseInput">Adresse de l'intervention</label>
+                    <input class="fi" type="text" name="adresse" id="adresseInput" placeholder="Rue, numéro, code postal, commune" autocomplete="street-address">
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div class="fg">
+              <span class="fl">Appareil</span>
+              <div class="ct-pills" id="chipGrid" role="radiogroup" aria-label="Type d'appareil">
+                <button type="button" class="chip" data-value="Smartphone" role="radio" aria-checked="false">Smartphone</button>
+                <button type="button" class="chip" data-value="PC / Laptop" role="radio" aria-checked="false">PC / Laptop</button>
+                <button type="button" class="chip" data-value="Tablette" role="radio" aria-checked="false">Tablette</button>
+                <button type="button" class="chip" data-value="Console de jeux" role="radio" aria-checked="false">Console</button>
+                <button type="button" class="chip" data-value="Autre" role="radio" aria-checked="false">Autre</button>
+              </div>
+              <p class="f-hint" id="appareilHint">Choisissez un type d'appareil.</p>
+              <input type="hidden" name="appareil" id="appareilInput">
+            </div>
+            <div class="fg">
+              <label class="fl" for="f-desc">La panne</label>
+              <textarea class="fi fi-ta ct-ta" id="f-desc" name="description" placeholder="Marque, modèle et ce qui ne va pas" rows="5" required></textarea>
+            </div>
+            <div class="fg">
+              <label class="ct-prot" for="f-prot"><input type="checkbox" id="f-prot" name="protection" value="oui">
+                <span>Ajouter une protection d'écran sur mesure<small><span data-prot="reparation">14,95</span> € avec la réparation, <span data-prot="normal">19,95</span> € seule.</small></span></label>
+            </div>
+            <div class="fg">
+              <label class="fl" for="f-origine">Comment m'avez-vous connu ? (facultatif)</label>
+              <select class="fi" id="f-origine" name="origine"><option value="">Choisir…</option><option value="Recherche Google">Recherche Google</option><option value="Google Maps">Google Maps</option><option value="Facebook">Facebook</option><option value="Instagram">Instagram</option><option value="TikTok">TikTok</option><option value="Bouche-à-oreille, un proche">Bouche-à-oreille, un proche</option><option value="Déjà client">Déjà client</option><option value="Flyer, affiche, vitrine">Flyer, affiche, vitrine</option><option value="Autre">Autre</option></select>
+            </div>
+            <button class="btn-send" type="submit" id="submitBtn">
+              <span class="btn-send__label">Envoyer ma demande</span>
+              <span class="btn-send__spin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 2a10 10 0 0 1 10 10"/></svg></span>
+            </button>
+            <p class="f-rgpd">
+              Vos données servent à traiter votre demande et ne sont jamais transmises à des tiers.<br>
+              Si vous devenez client, votre adresse e-mail pourra être utilisée pour vous informer de nos services : vous pourrez vous y opposer à tout moment, gratuitement.<br>
+              Vous pouvez à tout moment demander à les consulter, les corriger ou les supprimer en écrivant à
+              <a href="mailto:contact@itsoluce.be" style="color:#0052CC;">contact@itsoluce.be</a>.<br>
+              <button type="button" data-m="privacy">En savoir plus</button>
+            </p>
+          </div>
+        </div>
+
+        <div class="f-ok" id="fOk">
+          <svg class="f-ok__check" viewBox="0 0 52 52">
+            <circle cx="26" cy="26" r="24"/>
+            <path d="M14 27l7 7 16-16"/>
+          </svg>
+          <div class="f-ok__title">Demande envoyée !</div>
+          <div class="f-ok__text">Merci, votre demande a bien été reçue.<br>Je reviens vers vous dès que possible.</div>
+        </div>
+      </form>
+    </div>
+
+  </div>
+</section>
+
+<!-- ZONE D'INTERVENTION -->
+<section class="zone" id="zone">
+  <div class="zone__inner">
+
+    <div class="zone__header reveal">
+      <p class="zone__label">Zone d'intervention</p>
+      <h2 class="zone__title">Brabant wallon, Charleroi, Namur &amp; Bruxelles</h2>
+      <p class="zone__subtitle">Basé à Tubize, j'interviens à domicile dans tout le Brabant wallon, dans la région de Charleroi, dans toute la province de Namur et dans toute la Région de Bruxelles-Capitale.<br><strong>Réparations également possibles par dépôt à Tubize, sur rendez-vous.</strong></p>
+    </div>
+
+    <div class="zone__map reveal">
+      <div class="zone__stage" id="zoneStage">
+        <svg id="zoneSvg" viewBox="0 0 900 520" role="img" aria-labelledby="zoneMapTitle">
+          <title id="zoneMapTitle">Carte de la zone d'intervention IT Soluce : Brabant wallon, région de Charleroi, province de Namur et Bruxelles</title>
+          <g id="zoneProvinces"></g>
+          <g id="zoneLabels"></g>
+        </svg>
+
+        <button class="zone__base" id="zoneBaseBtn" type="button" aria-expanded="false" aria-controls="zoneBasePop">
+          <span class="zone__basering"></span>
+          <span class="zone__basering zone__basering--2"></span>
+          <span class="zone__basecore"></span>
+          <span class="zone__basetag">Tubize · dépôt</span>
+        </button>
+
+        <div class="zone__pop" id="zoneBasePop" role="dialog" aria-label="Dépôt d'appareil à Tubize">
+          <h3>Dépôt d'appareil — Tubize</h3>
+          <p>Chaussée d'Hondzocht 164<br>1480 Tubize<br><a href="https://www.google.com/maps/search/?api=1&amp;query=Chauss%C3%A9e%20d%27Hondzocht%20164%2C%201480%20Tubize%2C%20Belgique" target="_blank" rel="noopener">Itinéraire →</a></p>
+          <p>Dépôt et retrait sur rendez-vous.<br><a href="tel:+32474056659">+32 474 05 66 59</a></p>
+          <p class="abs-depots" id="absDepots" hidden></p>
+        </div>
+      </div>
+
+      <ul class="zone__legend">
+        <li><span class="zone__dot zone__dot--in"></span>Brabant wallon</li>
+        <li><span class="zone__dot zone__dot--in"></span>Région de Charleroi</li>
+        <li><span class="zone__dot zone__dot--in"></span>Province de Namur</li>
+        <li><span class="zone__dot zone__dot--in"></span>Bruxelles-Capitale</li>
+      </ul>
+
+      <details class="zone__communes">
+        <summary>Voir les communes desservies</summary>
+        <div class="zone__communes-grid">
+          <div>
+            <h3>Brabant wallon</h3>
+            <p>Tubize, Braine-l'Alleud, Braine-le-Château, Waterloo, Nivelles, Wavre, Ottignies-Louvain-la-Neuve, Louvain-la-Neuve, Rixensart, La Hulpe, Lasne, Genappe, Court-Saint-Étienne, Mont-Saint-Guibert, Villers-la-Ville, Chastre, Walhain, Perwez, Ramillies, Jodoigne, Orp-Jauche, Hélécine, Incourt, Beauvechain, Grez-Doiceau, Chaumont-Gistoux, Rebecq, Ittre</p>
+          </div>
+          <div>
+            <h3>Région de Charleroi</h3>
+            <p>Charleroi, Châtelet, Fleurus, Courcelles, Fontaine-l'Évêque, Farciennes, Aiseau-Presles, Gerpinnes, Montigny-le-Tilleul, Ham-sur-Heure-Nalinnes, Pont-à-Celles, Les Bons Villers, Chapelle-lez-Herlaimont, Anderlues</p>
+          </div>
+          <div>
+            <h3>Province de Namur</h3>
+            <p>Namur, Gembloux, Andenne, Ciney, Dinant, Rochefort, Sambreville, Jemeppe-sur-Sambre, Sombreffe, Éghezée, Fernelmont, La Bruyère, Floreffe, Fosses-la-Ville, Profondeville, Assesse, Gesves, Ohey, Hamois, Havelange, Somme-Leuze, Anhée, Yvoir, Onhaye, Hastière, Houyet, Beauraing, Bièvre, Gedinne, Vresse-sur-Semois, Doische, Philippeville, Florennes, Walcourt, Mettet, Couvin, Viroinval, Cerfontaine</p>
+          </div>
+          <div>
+            <h3>Région de Bruxelles-Capitale</h3>
+            <p>Bruxelles, Anderlecht, Auderghem, Berchem-Sainte-Agathe, Etterbeek, Evere, Forest, Ganshoren, Ixelles, Jette, Koekelberg, Molenbeek-Saint-Jean, Saint-Gilles, Saint-Josse-ten-Noode, Schaerbeek, Uccle, Watermael-Boitsfort, Woluwe-Saint-Lambert, Woluwe-Saint-Pierre</p>
+          </div>
+        </div>
+      </details>
+    </div>
+
+  </div>
+</section>
+
+<!-- QUI SUIS-JE -->
+<section class="about" id="about">
+  <div class="about__inner">
+
+    <div class="about__photo reveal">
+      <img src="img/about-photo.jpg" alt="Linton — IT Soluce">
+    </div>
+
+    <div class="about__content reveal">
+      <p class="about__label">À propos</p>
+      <h2 class="about__title">Qui suis-je ?</h2>
+      <div class="about__text">
+        <p>Passionné par la technologie depuis toujours, j'ai fait de la réparation informatique mon métier avant d'en faire une vocation indépendante.</p>
+        <p>Mon parcours s'est forgé au sein d'enseignes spécialisées comme <strong>Mister Genius</strong> et <strong>iServices</strong>, où j'ai développé une expertise concrète sur les smartphones, ordinateurs et tablettes, toutes marques confondues. J'ai ensuite travaillé comme <strong>technicien IT en environnement cloud</strong>, au service des utilisateurs en entreprise.</p>
+        <p>C'est cette double expérience, la réparation et le support informatique, que je mets aujourd'hui au service de mes clients avec <strong>IT Soluce</strong> : intervention rapide, prix transparent, et surtout un accompagnement humain.</p>
+        <p>Mon objectif est simple : <strong>redonner vie à vos appareils sans vous compliquer la vie</strong>. Pas de jargon, pas de devis flou, pas de frais cachés.</p>
+        <p>Que vous soyez un particulier avec un écran fissuré ou un professionnel face à un PC qui rame, je m'engage à vous offrir un service honnête, rapide et de qualité.</p>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- FAQ -->
+<section class="faq" id="faq">
+  <div class="faq__inner">
+
+    <div class="faq__header reveal">
+      <p class="faq__label">Questions fréquentes</p>
+      <h2 class="faq__title">Tout ce que vous devez savoir</h2>
+    </div>
+
+    <div class="faq__list reveal-group">
+
+      <div class="faq__item">
+        <button class="faq__q" type="button">Le devis est-il gratuit ?</button>
+        <div class="faq__a">
+          <p>Oui, tout devis est gratuit et sans engagement.</p>
+          <p>Quand la panne est évidente (écran cassé, batterie usée…), je vous envoie directement le devis.</p>
+          <p>Si la panne doit d'abord être identifiée, ou si vous demandez un diagnostic, celui-ci coûte 30 €, quel que soit l'appareil. Si vous me confiez ensuite la réparation, ces 30 € sont déduits du devis et de la facture.</p>
+          <p>Vous décidez ensuite librement de poursuivre ou non avec la réparation.</p>
+        </div>
+      </div>
+
+      <div class="faq__item">
+        <button class="faq__q" type="button">Combien de temps prend une réparation ?</button>
+        <div class="faq__a">
+          <p>La plupart des réparations courantes (écran, batterie) sont effectuées dans la journée si la pièce est en stock.</p>
+          <p>Pour les pièces à commander, le délai est généralement de 2 à 5 jours ouvrés.</p>
+          <p>Un délai précis vous est toujours communiqué dans le devis.</p>
+        </div>
+      </div>
+
+      <div class="faq__item">
+        <button class="faq__q" type="button">Y a-t-il une garantie sur les réparations ?</button>
+        <div class="faq__a">
+          <p>Toutes mes réparations bénéficient d'une garantie de 3 mois sur les pièces et la main d'œuvre.</p>
+          <p>Cette garantie ne couvre pas les chocs, oxydations ou dégâts des eaux survenant après l'intervention.</p>
+        </div>
+      </div>
+
+      <div class="faq__item">
+        <button class="faq__q" type="button">Où se déroulent les interventions ?</button>
+        <div class="faq__a">
+          <p>Je me déplace à votre domicile ou sur votre lieu de travail principalement à Tubize et ses environs, dans tout le Brabant wallon, dans la région de Charleroi, dans toute la province de Namur et dans toute la Région de Bruxelles-Capitale.</p>
+          <p>Vous pouvez également me déposer votre appareil sur rendez-vous.</p>
+          <p>Tout se fait dans la transparence et la simplicité.</p>
+        </div>
+      </div>
+
+      <div class="faq__item">
+        <button class="faq__q" type="button">Qu'est-ce que le Pack Sérénité ?</button>
+        <div class="faq__a">
+          <p>C'est un pack annuel qui fait de moi votre technicien attitré pendant 12 mois.</p>
+          <p>Selon la formule (Mobile, Famille ou Pro), il comprend des protections d'écran, une intervention par mois main-d'œuvre incluse, le déplacement et un rendez-vous prioritaire.</p>
+          <p>Tous les détails sont sur la page <a href="/pack.html">Pack Sérénité</a>.</p>
+        </div>
+      </div>
+
+      <div class="faq__item">
+        <button class="faq__q" type="button">Que se passe-t-il au bout d'un an ?</button>
+        <div class="faq__a">
+          <p>Le pack s'arrête simplement : il n'est jamais renouvelé automatiquement.</p>
+          <p>Si vous souhaitez continuer, vous en reprenez un nouveau.</p>
+          <p>Les avantages non utilisés ne sont ni reportés ni remboursés.</p>
+        </div>
+      </div>
+
+      <div class="faq__item">
+        <button class="faq__q" type="button">Quels modes de paiement acceptez-vous ?</button>
+        <div class="faq__a">
+          <p>Espèces, Bancontact, virement bancaire, et paiement par carte sans contact (Tap to Pay).</p>
+          <p>Le paiement s'effectue en fin d'intervention, après vérification du bon fonctionnement de l'appareil.</p>
+        </div>
+      </div>
+
+      <div class="faq__item">
+        <button class="faq__q" type="button">Mes données personnelles sont-elles en sécurité ?</button>
+        <div class="faq__a">
+          <p>Absolument.</p>
+          <p>Vos données ne sont jamais consultées, copiées ou conservées.</p>
+          <p>Si un identifiant est nécessaire pour la réparation, il est utilisé uniquement le temps de l'intervention puis supprimé.</p>
+          <p>Je vous recommande malgré tout de réaliser une sauvegarde avant toute intervention.</p>
+        </div>
+      </div>
+
+    </div>
 
   </div>
 </section>
@@ -4314,5 +4410,20 @@ if (prefersReducedMotion) {
   }).catch(function () {});
   // « Ajouter à ma demande » : coche la case du formulaire (le lien descend jusqu'au formulaire).
   window.ajouterProtection = function () { var c = document.getElementById('f-prot'); if (c) c.checked = true; };
+})();
+</script>
+<script>
+/* Accueil : le titre monte mot par mot ; section Protection + Pack : apparition au défilement */
+(function () {
+  var titre = document.querySelector('.hero__title');
+  if (titre) requestAnimationFrame(function () { setTimeout(function () { titre.classList.add('hw-go'); }, 80); });
+  var cartes = document.querySelectorAll('#offres .prot-band, #offres .pack-teaser');
+  var reduit = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduit || !('IntersectionObserver' in window)) return;
+  cartes.forEach(function (c) { c.classList.add('off-rise'); });
+  var io = new IntersectionObserver(function (es) {
+    es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('off-in'); io.unobserve(e.target); } });
+  }, { threshold: 0.2 });
+  cartes.forEach(function (c) { io.observe(c); });
 })();
 </script>
