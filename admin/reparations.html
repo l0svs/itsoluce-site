@@ -1385,9 +1385,22 @@ function blocCommandes(r){
       :c.statut==='expediee'?`<button class="ok" onclick="majCommande(${c.id},'recue')">Reçue</button>`:''
     return `<div class="cmd">
       <div class="cmd-h"><b>${escHtml(c.fournisseur)}${c.numero_commande?' · n° '+escHtml(c.numero_commande):''}</b><span class="cmd-p ${c.statut}">${CMD_LIB[c.statut]||c.statut}</span></div>
-      <div class="cmd-d">${c.articles?escHtml(c.articles)+'<br>':''}${dates}${c.montant!=null?' · '+eur(c.montant):''}${c.notes?'<br>'+escHtml(c.notes):''}</div>
+      <div class="cmd-d">${c.articles?escHtml(c.articles)+'<br>':''}${dates}${c.montant!=null?' · '+eur(c.montant):''}${suiviColis(c)}${c.notes?'<br>'+escHtml(c.notes):''}</div>
       <div class="cmd-a">${actions}<button onclick="editerCommande(${c.id})">Modifier</button>${['commandee','expediee'].includes(c.statut)?`<button onclick="majCommande(${c.id},'annulee')">Annuler</button>`:''}</div>
     </div>`}).join('')}</div>`
+}
+/* Suivi du colis, rempli automatiquement depuis les mails Foneday, Utopya et UPS. */
+const LIB_SUIVI={expediee:'expédié',en_route:'en route',livraison_prevue:'livraison prévue',point_relais:'au point relais',livree:'livré'}
+function suiviColis(c){
+  if(!c.numero_suivi&&!c.suivi_etat)return ''
+  const b=[[c.transporteur,c.numero_suivi].filter(Boolean).join(' ')]
+  if(!['recue','annulee'].includes(c.statut)){
+    if(c.suivi_etat==='point_relais')b.push('à retirer'+(c.point_relais?' chez '+c.point_relais:'')+(c.retrait_avant?' avant le '+jourFr(c.retrait_avant):''))
+    else if(c.livraison_prevue&&c.suivi_etat!=='livree')b.push('livraison prévue le '+jourFr(c.livraison_prevue))
+    else if(c.suivi_etat)b.push(LIB_SUIVI[c.suivi_etat]||'')
+  }
+  const lien=c.lien_suivi&&/^https:\/\//.test(c.lien_suivi)?` · <a href="${escHtml(c.lien_suivi)}" target="_blank" rel="noopener" style="color:var(--a)">Suivre le colis</a>`:''
+  return '<br>Colis : '+escHtml(b.filter(Boolean).join(' · '))+lien
 }
 let _cmdRep=null
 function ouvrirCommande(titre){document.getElementById('cmd-titre').textContent=titre;document.getElementById('cmdOv').classList.add('open');majCmdFoneday()}
@@ -1462,11 +1475,25 @@ window.enregistrerCommande=async function(){
       showToast('Commande mise à jour','ok')
     }else{
       const r=_cmdRep
-      const {error}=await sb.from('commandes_pieces').insert({...payload,reparation_id:r?r.id:null})
-      if(error)throw error
-      showToast('Commande enregistrée','ok')
-      // La réparation attend désormais sa pièce.
-      if(r&&['attente_reception','recu','encours'].includes(r.statut))await passerStatut(r.id,'attente')
+      const dejaLue=payload.numero_commande&&allCommandes.find(c=>!c.reparation_id&&c.statut!=='annulee'
+        &&c.numero_commande===payload.numero_commande&&String(c.fournisseur).toLowerCase()===String(payload.fournisseur).toLowerCase())
+      if(dejaLue&&r){
+        // Commande déjà lue dans les mails : on la rattache, son suivi est conservé.
+        const maj={reparation_id:r.id,updated_at:payload.updated_at}
+        if(!dejaLue.articles&&payload.articles)maj.articles=payload.articles
+        if(dejaLue.montant==null&&payload.montant!=null)maj.montant=payload.montant
+        if(payload.notes)maj.notes=payload.notes
+        const {error}=await sb.from('commandes_pieces').update(maj).eq('id',dejaLue.id)
+        if(error)throw error
+        showToast('Commande trouvée dans tes mails : rattachée à ce dossier','ok')
+      }else{
+        const {error}=await sb.from('commandes_pieces').insert({...payload,reparation_id:r?r.id:null})
+        if(error)throw error
+        showToast('Commande enregistrée','ok')
+      }
+      // La réparation attend désormais sa pièce (sauf si le colis est déjà arrivé).
+      const dejaRecue=dejaLue&&r&&dejaLue.statut==='recue'
+      if(r&&!dejaRecue&&['attente_reception','recu','encours'].includes(r.statut))await passerStatut(r.id,'attente')
     }
     fermerCommande()
     await chargerCommandes();renderAll()
@@ -2359,7 +2386,7 @@ document.addEventListener('click',function(e){
 })
 </script>
 <script src="/admin/assets/js/admin-palette.js?v=20261116"></script>
-<script src="/admin/assets/js/admin-nav-badges.js?v=20261130"></script>
+<script src="/admin/assets/js/admin-nav-badges.js?v=20261212"></script>
 <script src="/admin/assets/js/dossier-fil.js?v=20261124"></script>
 <script src="/admin/assets/js/relances.js?v=20261130"></script>
 </body>

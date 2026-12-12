@@ -707,7 +707,7 @@ const tables=[
   ['factures','id,numero,client_nom,statut,total,acompte,type_document,date_emission,date_echeance,date_paiement,reparation_id,devis_id,created_at',3000],
   ['devis','id,numero,client_nom,statut,total,date_emission,date_validite,converti_facture_id,converti_reparation_id,reparation_id,created_at',3000],
   ['rendezvous','id,titre,type,date_debut,client_nom,lieu,termine',3000],
-  ['stock','id,nom,modele,quantite,seuil_alerte',5000],
+  ['stock','id,nom,modele,quantite,seuil_alerte,usage',5000],
   ['demandes_formulaire','id,prenom,nom,email,appareil,description,vue,en_attente_depuis,converti_reparation_id,created_at',3000],
   ['settings','cle,valeur',500]
 ]
@@ -796,7 +796,9 @@ const demandesEnAttente=demandes.filter(d=>d.en_attente_depuis&&!d.converti_repa
   .map(d=>({...d,_attente:Math.max(0,joursEntre(new Date(d.en_attente_depuis),aujourdhui))}))
   .sort((a,b)=>b._attente-a._attente)
 const demandesARelancer=demandesEnAttente.filter(d=>d._attente>=RELANCE_JOURS)
-const alertesStock=stock.filter(p=>Number(p.quantite)<=Number(p.seuil_alerte||0))
+// Seuil d'alerte : uniquement les consommables de réserve. Les pièces
+// commandées au cas par cas pour un client ne sont jamais « à recommander ».
+const alertesStock=stock.filter(p=>p.usage==='reserve'&&Number(p.quantite)<=Number(p.seuil_alerte||0))
   .sort((a,b)=>Number(a.quantite)-Number(b.quantite))
 const garanties=reps.filter(r=>['pret','rendu'].includes(r.statut)).map(r=>{
   const debut=new Date(r.date_fin||r.created_at)
@@ -1223,7 +1225,7 @@ document.addEventListener('click',function(e){
 })
 </script>
 <script src="/admin/assets/js/admin-palette.js?v=20261116"></script>
-<script src="/admin/assets/js/admin-nav-badges.js?v=20261130"></script>
+<script src="/admin/assets/js/admin-nav-badges.js?v=20261212"></script>
 <script src="/admin/assets/js/relances.js?v=20261130"></script>
 </body>
 </html>

@@ -2619,7 +2619,7 @@ function dessinerDetailFour(){
     return
   }
   const neuf=_selFour==='__neuf'
-  const f=neuf?{nom:'',categorie:'',contact:'',email:'',telephone:'',site_web:'',delai_livraison:'',frais_livraison:null,note:0,notes:'',actif:true}
+  const f=neuf?{nom:'',categorie:'',contact:'',email:'',telephone:'',site_web:'',delai_livraison:'',frais_livraison:null,franco:null,note:0,notes:'',actif:true}
              :_four.find(x=>String(x.id)===String(_selFour))
   if(!f){_selFour=null;return dessinerDetailFour()}
   const note=Math.max(0,Math.min(5,Math.round(Number(f.note)||0)))
@@ -2637,6 +2637,7 @@ function dessinerDetailFour(){
     <div class="fg"><label for="f-site">Site web</label><input type="url" id="f-site" value="${escHtml(f.site_web||'')}" placeholder="https://"/></div>
     <div class="fg"><label for="f-delai">Délai de livraison</label><input type="text" id="f-delai" value="${escHtml(f.delai_livraison||'')}" placeholder="2 à 3 jours"/></div>
     <div class="fg"><label for="f-liv">Frais de livraison (€ par commande)</label><input type="number" id="f-liv" min="0" step="0.01" value="${f.frais_livraison!=null?escHtml(String(f.frais_livraison)):''}" placeholder="Vide = pas de frais"/><div class="fg-aide" style="font-size:12px;color:var(--t3);margin-top:4px;">Ajoutés au prix d'achat pour calculer le prix de vente conseillé dans Stock et Catalogue.</div></div>
+    <div class="fg"><label for="f-franco">Livraison gratuite dès (€)</label><input type="number" id="f-franco" min="0" step="0.01" value="${f.franco!=null?escHtml(String(f.franco)):''}" placeholder="Vide = jamais gratuite"/></div>
     <div class="fg"><label>Note</label>
       <div class="notestars" id="f-note-stars">
         ${[1,2,3,4,5].map(n=>`<button type="button" class="${n<=note?'on':''}" onclick="noterFour(${n})" aria-label="${n} étoile${n>1?'s':''}">★</button>`).join('')}
@@ -2656,6 +2657,9 @@ window.enregistrerFournisseur=async function(){
   const livTxt=document.getElementById('f-liv').value.trim().replace(',','.')
   const liv=livTxt===''?null:Number(livTxt)
   if(liv!==null&&(!Number.isFinite(liv)||liv<0)){showToast('Frais de livraison : montant invalide','err');return}
+  const francoTxt=document.getElementById('f-franco').value.trim().replace(',','.')
+  const franco=francoTxt===''?null:Number(francoTxt)
+  if(franco!==null&&(!Number.isFinite(franco)||franco<0)){showToast('Livraison gratuite : montant invalide','err');return}
   const data={
     nom,
     categorie:document.getElementById('f-cat').value||null,
@@ -2665,6 +2669,7 @@ window.enregistrerFournisseur=async function(){
     site_web:document.getElementById('f-site').value.trim()||null,
     delai_livraison:document.getElementById('f-delai').value.trim()||null,
     frais_livraison:liv,
+    franco,
     note:Number(document.getElementById('f-note').value)||null,
     notes:document.getElementById('f-notes').value.trim()||null,
     actif:document.getElementById('f-actif').classList.contains('on'),
@@ -3104,6 +3109,6 @@ document.addEventListener('click',function(e){
 <script src="/admin/assets/js/protection.js?v=20261206"></script>
 <script src="/admin/assets/js/signature-mail.js?v=20261117"></script>
 <script src="/admin/assets/js/admin-palette.js?v=20261116"></script>
-<script src="/admin/assets/js/admin-nav-badges.js?v=20261130"></script>
+<script src="/admin/assets/js/admin-nav-badges.js?v=20261212"></script>
 </body>
 </html>
