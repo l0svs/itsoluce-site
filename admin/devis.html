@@ -262,6 +262,27 @@ body{font-size:14px;}
 .email-attach{font-size:12px; color:var(--t3); line-height:1.5;}
 .email-foot{display:flex; gap:8px; padding:14px 20px; border-top:1px solid var(--ln);}
 
+/* ── Pièce du catalogue Foneday ── */
+.fd-box{max-width:620px;}
+.fd-info{font-size:12px; color:var(--t3); line-height:1.5;}
+.fd-res{display:flex; flex-direction:column; border:1px solid var(--ln); border-radius:12px; overflow:hidden;}
+.fd-res:empty{display:none;}
+.fd-l{display:flex; align-items:center; gap:12px; padding:11px 13px; border-bottom:1px solid var(--ln); background:var(--bg2);}
+.fd-l:last-child{border-bottom:none;}
+.fd-t{flex:1; min-width:0;}
+.fd-t b{display:block; font-size:13px; font-weight:500; color:var(--t1); line-height:1.35; word-break:break-word;}
+.fd-t span{display:block; font-size:11.5px; color:var(--t3); margin-top:2px; word-break:break-word;}
+.fd-p{text-align:right; white-space:nowrap; font-variant-numeric:tabular-nums;}
+.fd-p b{display:block; font-size:14px; font-weight:600; color:var(--t1);}
+.fd-p span{display:block; font-size:11px; color:var(--t3);}
+.fd-l button{flex-shrink:0; padding:7px 12px; border-radius:980px; border:none; background:var(--a); color:#fff; font:inherit; font-size:12.5px; font-weight:500; cursor:pointer;}
+.fd-l button:hover{filter:brightness(1.08);}
+@media(max-width:640px){
+  .fd-l{flex-wrap:wrap;}
+  .fd-t{flex-basis:100%;}
+  .fd-p{text-align:left; flex:1;}
+}
+
 /* ── Toast et chargement ── */
 .toast{position:fixed; bottom:22px; right:22px; background:var(--bg2); border:1px solid var(--ln2); border-radius:12px; padding:11px 17px; font-size:13px; color:var(--t1); box-shadow:0 10px 30px rgba(0,0,0,.14); z-index:999; transform:translateY(20px); opacity:0; transition:all .25s; pointer-events:none; max-width:min(380px,calc(100vw - 44px));}
 .toast.show{transform:translateY(0); opacity:1;}
@@ -704,6 +725,7 @@ setTimeout(function(){var v=document.getElementById('voile-nav');if(v)v.remove()
             <div class="ligne-outils">
               <button type="button" class="add-ligne" onclick="addLigne()"><svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Ajouter une ligne</button>
               <select id="presta-select" onchange="ajouterPresta(this)" aria-label="Ajouter une prestation"><option value="">Ajouter une prestation…</option></select>
+              <button type="button" class="add-ligne" onclick="ouvrirFoneday()"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>Pièce Foneday</button>
             </div>
 
             <div class="totaux">
@@ -813,6 +835,21 @@ setTimeout(function(){var v=document.getElementById('voile-nav');if(v)v.remove()
     <div class="email-foot">
       <button class="btn btn-secondary" onclick="fermerAnnulation()" style="flex:1;">Retour</button>
       <button class="btn btn-danger" onclick="confirmerAnnulation()" id="an-ok" style="flex:2;">Annuler le devis</button>
+    </div>
+  </div>
+</div>
+
+<!-- PIÈCE DU CATALOGUE FONEDAY -->
+<div class="email-overlay" id="fdOverlay">
+  <div class="email-box fd-box">
+    <div class="email-head"><span>Pièce du catalogue Foneday</span><button class="email-close" onclick="fermerFoneday()" aria-label="Fermer">×</button></div>
+    <div class="email-body">
+      <div>
+        <label for="fd-q">Modèle, pièce ou référence</label>
+        <input type="search" id="fd-q" placeholder="ex : iPhone 13 écran, A51 connecteur" autocomplete="off" oninput="chercherFonedayDiffere()"/>
+      </div>
+      <div class="fd-info" id="fd-info">Tape au moins 2 caractères.</div>
+      <div class="fd-res" id="fd-res"></div>
     </div>
   </div>
 </div>
@@ -1267,6 +1304,99 @@ window.ajouterPresta=function(sel){
   const s=(window.allServices||[]).find(x=>String(x.id)===String(sel.value))
   if(s)addLigne(s.detail?`${s.nom} (${s.detail})`:s.nom,1,Number(s.prix||0),'')
   sel.value=''
+}
+
+/* ─── Pièce du catalogue Foneday ───
+   Ajoute une ligne au devis directement depuis le catalogue Foneday, sans
+   passer par le stock. Mêmes pièces et même prix de vente que la page
+   Catalogue : qualités retenues, pièces disponibles, grille tarifaire
+   appliquée au prix d'achat + frais de livraison de la fiche Foneday. */
+const FD_QUALITES=['OEM-Equivalent','Service Pack','Pulled A','Refurbished']
+const FD_QUALITES_ECO=['FDX ULTRA','Soft','FDX PRO','Pulled','Pulled B']
+const FD_GRILLE_DEFAUT=[{min:0,max:30,coef:1.8,fixe:40},{min:30,max:80,coef:1.75,fixe:42},{min:80,max:150,coef:0.9,fixe:110},{min:150,max:999999,coef:1,fixe:95}]
+let _fdGrille=null,_fdLiv=0,_fdPret=false,_fdSeq=0,_fdTimer=null,_fdRes=[]
+function fdNiveauEco(p){
+  const q=p.quality,c=p.category
+  if(c==='Display')return q==='FDX ULTRA'||q==='Soft'||q==='FDX PRO'
+  if(c==='Back Cover'||c==='Frame')return q==='Pulled B'
+  if(c==='Battery'||c==='Integrated Circuit (IC)')return false
+  return q==='Pulled'
+}
+function fdRetenue(p){
+  const t=String(p.title||'').toLowerCase()
+  if(FD_QUALITES_ECO.includes(p.quality))return fdNiveauEco(p)
+  if(t.includes('fdx')&&p.category!=='Battery')return false
+  if(p.category==='Battery'&&(t.includes('without bms')||t.includes('high capacity')))return false
+  return true
+}
+function fdPrixVente(achat){
+  achat=Number(achat)||0
+  if(achat<=0)return 0
+  const cout=achat+_fdLiv
+  const g=_fdGrille||FD_GRILLE_DEFAUT
+  const p=g.find(x=>cout>=x.min&&cout<x.max)||g[g.length-1]
+  return Math.round(Math.round((cout*p.coef+p.fixe)*100)/100)
+}
+async function fdPreparer(){
+  if(_fdPret)return
+  _fdGrille=null
+  try{
+    const {data}=await sb.from('settings').select('valeur').eq('cle','finance_grille').maybeSingle()
+    const g=data&&data.valeur?JSON.parse(data.valeur):null
+    if(Array.isArray(g)&&g.length)_fdGrille=g
+  }catch(e){console.warn('Grille tarifaire :',e)}
+  if(!_fdGrille){try{const g=JSON.parse(localStorage.getItem('erp-grille')||'null');if(Array.isArray(g)&&g.length)_fdGrille=g}catch(e){}}
+  try{
+    const {data}=await sb.from('fournisseurs').select('nom,frais_livraison')
+    const f=(data||[]).find(x=>String(x.nom||'').trim().toLowerCase()==='foneday')
+    const v=Number(f&&f.frais_livraison)
+    _fdLiv=f&&f.frais_livraison!=null&&Number.isFinite(v)&&v>=0?v:0
+  }catch(e){_fdLiv=0}
+  _fdPret=true
+}
+window.ouvrirFoneday=async function(){
+  document.getElementById('fdOverlay').style.display='flex'
+  const q=document.getElementById('fd-q')
+  setTimeout(()=>q.focus(),50)
+  await fdPreparer()
+  if(q.value.trim().length>=2)chercherFoneday()
+}
+window.fermerFoneday=function(){document.getElementById('fdOverlay').style.display='none'}
+window.chercherFonedayDiffere=function(){clearTimeout(_fdTimer);_fdTimer=setTimeout(chercherFoneday,300)}
+async function chercherFoneday(){
+  const q=document.getElementById('fd-q').value.trim()
+  const info=document.getElementById('fd-info'),res=document.getElementById('fd-res')
+  const seq=++_fdSeq
+  if(q.length<2){_fdRes=[];res.innerHTML='';info.textContent='Tape au moins 2 caractères.';return}
+  info.textContent='Recherche…'
+  await fdPreparer()
+  let req=sb.from('foneday_produits').select('sku,title,suitable_for,category,quality,prix_achat,instock')
+    .in('quality',[...FD_QUALITES,...FD_QUALITES_ECO]).eq('instock',true)
+  // Chaque mot tapé doit apparaître (modèle, titre ou référence), dans n'importe quel ordre.
+  for(const w of q.split(/\s+/).map(x=>x.replace(/[,()%*\\"]/g,'')).filter(Boolean))
+    req=req.or(`suitable_for.ilike.%${w}%,title.ilike.%${w}%,sku.ilike.%${w}%`)
+  const {data,error}=await req.order('category').order('title').limit(300)
+  if(seq!==_fdSeq)return
+  if(error){_fdRes=[];res.innerHTML='';info.textContent='Catalogue indisponible : '+error.message;return}
+  _fdRes=(data||[]).filter(fdRetenue).slice(0,60)
+  if(!_fdRes.length){res.innerHTML='';info.textContent='Aucune pièce disponible pour « '+q+' ».';return}
+  info.textContent=_fdRes.length+' pièce'+(_fdRes.length>1?'s':'')+' disponible'+(_fdRes.length>1?'s':'')+' · prix de vente = grille tarifaire, livraison Foneday incluse'
+  res.innerHTML=_fdRes.map((p,i)=>`<div class="fd-l">
+    <div class="fd-t"><b>${escHtml(p.title||'')}</b><span>${escHtml(p.quality||'')} · réf. ${escHtml(p.sku||'—')}</span></div>
+    <div class="fd-p"><b>${fdPrixVente(p.prix_achat).toFixed(2).replace('.',',')} €</b><span>achat ${(Number(p.prix_achat)||0).toFixed(2).replace('.',',')} €</span></div>
+    <button type="button" onclick="ajouterFoneday(${i})">Ajouter</button>
+  </div>`).join('')
+}
+window.ajouterFoneday=function(i){
+  const p=_fdRes[i];if(!p)return
+  const desc=window.libellePiece?libellePiece({nom:p.title||''}):(p.title||'')
+  // Une ligne vide (ajoutée par défaut) est remplacée plutôt que laissée en trop.
+  const vides=[...document.querySelectorAll('#lignesBody .ligne')].filter(l=>!l.querySelector('.l-desc').value.trim()&&!(Number(l.querySelector('.l-prix').value)||0))
+  if(vides.length===1&&document.querySelectorAll('#lignesBody .ligne').length===1)vides[0].remove()
+  addLigne(desc,1,fdPrixVente(p.prix_achat),'')
+  surModification()
+  fermerFoneday()
+  showToast('Pièce ajoutée au devis','ok')
 }
 
 /* ─── Client professionnel ─── */

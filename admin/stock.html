@@ -1224,11 +1224,10 @@ function blocCout(p){
 function carteClient(p){
   const rep=dossierOuvert(p)
   const c=commandeDe(p,rep)
-  const piece=piecesRep(rep).find(x=>Number(x.stock_id)===p.id)
-  const posee=(piece&&piece.trace&&piece.trace.posee_le)||(['pret','rendu'].includes(rep.statut)?true:null)
+  // « Posée » suit le dossier : l'étape est validée quand le dossier passe en Prêt ou Rendu.
+  const posee=['pret','rendu'].includes(rep.statut)?(rep.date_fin||true):null
   const acts=[]
-  if(piece&&!posee)acts.push(`<button class="pb p" onclick="marquerPosee(${rep.id},${p.id},this)">${ICO_OK}Marquer posée</button>`)
-  if(c&&['commandee','expediee'].includes(c.statut))acts.push(`<button class="pb${piece&&!posee?'':' p'}" onclick="marquerRecue(${c.id},this)">${ICO_OK}Marquer reçue</button>`)
+  if(c&&['commandee','expediee'].includes(c.statut))acts.push(`<button class="pb p" onclick="marquerRecue(${c.id},this)">${ICO_OK}Marquer reçue</button>`)
   acts.push(`<a class="pb" href="${lienRep(rep)}">Ouvrir le dossier</a>`)
   if(c&&c.numero_commande)acts.push(`<span class="pb" style="cursor:default">Commande n° ${escHtml(c.numero_commande)}</span>`)
   acts.push(`<button class="pb" onclick="editPiece(${p.id})">Modifier</button>`)
@@ -1448,17 +1447,6 @@ window.corrigerControle=async function(id,retirer){
   Object.assign(p,maj)
   renderAll()
   showToast(retirer?`${p.nom} : ${p.quantite} en stock`:'Contrôle validé','ok')
-}
-
-window.marquerPosee=async function(repId,stockId,btn){
-  btn.disabled=true
-  const {error}=await sb.rpc('stock_marquer_posee',{p_rep:repId,p_stock:stockId})
-  if(error){btn.disabled=false;showToast('Erreur : '+error.message,'err');return}
-  const r=repDe(repId)
-  const jour=aujourdHui()
-  if(r)r.pieces=piecesRep(r).map(x=>Number(x.stock_id)===stockId?{...x,trace:{...(x.trace||{}),posee_le:jour}}:x)
-  renderAll()
-  showToast('Pièce marquée posée','ok')
 }
 
 /* Même effet que le bouton « Reçue » de la page Réparations : la base
