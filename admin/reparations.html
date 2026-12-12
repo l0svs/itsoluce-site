@@ -1479,7 +1479,7 @@ window.enregistrerCommande=async function(){
         &&c.numero_commande===payload.numero_commande&&String(c.fournisseur).toLowerCase()===String(payload.fournisseur).toLowerCase())
       if(dejaLue&&r){
         // Commande déjà lue dans les mails : on la rattache, son suivi est conservé.
-        const maj={reparation_id:r.id,updated_at:payload.updated_at}
+        const maj={reparation_id:r.id,hors_dossier:false,updated_at:payload.updated_at}
         if(!dejaLue.articles&&payload.articles)maj.articles=payload.articles
         if(dejaLue.montant==null&&payload.montant!=null)maj.montant=payload.montant
         if(payload.notes)maj.notes=payload.notes

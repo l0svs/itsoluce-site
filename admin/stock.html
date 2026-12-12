@@ -1085,7 +1085,14 @@ function etatReserve(p){
 function commandesALier(){
   const liees=new Set(allStock.map(p=>p.commande_id).filter(Boolean))
   const limite=Date.now()-14*864e5
-  return allCmd.filter(c=>!c.reparation_id&&!liees.has(c.id)&&c.statut!=='annulee'
+  return allCmd.filter(c=>!c.reparation_id&&!c.hors_dossier&&!liees.has(c.id)&&c.statut!=='annulee'
+    &&(c.statut!=='recue'||new Date((c.recue_le||c.updated_at))>=limite))
+}
+/* Commandes classées « sans dossier » (atelier, outillage, réserve) :
+   visibles tant qu'elles sont en route, puis 30 jours après réception. */
+function commandesHorsDossier(){
+  const limite=Date.now()-30*864e5
+  return allCmd.filter(c=>c.hors_dossier&&!c.reparation_id&&c.statut!=='annulee'
     &&(c.statut!=='recue'||new Date((c.recue_le||c.updated_at))>=limite))
 }
 
@@ -1179,13 +1186,13 @@ function prixLigne(p){
 }
 
 /* Étapes d'une commande : commandée, expédiée, reçue, posée. */
-function etapes(c,posee){
+function etapes(c,posee,sansPose){
   const e=[
     {l:'Commandée',d:c&&c.commandee_le},
     {l:'Expédiée',d:c&&c.expediee_le},
-    {l:'Reçue',d:c&&c.recue_le},
-    {l:'Posée',d:posee}
+    {l:'Reçue',d:c&&c.recue_le}
   ]
+  if(!sansPose)e.push({l:'Posée',d:posee})
   let der=-1;e.forEach((x,i)=>{if(x.d)der=i})
   return `<div class="etp">${e.map((x,i)=>`<div class="${i<der?'f':i===der?'c':''}"><s></s><span>${x.l}${x.d&&x.d!==true?' '+jourFr(x.d):''}</span></div>`).join('')}</div>`
 }
@@ -1267,7 +1274,26 @@ function carteCommande(c){
     <div class="cl-a">
       <select id="lier-${c.id}" aria-label="Dossier"><option value="">Rattacher à un dossier…</option>${optionsDossiers(null)}</select>
       <button class="pb p" onclick="lierCommande(${c.id},this)">Rattacher</button>
+      <button class="pb" onclick="classerHorsDossier(${c.id},true,this)">Pas pour un dossier</button>
       ${['commandee','expediee'].includes(c.statut)?`<button class="pb" onclick="marquerRecue(${c.id},this)">${ICO_OK}Marquer reçue</button>`:''}
+    </div>
+  </div>`
+}
+function carteHorsDossier(c){
+  return `<div class="cl">
+    <div class="cl-t">
+      <div>
+        <b>${escHtml(c.fournisseur)} · commande n° ${escHtml(c.numero_commande||'—')}</b>
+        <em>${escHtml(c.articles||'Articles non précisés')}</em>
+      </div>
+      ${etiquette(c,null)}
+    </div>
+    ${etapes(c,null,true)}
+    ${blocColis(c)}
+    <div class="cout"><span>Total <b>${c.montant!=null?eur(c.montant):'—'}</b></span>${c.frais_port!=null?`<span>dont livraison <b>${eur(c.frais_port)}</b></span>`:''}${c.source==='mail'?'<span>Détectée dans tes mails</span>':''}</div>
+    <div class="cl-a">
+      ${['commandee','expediee'].includes(c.statut)?`<button class="pb" onclick="marquerRecue(${c.id},this)">${ICO_OK}Marquer reçue</button>`:''}
+      <button class="pb" onclick="classerHorsDossier(${c.id},false,this)">Rattacher finalement à un dossier</button>
     </div>
   </div>`
 }
@@ -1332,7 +1358,9 @@ function renderGroupes(){
   const par={client:[],sans:[],reserve:[],epuisee:[]}
   rows.forEach(p=>par[classe(p)].push(p))
   const voir=k=>activeFilter==='tout'||activeFilter===k
-  const cmds=voir('client')?commandesALier().filter(c=>!q||[c.numero_commande,c.articles,c.fournisseur,c.numero_suivi].some(v=>v&&String(v).toLowerCase().includes(q))):[]
+  const cherche=c=>!q||[c.numero_commande,c.articles,c.fournisseur,c.numero_suivi].some(v=>v&&String(v).toLowerCase().includes(q))
+  const cmds=voir('client')?commandesALier().filter(cherche):[]
+  const hors=voir('sans')?commandesHorsDossier().filter(cherche):[]
   const wrap=document.getElementById('listeStock')
   const h=[]
   if(cmds.length)h.push(groupe('Commandes à rattacher','cl-p',cmds.length,'Trouvées dans tes mails Foneday et Utopya, sans dossier pour l’instant',cmds.map(carteCommande).join('')))
@@ -1341,6 +1369,7 @@ function renderGroupes(){
     const immob=par.sans.reduce((a,p)=>a+num(p.quantite)*num(p.prix_achat),0)
     h.push(groupe('En stock sans dossier','sd',par.sans.length,`${eur(immob)} d’achat immobilisés · à réutiliser pour un prochain client`,par.sans.map(ligneSans).join('')))
   }
+  if(hors.length)h.push(groupe('Commandes sans dossier','ok',hors.length,'Achats pour l’atelier ou la réserve · ne concernent aucun client',hors.map(carteHorsDossier).join('')))
   if(voir('reserve')&&par.reserve.length)h.push(groupe('Réserve suivie','ok',par.reserve.length,'Consommables achetés d’avance, avec seuil d’alerte',par.reserve.map(ligneReserve).join('')))
   if(voir('epuisee')&&par.epuisee.length){
     const ouvert=epuiseesOuvertes||activeFilter==='epuisee'||!!q
@@ -1462,11 +1491,22 @@ window.marquerRecue=async function(cmdId,btn){
   showToast('Commande reçue','ok')
 }
 
+/* Classe une commande « sans dossier » ou la remet dans « Commandes à rattacher ». */
+window.classerHorsDossier=async function(cmdId,hors,btn){
+  btn.disabled=true
+  const {error}=await sb.from('commandes_pieces').update({hors_dossier:hors,updated_at:new Date().toISOString()}).eq('id',cmdId)
+  if(error){btn.disabled=false;showToast('Erreur : '+error.message,'err');return}
+  const c=allCmd.find(x=>x.id===cmdId)
+  if(c)c.hors_dossier=hors
+  renderAll()
+  showToast(hors?'Commande classée sans dossier':'Commande remise dans « Commandes à rattacher »','ok')
+}
+
 window.lierCommande=async function(cmdId,btn){
   const v=document.getElementById('lier-'+cmdId).value
   if(!v){showToast('Choisis un dossier','err');return}
   btn.disabled=true
-  const {error}=await sb.from('commandes_pieces').update({reparation_id:Number(v),updated_at:new Date().toISOString()}).eq('id',cmdId)
+  const {error}=await sb.from('commandes_pieces').update({reparation_id:Number(v),hors_dossier:false,updated_at:new Date().toISOString()}).eq('id',cmdId)
   if(error){btn.disabled=false;showToast('Erreur : '+error.message,'err');return}
   const r=repDe(Number(v))
   // Rechargement : le statut du dossier a pu changer (en attente de la pièce).
