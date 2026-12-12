@@ -497,6 +497,121 @@ body{font-size:14px;}
   .hnav::-webkit-scrollbar{display:none;}
   .hnav .hnl{flex-shrink:0;}
 }
+
+/* ═══ Stock par usage (pièces pour un client, sans dossier, réserve) ═══ */
+.st-wrap{display:grid; grid-template-columns:minmax(0,1fr) 300px; gap:22px; align-items:start;}
+.st-side{position:sticky; top:0; display:flex; flex-direction:column; gap:14px;}
+.card{background:var(--bg2); border-radius:var(--radius); box-shadow:0 1px 2px rgba(0,0,0,.045); overflow:hidden;}
+.card-h{display:flex; align-items:center; justify-content:space-between; gap:8px; padding:14px 16px 8px;}
+.card-h b{font-size:13.5px; font-weight:600; color:var(--t1);}
+.card-h span{font-size:11.5px; color:var(--t3);}
+.fo{display:grid; grid-template-columns:1fr auto auto; gap:4px 10px; align-items:center; padding:9px 16px; border-top:1px solid var(--ln); font-size:12.5px;}
+.fo b{font-weight:500; color:var(--t1);}
+.fo em{grid-column:1; font-style:normal; font-size:11.5px; color:var(--t3); margin-top:-3px;}
+.fo .liv{font-variant-numeric:tabular-nums; font-weight:600; color:var(--t1); text-align:right;}
+.fo .liv.nr{font-weight:500; color:var(--w); font-size:11.5px;}
+.fo .ed{width:26px; height:26px; border-radius:8px; border:none; background:none; color:var(--t3); display:flex; align-items:center; justify-content:center; cursor:pointer;}
+.fo .ed:hover{background:var(--bg3); color:var(--t1);}
+.fo .ed svg{width:13px; height:13px; stroke:currentColor; fill:none; stroke-width:1.8;}
+.card-n{padding:10px 16px 14px; font-size:11.5px; color:var(--t3); line-height:1.5; border-top:1px solid var(--ln);}
+.fo-ed{grid-column:1 / -1; background:var(--bg3); border-radius:11px; padding:11px 12px; margin-top:6px; display:grid; grid-template-columns:1fr 1fr; gap:8px 10px;}
+.fo-ed label{font-size:11px; color:var(--t2); display:block; margin-bottom:3px;}
+.fo-ed input{width:100%; border:1px solid var(--ln2); background:var(--bg2); border-radius:8px; padding:6px 8px; font:inherit; font-size:12.5px; color:var(--t1);}
+.fo-ed .full{grid-column:1 / -1;}
+.fo-ed .bt{grid-column:1 / -1; display:flex; justify-content:flex-end; gap:6px;}
+.fo-ed .bt button{border:none; border-radius:980px; padding:6px 13px; font:inherit; font-size:12px; cursor:pointer;}
+.fo-ed .bt .ok{background:var(--a); color:#fff;} .fo-ed .bt .no{background:var(--bg2); color:var(--t2);}
+.fo-ed .ap{grid-column:1 / -1; font-size:11.5px; color:var(--t2); line-height:1.45;}
+.mini{display:grid; grid-template-columns:1fr 1fr; gap:1px; background:var(--ln);}
+.mini div{background:var(--bg2); padding:11px 14px;}
+.mini b{display:block; font-size:17px; font-weight:600; color:var(--t1); font-variant-numeric:tabular-nums; letter-spacing:-.02em;}
+.mini span{font-size:11.5px; color:var(--t3);}
+
+.cl{padding:15px 17px; border-bottom:1px solid var(--ln);}
+.cl:last-child{border-bottom:none;}
+.cl-t{display:flex; align-items:flex-start; justify-content:space-between; gap:12px;}
+.cl-t b{display:block; font-size:13.5px; font-weight:500; color:var(--t1); word-break:break-word;}
+.cl-t b.lk{cursor:pointer;}
+.cl-t em{display:block; font-style:normal; font-size:12px; color:var(--t3); margin-top:1px; word-break:break-word;}
+.dos{display:inline-flex; align-items:center; gap:6px; margin-top:7px; padding:4px 10px 4px 5px; border-radius:980px; background:var(--ad); color:var(--a); font-size:12px; font-weight:500; text-decoration:none;}
+.dos i{white-space:nowrap; font-style:normal; background:var(--a); color:#fff; border-radius:980px; padding:1px 7px; font-size:10.5px; font-weight:600;}
+.etp{display:flex; align-items:center; margin:14px 0 4px; font-size:11.5px; color:var(--t3);}
+.etp div{flex:1; display:flex; flex-direction:column; align-items:flex-start; gap:5px; position:relative;}
+.etp div::before{content:''; position:absolute; top:5px; left:12px; right:0; height:2px; background:var(--ln2);}
+.etp div:last-child{flex:0 0 auto;}
+.etp div:last-child::before{display:none;}
+.etp div.f::before{background:var(--ok);}
+.etp s{width:12px; height:12px; border-radius:50%; border:2px solid var(--ln2); background:var(--bg2); position:relative; z-index:1;}
+.etp div.f s{background:var(--ok); border-color:var(--ok);}
+.etp div.c s{border-color:var(--a); box-shadow:0 0 0 3px var(--ad);}
+.etp div.f span{color:var(--t2);} .etp div.c span{color:var(--a); font-weight:600;}
+.colis{display:flex; flex-wrap:wrap; align-items:center; gap:4px 10px; margin-top:10px; font-size:12px; color:var(--t2);}
+.colis a{color:var(--a); text-decoration:none; font-weight:500;}
+.colis .ret{color:var(--w); font-weight:600;}
+.cout{display:flex; flex-wrap:wrap; align-items:center; gap:6px 14px; margin-top:12px; padding:10px 12px; background:var(--bg3); border-radius:11px; font-size:12.5px; color:var(--t2); font-variant-numeric:tabular-nums;}
+.cout b{color:var(--t1); font-weight:600;}
+.cout .m{margin-left:auto; color:var(--ok); font-weight:600;}
+.cout .m.neg{color:var(--d);}
+.cl-a{display:flex; gap:6px; flex-wrap:wrap; margin-top:11px; align-items:center;}
+.pb{border:1px solid var(--ln); background:var(--bg2); color:var(--t1); border-radius:980px; padding:6px 12px; font:inherit; font-size:12px; cursor:pointer; display:inline-flex; align-items:center; gap:6px; text-decoration:none;}
+.pb:hover{background:var(--bg3);}
+.pb.p{background:var(--a); border-color:var(--a); color:#fff;}
+.pb.p:hover{opacity:.88;}
+.pb svg{width:13px; height:13px; stroke:currentColor; fill:none; stroke-width:2; stroke-linecap:round; stroke-linejoin:round;}
+.pb:disabled{opacity:.5; cursor:default;}
+.cl-a select{font:inherit; font-size:12px; padding:6px 10px; border-radius:980px; border:1px solid var(--ln); background:var(--bg2); color:var(--t1); max-width:100%;}
+
+.row .row-n .lien{display:block; font-size:11.5px; color:var(--t2); margin-top:3px;}
+.row .row-n .lien a{color:var(--a); text-decoration:none; font-weight:500;}
+.verif{display:inline-flex; flex-wrap:wrap; align-items:center; gap:4px 8px; margin-top:5px; font-size:11.5px; color:var(--w); background:rgba(178,94,9,.1); padding:3px 4px 3px 9px; border-radius:12px;}
+.verif button{border:none; background:var(--bg2); color:var(--t1); border-radius:980px; padding:2px 9px; font:inherit; font-size:11px; cursor:pointer;}
+.row-px small{display:block; font-size:11px; color:var(--t3); text-align:right;}
+.att{border:1px solid var(--ln); background:var(--bg2); color:var(--a); border-radius:980px; padding:5px 11px; font:inherit; font-size:11.5px; font-weight:500; cursor:pointer; white-space:nowrap; flex-shrink:0;}
+.att-sel{font:inherit; font-size:11.5px; padding:5px 8px; border-radius:980px; border:1px solid var(--a); background:var(--bg2); color:var(--t1); max-width:220px; flex-shrink:0;}
+.grp-h i.cl-p{background:var(--ad); color:var(--a);}
+.grp-h i.sd{background:rgba(178,94,9,.12); color:var(--w);}
+.rs-bar{width:150px; flex-shrink:0;}
+.rs-bar div{height:6px; border-radius:3px; background:var(--bg4); overflow:hidden;}
+.rs-bar div i{display:block; height:100%; border-radius:3px;}
+.rs-bar span{display:block; font-size:11px; color:var(--t3); margin-top:4px;}
+.ep{display:flex; align-items:center; justify-content:space-between; gap:10px; padding:12px 17px; font-size:12.5px; color:var(--t2); cursor:pointer; width:100%; border:none; background:none; font-family:inherit; text-align:left;}
+.ep b{color:var(--t1); font-weight:500;}
+.ep svg{width:14px; height:14px; stroke:var(--t3); fill:none; stroke-width:2; flex-shrink:0; transition:transform .15s;}
+.ep.open svg{transform:rotate(180deg);}
+.ep-l{border-top:1px solid var(--ln);}
+.ep-l .row{opacity:.8;}
+
+.seg2{display:grid; grid-template-columns:1fr 1fr; gap:4px; background:var(--bg3); padding:3px; border-radius:11px; margin-bottom:13px;}
+.seg2 button{border:none; background:none; padding:8px 10px; border-radius:9px; font:inherit; font-size:12.5px; color:var(--t2); cursor:pointer; text-align:left;}
+.seg2 button b{display:block; font-weight:600; color:inherit; font-size:13px;}
+.seg2 button.on{background:var(--bg2); color:var(--t1); box-shadow:0 1px 2px rgba(0,0,0,.08);}
+.calc{background:var(--bg3); border-radius:11px; padding:4px 13px; margin-bottom:13px; font-size:12.5px; font-variant-numeric:tabular-nums;}
+.calc div{display:flex; justify-content:space-between; gap:10px; padding:7px 0; color:var(--t2); border-bottom:1px solid var(--ln);}
+.calc div:last-child{border-bottom:none;}
+.calc div.t{color:var(--t1); font-weight:600;}
+.aide{font-size:11.5px; color:var(--t3); margin-top:5px; line-height:1.45;}
+.aide button{border:none; background:none; color:var(--a); font:inherit; font-size:11.5px; font-weight:600; cursor:pointer; padding:0;}
+
+[data-mode="dark"] .verif{background:rgba(251,191,36,.12);}
+[data-mode="dark"] .grp-h i.sd{background:rgba(251,191,36,.14);}
+
+@media(max-width:1100px){
+  .st-wrap{grid-template-columns:minmax(0,1fr);}
+  .st-side{position:static;}
+}
+@media(max-width:640px){
+  .cl{padding:14px 15px;}
+  .cl-a select{width:100%;}
+  .cout .m{margin-left:0; flex-basis:100%;}
+  .etp{font-size:10.5px;}
+  .rs-bar{width:100%; order:5; padding-left:15px;}
+  .att,.att-sel{order:6; margin-left:15px;}
+  .row-acts{order:7; margin-left:auto;}
+  .row-px small{display:inline; margin-left:6px; text-align:left;}
+  .dos{border-radius:12px;}
+  .fo-ed{grid-template-columns:1fr;}
+}
+
 </style>
 <style id="voile-nav">.hnav,.sidebar{visibility:hidden}</style>
 <script>
@@ -582,12 +697,24 @@ setTimeout(function(){var v=document.getElementById('voile-nav');if(v)v.remove()
       <div class="tools">
         <div class="srch-wrap">
           <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-          <input type="search" id="searchInput" placeholder="Rechercher une pièce…" oninput="filterStock()"/>
+          <input type="search" id="searchInput" placeholder="Pièce, modèle, client ou n° de dossier…" oninput="filterStock()"/>
         </div>
         <div class="segf" id="filterBtns"></div>
       </div>
 
-      <div class="zone"><div id="listeStock"></div></div>
+      <div class="zone">
+        <div class="st-wrap">
+          <div id="listeStock"></div>
+          <div class="st-side">
+            <div class="card"><div class="mini" id="miniKpi"></div></div>
+            <div class="card" id="cardFour">
+              <div class="card-h"><b>Fournisseurs</b><span>Livraison par commande</span></div>
+              <div id="listeFour"></div>
+              <div class="card-n">Le coût réel de chaque pièce ajoute ces frais.<br>Plusieurs pièces dans le même colis : les frais sont partagés.</div>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 </div>
@@ -597,23 +724,24 @@ setTimeout(function(){var v=document.getElementById('voile-nav');if(v)v.remove()
 <div class="panel" id="panel">
   <div class="panel-head">
     <div style="display:flex;align-items:center;gap:12px;">
-      <button class="panel-close" onclick="closePanel()" style="width:32px;height:32px;"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg></button>
+      <button class="panel-close" onclick="closePanel()" style="width:32px;height:32px;" aria-label="Fermer"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg></button>
       <span class="panel-title" id="panelTitle">Ajouter une pièce</span>
     </div>
   </div>
   <div class="panel-body">
     <input type="hidden" id="f-id"/>
+    <input type="hidden" id="f-usage" value="client"/>
     <div class="form-grid">
 
       <div class="form-section">
         <div class="form-section-head"><div class="form-section-ico" style="background:var(--ad);color:var(--a);"><svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg></div><span>Identification</span></div>
         <div class="fg">
-          <label>Nom de la pièce *</label>
+          <label for="f-nom">Nom de la pièce *</label>
           <input type="text" id="f-nom" placeholder="ex : Écran LCD iPhone 12"/>
         </div>
         <div class="fg-row">
           <div class="fg">
-            <label>Catégorie *</label>
+            <label for="f-cat">Catégorie *</label>
             <select id="f-cat">
               <option value="">Choisir...</option>
               <option>Écran</option>
@@ -628,58 +756,83 @@ setTimeout(function(){var v=document.getElementById('voile-nav');if(v)v.remove()
               <option>Autre</option>
             </select>
           </div>
-        </div>
-        <div class="fg">
-          <label>Modèle compatible</label>
-          <input type="text" id="f-modele" placeholder="ex : iPhone 12, 12 Pro"/>
+          <div class="fg">
+            <label for="f-modele">Modèle compatible</label>
+            <input type="text" id="f-modele" placeholder="ex : iPhone 12, 12 Pro"/>
+          </div>
         </div>
       </div>
 
       <div class="form-section">
-        <div class="form-section-head"><div class="form-section-ico" style="background:rgba(16,185,129,.15);color:#10b981;"><svg viewBox="0 0 24 24"><path d="M20.59 13.41L13.42 20.6a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg></div><span>Stock & Prix</span></div>
+        <div class="form-section-head"><div class="form-section-ico" style="background:var(--ad);color:var(--a);"><svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div><span>Pour qui</span></div>
+        <div class="seg2" id="segUsage">
+          <button type="button" data-u="client" onclick="choisirUsage('client')"><b>Un client</b>Commandée pour un dossier</button>
+          <button type="button" data-u="reserve" onclick="choisirUsage('reserve')"><b>Réserve</b>Achetée d’avance, avec seuil</button>
+        </div>
+        <div class="fg" id="wrap-dossier">
+          <label for="f-dossier">Dossier</label>
+          <select id="f-dossier"><option value="">Aucun pour l’instant</option></select>
+        </div>
         <div class="fg-row">
           <div class="fg">
-            <label>Quantité en stock *</label>
-            <input type="number" id="f-qty" placeholder="0" min="0"/>
+            <label for="f-four">Fournisseur</label>
+            <select id="f-four" onchange="onFourChange()"><option value="">Choisir…</option></select>
           </div>
+          <div class="fg" id="wrap-commande">
+            <label for="f-commande">N° de commande</label>
+            <select id="f-commande" onchange="onCommandeChange()"><option value="">Aucune</option></select>
+          </div>
+        </div>
+        <div class="fg-row">
           <div class="fg">
-            <label>Seuil d'alerte</label>
+            <label for="f-qty">Quantité *</label>
+            <input type="number" id="f-qty" placeholder="0" min="0" oninput="majCalcul()"/>
+          </div>
+          <div class="fg" id="wrap-seuil">
+            <label for="f-seuil">Seuil d'alerte</label>
             <input type="number" id="f-seuil" placeholder="2" min="0"/>
-          </div>
-        </div>
-        <div class="fg-row">
-          <div class="fg">
-            <label>Prix d'achat (€)</label>
-            <input type="number" id="f-achat" placeholder="0.00" min="0" step="0.01" oninput="onAchatChange()"/>
-          </div>
-          <div class="fg">
-            <label>Prix de vente (€)</label>
-            <input type="number" id="f-vente" placeholder="0.00" min="0" step="0.01" oninput="updateMargeStock()"/>
-          </div>
-        </div>
-        <div id="prix-helper" style="display:none;">
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;">
-            <span style="color:var(--t2);">Prix de vente suggéré : <strong id="prix-suggere" style="color:var(--a);">—</strong></span>
-            <button type="button" onclick="appliquerPrixSuggere()" style="padding:3px 10px;border:1px solid var(--a);border-radius:5px;background:var(--ad);color:var(--a);font-size:11px;font-family:inherit;cursor:pointer;">Appliquer</button>
-          </div>
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
-            <span style="color:var(--t3);" id="formule-rappel">Formule : achat × 2 + 20€</span>
-            <span style="color:var(--t2);">Marge : <strong id="marge-affichee" style="color:var(--ok);">—</strong></span>
           </div>
         </div>
       </div>
 
-      <div class="form-section" style="grid-column:1 / -1;">
-        <div class="form-section-head"><div class="form-section-ico" style="background:rgba(139,92,246,.15);color:#7c3aed;"><svg viewBox="0 0 24 24"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg></div><span>Fournisseur & Notes</span></div>
-        <div class="fg">
-          <label>Fournisseur</label>
-          <select id="f-four" onchange="onAchatChange()">
-            <option value="">Choisir...</option>
-          </select>
+      <div class="form-section">
+        <div class="form-section-head"><div class="form-section-ico" style="background:rgba(16,185,129,.15);color:#10b981;"><svg viewBox="0 0 24 24"><path d="M20.59 13.41L13.42 20.6a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg></div><span>Coût et prix</span></div>
+        <div class="fg-row">
+          <div class="fg">
+            <label for="f-achat">Prix d'achat (€)</label>
+            <input type="number" id="f-achat" placeholder="0.00" min="0" step="0.01" oninput="majCalcul()"/>
+          </div>
+          <div class="fg">
+            <label for="f-liv">Livraison (€)</label>
+            <input type="number" id="f-liv" placeholder="0.00" min="0" step="0.01" oninput="_livManuelle=true;majCalcul()"/>
+            <div class="aide" id="aide-liv"></div>
+          </div>
         </div>
         <div class="fg">
-          <label>Notes</label>
-          <textarea id="f-notes" placeholder="Informations complémentaires..."></textarea>
+          <label for="f-colis">Pièces dans le même colis</label>
+          <input type="number" id="f-colis" value="1" min="1" step="1" oninput="majCalcul()"/>
+          <div class="aide" id="aide-colis"></div>
+        </div>
+        <div class="calc" id="calc-cout"></div>
+        <div class="fg-row">
+          <div class="fg">
+            <label for="f-vente">Prix de vente (€)</label>
+            <input type="number" id="f-vente" placeholder="0.00" min="0" step="0.01" oninput="majCalcul()"/>
+          </div>
+          <div class="fg">
+            <label for="f-suggere">Prix suggéré</label>
+            <input type="text" id="f-suggere" value="—" readonly/>
+            <div class="aide" id="aide-suggere"></div>
+          </div>
+        </div>
+        <div class="calc" id="calc-marge"></div>
+      </div>
+
+      <div class="form-section">
+        <div class="form-section-head"><div class="form-section-ico" style="background:rgba(139,92,246,.15);color:#7c3aed;"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div><span>Notes</span></div>
+        <div class="fg">
+          <label for="f-notes">Notes</label>
+          <textarea id="f-notes" placeholder="Référence fournisseur, informations complémentaires…"></textarea>
         </div>
         <div class="fg" id="usage-wrap" style="display:none;">
           <label>Posée dans</label>
@@ -736,6 +889,7 @@ function showToast(msg,type='ok'){
   setTimeout(()=>t.className='toast',3200)
 }
 
+
 /* ─── Aide au prix de vente : grille dégressive ─── */
 const GRILLE_DEFAUT=[
   {min:0,max:30,coef:1.8,fixe:40},
@@ -743,14 +897,6 @@ const GRILLE_DEFAUT=[
   {min:80,max:150,coef:0.9,fixe:110},
   {min:150,max:999999,coef:1,fixe:95}
 ]
-// Frais de livraison par fournisseur, réglés dans Gestion › Fournisseurs.
-// Clé = nom du fournisseur en minuscules. Sans frais renseignés : 0 €.
-const LIV_PAR_FOUR={}
-const cleFour=n=>String(n||'').trim().toLowerCase()
-function fraisLivraison(){
-  const v=LIV_PAR_FOUR[cleFour(document.getElementById('f-four')?.value)]
-  return Number.isFinite(v)&&v>=0?v:0
-}
 function getGrille(){
   try{
     const stored=localStorage.getItem('erp-grille')
@@ -758,85 +904,20 @@ function getGrille(){
   }catch(e){}
   return GRILLE_DEFAUT
 }
-function getPalier(achat){
+function getPalier(cout){
   const grille=getGrille()
-  return grille.find(p=>achat>=p.min&&achat<p.max)||grille[grille.length-1]
+  return grille.find(p=>cout>=p.min&&cout<p.max)||grille[grille.length-1]
 }
 // Prix arrondi à l'euro le plus proche (77,64 € → 78 € ; 72,21 € → 72 €).
 function arrondiPrix(v){return v>0?Math.round(Math.round(v*100)/100):0}
-function calcPrixVente(achat){
-  if(achat<=0)return 0
-  const cout=achat+fraisLivraison()
+// Prix conseillé à partir du coût réel (achat + livraison imputée).
+function calcPrixVente(cout){
+  if(!(cout>0))return 0
   const p=getPalier(cout)
   return arrondiPrix(cout*p.coef+p.fixe)
 }
-function onAchatChange(){
-  const achat=Number(document.getElementById('f-achat').value)||0
-  const helper=document.getElementById('prix-helper')
-  if(achat<=0){helper.style.display='none';return}
-  const liv=fraisLivraison()
-  const four=document.getElementById('f-four')?.value||''
-  const p=getPalier(achat+liv)
-  document.getElementById('formule-rappel').textContent=liv>0
-    ?`(achat + ${liv.toFixed(2).replace('.',',')}€ livraison ${four}) × ${p.coef} + ${p.fixe}€`
-    :`achat × ${p.coef} + ${p.fixe}€ (sans livraison)`
-  helper.style.display='block'
-  const suggere=calcPrixVente(achat)
-  document.getElementById('prix-suggere').textContent=suggere.toFixed(2).replace('.',',')+' €'
-  const venteInput=document.getElementById('f-vente')
-  if(!venteInput.value||Number(venteInput.value)===0)venteInput.value=suggere.toFixed(2)
-  updateMargeStock()
-}
-function appliquerPrixSuggere(){
-  const achat=Number(document.getElementById('f-achat').value)||0
-  if(achat<=0)return
-  document.getElementById('f-vente').value=calcPrixVente(achat).toFixed(2)
-  updateMargeStock()
-}
-function updateMargeStock(){
-  const achat=Number(document.getElementById('f-achat').value)||0
-  const vente=Number(document.getElementById('f-vente').value)||0
-  const el=document.getElementById('marge-affichee')
-  if(!el)return
-  if(achat<=0||vente<=0){el.textContent='—';el.style.color='var(--t2)';return}
-  const cout=achat+fraisLivraison()
-  const marge=vente-cout
-  const pct=Math.round((marge/cout)*100)
-  el.textContent=`${marge.toFixed(2).replace('.',',')} € (${pct} %)`
-  el.style.color=marge>0?'var(--ok)':'var(--d)'
-}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&window.closePanel)window.closePanel()})
 
-/* ─── Panneau ajout / modification ─── */
-function openPanel(piece=null){
-  document.getElementById('panelTitle').textContent=piece?'Modifier la pièce':'Ajouter une pièce'
-  document.getElementById('saveBtn').textContent=piece?'Mettre à jour':'Enregistrer'
-  document.getElementById('f-id').value=piece?.id||''
-  document.getElementById('f-nom').value=piece?.nom||''
-  document.getElementById('f-cat').value=piece?.categorie||''
-  document.getElementById('f-modele').value=piece?.modele||''
-  document.getElementById('f-qty').value=piece?.quantite??''
-  document.getElementById('f-seuil').value=piece?.seuil_alerte??2
-  document.getElementById('f-achat').value=piece?.prix_achat||''
-  document.getElementById('f-vente').value=piece?.prix_vente||''
-  // Fournisseur : si la valeur enregistrée n'est plus dans les options actives, l'ajouter pour la garder visible
-  const selFour=document.getElementById('f-four')
-  const fourVal=piece?.fournisseur||''
-  if(fourVal&&![...selFour.options].some(o=>o.value===fourVal)){
-    const opt=document.createElement('option');opt.value=fourVal;opt.textContent=fourVal+' (inactif)';selFour.appendChild(opt)
-  }
-  selFour.value=fourVal
-  document.getElementById('f-notes').value=piece?.notes||''
-  if(window.afficherUsage)window.afficherUsage(piece)
-  onAchatChange()
-  document.getElementById('overlay').classList.add('open')
-  document.getElementById('panel').classList.add('open')
-  document.getElementById('f-nom').focus()
-}
-function closePanel(){
-  document.getElementById('overlay').classList.remove('open')
-  document.getElementById('panel').classList.remove('open')
-}
-document.addEventListener('keydown',e=>{if(e.key==='Escape')closePanel()})
 </script>
 
 <script type="module">
@@ -931,28 +1012,108 @@ try{
   }
 }catch(e){console.warn('Grille tarifaire : valeurs locales conservées.',e)}
 
-// ── État ──
-let allStock=[]
-let activeFilter='Tous'
 
-function etat(p){
-  const q=Number(p.quantite)||0
-  const s=Number(p.seuil_alerte)||0
-  if(q===0)return 'ko'
-  if(q<=s)return 'wn'
-  return 'ok'
+// ── État ──
+const CLOS=['rendu','non_reparable','annule']
+const LIB_STATUT_REP={attente_reception:'À réceptionner',recu:'Diagnostic',attente:'En attente',encours:'En cours',pret:'Prêt',rendu:'Rendu',non_reparable:'Non réparable',annule:'Annulé'}
+const LIB_SUIVI={expediee:'Expédiée',en_route:'En route',livraison_prevue:'Livraison prévue',point_relais:'Au point relais',livree:'Livrée'}
+let allStock=[],allFour=[],allReps=[],allCmd=[],allFact=null
+let activeFilter='tout'
+let epuiseesOuvertes=false
+let _fourEdit=null
+let _attribuer=null
+
+const num=v=>Number(v)||0
+const jourFr=d=>d?new Date(String(d).length===10?d+'T12:00:00':d).toLocaleDateString('fr-BE',{day:'2-digit',month:'2-digit'}):''
+const aujourdHui=()=>new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10)
+const cleFour=n=>String(n||'').trim().toLowerCase()
+const fourDe=nom=>allFour.find(f=>cleFour(f.nom)===cleFour(nom))||null
+const repDe=id=>allReps.find(r=>r.id===id)||null
+const estOuvert=r=>r&&!CLOS.includes(r.statut)
+const piecesRep=r=>Array.isArray(r&&r.pieces)?r.pieces:[]
+const lienRep=r=>`/admin/reparations.html?q=${encodeURIComponent(r.numero||'')}`
+
+/* Livraison imputée à une pièce : celle saisie sur la fiche, sinon les
+   frais du fournisseur (colis d'une seule pièce). null = inconnue. */
+function livraisonPiece(p){
+  if(p.livraison!=null&&p.livraison!=='')return num(p.livraison)
+  const f=fourDe(p.fournisseur)
+  if(f&&f.frais_livraison!=null)return num(f.frais_livraison)
+  return null
+}
+function coutReel(p){const l=livraisonPiece(p);return num(p.prix_achat)+(l||0)}
+
+/* Dossiers dans lesquels la pièce figure, du plus récent au plus ancien. */
+function repsAvec(p){
+  return allReps.filter(r=>piecesRep(r).some(x=>Number(x.stock_id)===p.id))
+    .sort((a,b)=>new Date(b.created_at)-new Date(a.created_at))
+}
+function dossierOuvert(p){
+  const reserve=repDe(p.reparation_id)
+  if(estOuvert(reserve))return reserve
+  return repsAvec(p).find(estOuvert)||null
+}
+function commandeDe(p,rep){
+  if(p.commande_id){const c=allCmd.find(c=>c.id===p.commande_id);if(c)return c}
+  if(!rep)return null
+  return allCmd.filter(c=>c.reparation_id===rep.id&&c.statut!=='annulee')
+    .sort((a,b)=>new Date(b.created_at)-new Date(a.created_at))[0]||null
+}
+/* Pièce posée dans un dossier rendu, mais qu'aucune facture de ce dossier
+   n'a décomptée : elle est sans doute encore comptée à tort. */
+function controle(p){
+  if(allFact===null||p.usage==='reserve'||num(p.quantite)<=0)return null
+  const ok=p.controle_ok_le?new Date(p.controle_ok_le):null
+  for(const r of repsAvec(p)){
+    if(r.statut!=='rendu')continue
+    const fin=new Date(r.date_fin||r.created_at)
+    if(ok&&fin<=ok)continue
+    const decomptee=allFact.some(f=>f.reparation_id===r.id&&!['brouillon','annulee'].includes(f.statut)
+      &&(Array.isArray(f.lignes)?f.lignes:[]).some(l=>Number(l.stock_id)===p.id))
+    if(!decomptee)return r
+  }
+  return null
+}
+function classe(p){
+  if(p.usage==='reserve')return 'reserve'
+  if(dossierOuvert(p))return 'client'
+  return num(p.quantite)>0?'sans':'epuisee'
+}
+function etatReserve(p){
+  const q=num(p.quantite),s=num(p.seuil_alerte)
+  return q===0?'ko':q<=s?'wn':'ok'
+}
+/* Commandes trouvées dans les mails et encore rattachées à aucun dossier. */
+function commandesALier(){
+  const liees=new Set(allStock.map(p=>p.commande_id).filter(Boolean))
+  const limite=Date.now()-14*864e5
+  return allCmd.filter(c=>!c.reparation_id&&!liees.has(c.id)&&c.statut!=='annulee'
+    &&(c.statut!=='recue'||new Date((c.recue_le||c.updated_at))>=limite))
+}
+
+async function charger(){
+  const [st,fo,re,co,fa]=await Promise.all([
+    sb.from('stock').select('*',{count:'exact'}).order('nom').limit(5000),
+    sb.from('fournisseurs').select('id,nom,actif,frais_livraison,franco,delai_livraison').order('nom'),
+    sb.from('reparations').select('id,numero,client_nom,appareil,modele,statut,pieces,date_fin,created_at').order('created_at',{ascending:false}).limit(3000),
+    sb.from('commandes_pieces').select('*').order('created_at',{ascending:false}).limit(3000),
+    sb.from('factures').select('reparation_id,statut,lignes').not('reparation_id','is',null).limit(5000)
+  ])
+  if(st.error)throw new Error(st.error.message)
+  allStock=st.data||[]
+  if(typeof st.count==='number'&&st.count>allStock.length)showToast(`Seules ${allStock.length} pièces sur ${st.count} ont été chargées.`,'err')
+  allFour=fo.error?[]:(fo.data||[])
+  allReps=re.error?[]:(re.data||[])
+  allCmd=co.error?[]:(co.data||[])
+  // Sans accès aux factures, le contrôle « posée mais comptée » est désactivé.
+  allFact=fa.error?null:(fa.data||[])
+  if(re.error)console.warn('Dossiers :',re.error)
+  if(co.error)console.warn('Commandes :',co.error)
 }
 
 async function loadStock(){
-  const {data,error,count}=await sb.from('stock')
-    .select('*',{count:'exact'})
-    .order('nom')
-    .limit(5000)
-  if(error)throw new Error(error.message)
-  allStock=data||[]
-  if(typeof count==='number'&&count>allStock.length){
-    showToast(`Seules ${allStock.length} pièces sur ${count} ont été chargées.`,'err')
-  }
+  await charger()
+  remplirFournisseurs()
   renderAll()
   document.getElementById('ldr').style.display='none'
   document.getElementById('pageBody').style.display='flex'
@@ -962,131 +1123,305 @@ function renderAll(){
   majResume()
   renderFilters()
   renderGroupes()
+  renderSide()
 }
 
-// ── Résumé en une phrase (remplace l'ancien bandeau de chiffres) ──
+// ── Résumé en une phrase ──
 function majResume(){
-  const total=allStock.length
-  const valeur=allStock.reduce((a,p)=>a+(Number(p.quantite)||0)*(Number(p.prix_achat)||0),0)
-  const ruptures=allStock.filter(p=>etat(p)==='ko').length
-  const faibles=allStock.filter(p=>etat(p)==='wn').length
-  const bouts=[]
-  bouts.push(`<b>${total}</b> référence${total>1?'s':''}`)
-  bouts.push(`${eur(valeur)} de valeur d'achat`)
-  if(ruptures)bouts.push(`<span class="alerte">${ruptures} à recommander</span>`)
-  if(faibles)bouts.push(`<span class="alerte">${faibles} en stock faible</span>`)
-  if(!ruptures&&!faibles&&total)bouts.push('aucune alerte')
-  document.getElementById('ph-resume').innerHTML=total?bouts.join(' · '):'Aucune pièce référencée pour le moment.'
-  // Pastille de la navigation : nombre de pièces à surveiller
-  document.querySelectorAll('#nb-alert').forEach(el=>{
-    const n=ruptures+faibles
-    el.textContent=n
-    el.style.display=n?'':'none'
-  })
+  const c={client:0,sans:0,reserve:0,epuisee:0}
+  allStock.forEach(p=>c[classe(p)]++)
+  const immob=allStock.filter(p=>classe(p)==='sans').reduce((a,p)=>a+num(p.quantite)*num(p.prix_achat),0)
+  const racheter=allStock.filter(p=>p.usage==='reserve'&&etatReserve(p)!=='ok').length
+  const verif=allStock.filter(p=>classe(p)==='sans'&&controle(p)).length
+  const enRoute=allCmd.filter(x=>['commandee','expediee'].includes(x.statut)).length
+  const b=[]
+  if(!allStock.length&&!enRoute){document.getElementById('ph-resume').innerHTML='Aucune pièce référencée pour le moment.';majBadge(0);return}
+  b.push(`<b>${c.client}</b> pièce${c.client>1?'s':''} pour un client`)
+  b.push(`<b>${c.sans}</b> en stock sans dossier (${eur(immob)})`)
+  b.push(`<b>${c.reserve}</b> consommable${c.reserve>1?'s':''} suivi${c.reserve>1?'s':''}`)
+  if(enRoute)b.push(`<b>${enRoute}</b> commande${enRoute>1?'s':''} en cours`)
+  if(racheter)b.push(`<span class="alerte">${racheter} à racheter</span>`)
+  if(verif)b.push(`<span class="alerte">${verif} à vérifier</span>`)
+  if(!racheter&&!verif)b.push('aucune alerte')
+  document.getElementById('ph-resume').innerHTML=b.join(' · ')
+  majBadge(racheter+verif)
+}
+function majBadge(n){
+  document.querySelectorAll('#nb-alert').forEach(el=>{el.textContent=n;el.style.display=n?'':'none'})
 }
 
+const FILTRES=[['tout','Tout'],['client','Pour un client'],['sans','Sans dossier'],['reserve','Réserve'],['epuisee','Épuisées']]
 function renderFilters(){
-  const cats=['Tous',...[...new Set(allStock.map(p=>p.categorie).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'fr'))]
-  if(!cats.includes(activeFilter))activeFilter='Tous'
-  document.getElementById('filterBtns').innerHTML=cats.map(c=>
-    `<button class="${activeFilter===c?'on':''}" onclick="setFilter('${escJsAttr(c)}')">${escHtml(c)}</button>`
-  ).join('')
+  const n={tout:allStock.length,client:0,sans:0,reserve:0,epuisee:0}
+  allStock.forEach(p=>n[classe(p)]++)
+  document.getElementById('filterBtns').innerHTML=FILTRES.map(([k,l])=>
+    `<button class="${activeFilter===k?'on':''}" onclick="setFilter('${k}')">${l}${k==='tout'?'':' · '+n[k]}</button>`).join('')
 }
+window.setFilter=function(k){activeFilter=k;renderFilters();renderGroupes()}
 
-window.setFilter=function(cat){
-  activeFilter=cat
-  renderFilters()
-  renderGroupes()
-}
-
-function getFiltered(){
-  const q=document.getElementById('searchInput').value.toLowerCase().trim()
-  return allStock.filter(p=>{
-    const okCat=activeFilter==='Tous'||p.categorie===activeFilter
-    const okQ=!q||[p.nom,p.categorie,p.modele,p.fournisseur].some(v=>v&&String(v).toLowerCase().includes(q))
-    return okCat&&okQ
-  })
+function correspond(p,q){
+  if(!q)return true
+  const rep=dossierOuvert(p)||repsAvec(p)[0]
+  return [p.nom,p.categorie,p.modele,p.fournisseur,rep&&rep.numero,rep&&rep.client_nom]
+    .some(v=>v&&String(v).toLowerCase().includes(q))
 }
 
 const ICO_EDIT='<svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>'
 const ICO_DEL='<svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>'
+const ICO_OK='<svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>'
+const ICO_CHEV='<svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>'
 
-function ligne(p){
-  const e=etat(p)
-  const qty=Number(p.quantite)||0
-  const seuil=Number(p.seuil_alerte)||0
-  const sousTitre=[p.categorie,p.modele].filter(Boolean).join(' · ')
-  const four=p.fournisseur?' · '+escHtml(p.fournisseur):''
-  const tag=e==='ko'?'<span class="tag t-ko">Rupture</span>'
-    :e==='wn'?`<span class="tag t-wn">Seuil ${seuil}</span>`
-    :'<span class="tag t-ok">En stock</span>'
-  const prix=[]
-  if(p.prix_achat)prix.push('achat '+eur(p.prix_achat))
-  if(p.prix_vente)prix.push('vente <b>'+eur(p.prix_vente)+'</b>')
-  return `<div class="row">
-    <div class="jauge j-${e}"></div>
-    <div class="row-n" onclick="editPiece(${p.id})">
-      <b>${escHtml(p.nom||'Sans nom')}</b>
-      <em>${sousTitre?escHtml(sousTitre):'—'}${four}</em>
-    </div>
-    <div class="row-px">${prix.join(' · ')||'—'}</div>
-    <div class="qte">
-      <button onclick="adjustQty(${p.id},-1)" ${qty===0?'disabled':''} aria-label="Retirer une unité">−</button>
-      <span class="val">${qty}</span>
+function qte(p){
+  const q=num(p.quantite)
+  return `<div class="qte">
+      <button onclick="adjustQty(${p.id},-1)" ${q===0?'disabled':''} aria-label="Retirer une unité">−</button>
+      <span class="val">${q}</span>
       <button onclick="adjustQty(${p.id},1)" aria-label="Ajouter une unité">+</button>
-    </div>
-    ${tag}
-    <div class="row-acts">
+    </div>`
+}
+function actes(p){
+  return `<div class="row-acts">
       <button class="act" onclick="editPiece(${p.id})" title="Modifier">${ICO_EDIT}</button>
       <button class="act del" onclick="deletePiece(${p.id},'${escJsAttr(p.nom||'')}')" title="Supprimer">${ICO_DEL}</button>
+    </div>`
+}
+function sousTitre(p){
+  return escHtml([p.categorie,p.modele,p.fournisseur].filter(Boolean).join(' · ')||'—')
+}
+function prixLigne(p){
+  const l=livraisonPiece(p),a=num(p.prix_achat)
+  if(l===null)return `${eur(a)}<small>+ livraison ?</small>`
+  return `${eur(a+l)}<small>${eur(a)} + ${eur(l)}</small>`
+}
+
+/* Étapes d'une commande : commandée, expédiée, reçue, posée. */
+function etapes(c,posee){
+  const e=[
+    {l:'Commandée',d:c&&c.commandee_le},
+    {l:'Expédiée',d:c&&c.expediee_le},
+    {l:'Reçue',d:c&&c.recue_le},
+    {l:'Posée',d:posee}
+  ]
+  let der=-1;e.forEach((x,i)=>{if(x.d)der=i})
+  return `<div class="etp">${e.map((x,i)=>`<div class="${i<der?'f':i===der?'c':''}"><s></s><span>${x.l}${x.d&&x.d!==true?' '+jourFr(x.d):''}</span></div>`).join('')}</div>`
+}
+function blocColis(c){
+  if(!c)return ''
+  const b=[]
+  if(c.transporteur||c.numero_suivi)b.push(escHtml([c.transporteur,c.numero_suivi].filter(Boolean).join(' · ')))
+  if(c.statut!=='recue'&&c.statut!=='annulee'){
+    if(c.suivi_etat==='point_relais')b.push(`<span class="ret">À retirer${c.point_relais?' chez '+escHtml(c.point_relais):''}${c.retrait_avant?' avant le '+jourFr(c.retrait_avant):''}</span>`)
+    else if(c.suivi_etat==='livree')b.push('<span>Livré selon le transporteur</span>')
+    else if(c.livraison_prevue)b.push(`Livraison prévue le ${jourFr(c.livraison_prevue)}`)
+    else if(c.suivi_etat)b.push(LIB_SUIVI[c.suivi_etat]||'')
+  }
+  if(c.lien_suivi&&/^https:\/\//.test(c.lien_suivi))b.push(`<a href="${escHtml(c.lien_suivi)}" target="_blank" rel="noopener">Suivre le colis</a>`)
+  return b.length?`<div class="colis">${b.join(' · ')}</div>`:''
+}
+function etiquette(c,posee){
+  if(posee)return '<span class="tag t-ok">Posée</span>'
+  if(!c)return '<span class="tag" style="background:var(--bg3);color:var(--t3)">Sans commande</span>'
+  if(c.statut==='recue')return '<span class="tag t-ok">Reçue</span>'
+  if(c.suivi_etat==='point_relais')return '<span class="tag t-wn">Au point relais</span>'
+  if(c.statut==='expediee')return `<span class="tag" style="background:var(--ad);color:var(--a)">${LIB_SUIVI[c.suivi_etat]||'Expédiée'}</span>`
+  return '<span class="tag t-wn">Commandée</span>'
+}
+function blocCout(p){
+  const a=num(p.prix_achat),l=livraisonPiece(p),v=num(p.prix_vente)
+  const four=p.fournisseur?' '+escHtml(p.fournisseur):''
+  const b=[`<span>Pièce <b>${eur(a)}</b></span>`]
+  if(l===null)b.push('<span>+ livraison <b>?</b></span>')
+  else b.push(`<span>+ livraison${four} <b>${eur(l)}</b></span>`,`<span>= coût réel <b>${eur(a+l)}</b></span>`)
+  if(v)b.push(`<span>Vente <b>${eur(v)}</b></span>`)
+  if(v&&l!==null){const m=v-a-l;b.push(`<span class="m${m<0?' neg':''}">Marge ${eur(m)}</span>`)}
+  return `<div class="cout">${b.join('')}</div>`
+}
+
+function carteClient(p){
+  const rep=dossierOuvert(p)
+  const c=commandeDe(p,rep)
+  const piece=piecesRep(rep).find(x=>Number(x.stock_id)===p.id)
+  const posee=(piece&&piece.trace&&piece.trace.posee_le)||(['pret','rendu'].includes(rep.statut)?true:null)
+  const acts=[]
+  if(piece&&!posee)acts.push(`<button class="pb p" onclick="marquerPosee(${rep.id},${p.id},this)">${ICO_OK}Marquer posée</button>`)
+  if(c&&['commandee','expediee'].includes(c.statut))acts.push(`<button class="pb${piece&&!posee?'':' p'}" onclick="marquerRecue(${c.id},this)">${ICO_OK}Marquer reçue</button>`)
+  acts.push(`<a class="pb" href="${lienRep(rep)}">Ouvrir le dossier</a>`)
+  if(c&&c.numero_commande)acts.push(`<span class="pb" style="cursor:default">Commande n° ${escHtml(c.numero_commande)}</span>`)
+  acts.push(`<button class="pb" onclick="editPiece(${p.id})">Modifier</button>`)
+  return `<div class="cl">
+    <div class="cl-t">
+      <div>
+        <b class="lk" onclick="editPiece(${p.id})">${escHtml(p.nom||'Sans nom')}</b>
+        <em>${sousTitre(p)}</em>
+        <a class="dos" href="${lienRep(rep)}"><i>${escHtml(rep.numero||'Dossier')}</i>${escHtml(rep.client_nom||'—')} · ${escHtml(LIB_STATUT_REP[rep.statut]||rep.statut)}</a>
+      </div>
+      ${etiquette(c,posee)}
+    </div>
+    ${c?etapes(c,posee):'<div class="colis">Aucune commande liée à ce dossier.</div>'}
+    ${blocColis(c)}
+    ${blocCout(p)}
+    <div class="cl-a">${acts.join('')}</div>
+  </div>`
+}
+
+function optionsDossiers(sel){
+  return allReps.filter(estOuvert).map(r=>
+    `<option value="${r.id}" ${sel===r.id?'selected':''}>${escHtml(r.numero||'Dossier')} · ${escHtml(r.client_nom||'—')} · ${escHtml(LIB_STATUT_REP[r.statut]||r.statut)}</option>`).join('')
+}
+
+function carteCommande(c){
+  return `<div class="cl">
+    <div class="cl-t">
+      <div>
+        <b>${escHtml(c.fournisseur)} · commande n° ${escHtml(c.numero_commande||'—')}</b>
+        <em>${escHtml(c.articles||'Articles non précisés')}</em>
+      </div>
+      ${etiquette(c,null)}
+    </div>
+    ${etapes(c,null)}
+    ${blocColis(c)}
+    <div class="cout"><span>Total <b>${c.montant!=null?eur(c.montant):'—'}</b></span>${c.frais_port!=null?`<span>dont livraison <b>${eur(c.frais_port)}</b></span>`:''}${c.source==='mail'?'<span>Détectée dans tes mails</span>':''}</div>
+    <div class="cl-a">
+      <select id="lier-${c.id}" aria-label="Dossier"><option value="">Rattacher à un dossier…</option>${optionsDossiers(null)}</select>
+      <button class="pb p" onclick="lierCommande(${c.id},this)">Rattacher</button>
+      ${['commandee','expediee'].includes(c.statut)?`<button class="pb" onclick="marquerRecue(${c.id},this)">${ICO_OK}Marquer reçue</button>`:''}
     </div>
   </div>`
 }
 
-const GROUPES=[
-  {cle:'ko',titre:'À recommander',pill:'ko',note:'Quantité à zéro'},
-  {cle:'wn',titre:'Stock faible',  pill:'wn',note:'Au niveau du seuil d’alerte ou en dessous'},
-  {cle:'ok',titre:'En stock',      pill:'ok',note:''}
-]
+function ligneSans(p){
+  const reps=repsAvec(p)
+  const der=reps[0]
+  let lien='Aucun dossier lié'
+  if(der){
+    if(der.statut==='rendu')lien=`Dernière pose : <a href="${lienRep(der)}">${escHtml(der.numero||'Dossier')}</a> · rendu${der.date_fin?' le '+jourFr(der.date_fin):''}`
+    else lien=`Prévue pour <a href="${lienRep(der)}">${escHtml(der.numero||'Dossier')}</a> · ${escHtml((LIB_STATUT_REP[der.statut]||der.statut).toLowerCase())}`
+  }
+  const v=controle(p)
+  const verif=v?`<span class="verif">Posée dans ${escHtml(v.numero||'un dossier rendu')} mais toujours comptée en stock<button onclick="corrigerControle(${p.id},true)">Retirer 1</button><button onclick="corrigerControle(${p.id},false)">C’est correct</button></span>`:''
+  const attr=_attribuer===p.id
+    ?`<select class="att-sel" onchange="attribuer(${p.id},this.value)" aria-label="Dossier"><option value="">Choisir un dossier…</option>${optionsDossiers(null)}</select>`
+    :`<button class="att" onclick="ouvrirAttribuer(${p.id})">Attribuer à un dossier</button>`
+  return `<div class="row">
+    <div class="jauge j-wn"></div>
+    <div class="row-n"><b onclick="editPiece(${p.id})">${escHtml(p.nom||'Sans nom')}</b><em>${sousTitre(p)}</em>
+      <span class="lien">${lien}</span>${verif}</div>
+    <div class="row-px">${prixLigne(p)}</div>
+    ${qte(p)}
+    ${attr}
+    ${actes(p)}
+  </div>`
+}
+function ligneReserve(p){
+  const e=etatReserve(p),q=num(p.quantite),s=num(p.seuil_alerte)
+  const pct=Math.max(4,Math.min(100,Math.round(q/Math.max(1,s*2)*100)))
+  const coul=e==='ok'?'var(--ok)':e==='wn'?'var(--w)':'var(--d)'
+  return `<div class="row">
+    <div class="jauge j-${e}"></div>
+    <div class="row-n" onclick="editPiece(${p.id})"><b>${escHtml(p.nom||'Sans nom')}</b><em>${sousTitre(p)}</em></div>
+    <div class="rs-bar"><div><i style="width:${q?pct:0}%;background:${coul}"></i></div><span>${q} en stock · alerte à ${s}${e==='ko'?' · à racheter':''}</span></div>
+    ${qte(p)}
+    ${actes(p)}
+  </div>`
+}
+function ligneEpuisee(p){
+  const der=repsAvec(p)[0]
+  return `<div class="row">
+    <div class="jauge" style="background:var(--ln2)"></div>
+    <div class="row-n" onclick="editPiece(${p.id})"><b>${escHtml(p.nom||'Sans nom')}</b><em>${sousTitre(p)}</em>
+      ${der?`<span class="lien">Utilisée pour ${escHtml(der.numero||'un dossier')} · ${escHtml(der.client_nom||'—')}</span>`:''}</div>
+    <div class="row-px">${prixLigne(p)}</div>
+    ${qte(p)}
+    ${actes(p)}
+  </div>`
+}
+
+function groupe(titre,pill,n,note,corps){
+  return `<div class="grp">
+    <div class="grp-h"><b>${titre}</b><i class="${pill}">${n}</i>${note?`<span>${note}</span>`:''}</div>
+    <div class="liste">${corps}</div>
+  </div>`
+}
 
 function renderGroupes(){
-  const rows=getFiltered()
+  const q=document.getElementById('searchInput').value.toLowerCase().trim()
+  const rows=allStock.filter(p=>correspond(p,q))
+  const par={client:[],sans:[],reserve:[],epuisee:[]}
+  rows.forEach(p=>par[classe(p)].push(p))
+  const voir=k=>activeFilter==='tout'||activeFilter===k
+  const cmds=voir('client')?commandesALier().filter(c=>!q||[c.numero_commande,c.articles,c.fournisseur,c.numero_suivi].some(v=>v&&String(v).toLowerCase().includes(q))):[]
   const wrap=document.getElementById('listeStock')
-  if(!rows.length){
+  const h=[]
+  if(cmds.length)h.push(groupe('Commandes à rattacher','cl-p',cmds.length,'Trouvées dans tes mails Foneday et Utopya, sans dossier pour l’instant',cmds.map(carteCommande).join('')))
+  if(voir('client')&&par.client.length)h.push(groupe('Pour un client','cl-p',par.client.length,'Pièce commandée pour un dossier en cours',par.client.map(carteClient).join('')))
+  if(voir('sans')&&par.sans.length){
+    const immob=par.sans.reduce((a,p)=>a+num(p.quantite)*num(p.prix_achat),0)
+    h.push(groupe('En stock sans dossier','sd',par.sans.length,`${eur(immob)} d’achat immobilisés · à réutiliser pour un prochain client`,par.sans.map(ligneSans).join('')))
+  }
+  if(voir('reserve')&&par.reserve.length)h.push(groupe('Réserve suivie','ok',par.reserve.length,'Consommables achetés d’avance, avec seuil d’alerte',par.reserve.map(ligneReserve).join('')))
+  if(voir('epuisee')&&par.epuisee.length){
+    const ouvert=epuiseesOuvertes||activeFilter==='epuisee'||!!q
+    const resume=par.epuisee.slice(0,4).map(p=>escHtml(p.modele||p.nom||'')).join(', ')+(par.epuisee.length>4?'…':'')
+    h.push(groupe('Épuisées','ok',par.epuisee.length,'Utilisées pour un client · aucune alerte, rien à recommander',
+      `<button class="ep${ouvert?' open':''}" onclick="basculerEpuisees()"><span><b>${par.epuisee.length} pièce${par.epuisee.length>1?'s':''}</b> · ${resume}</span>${ICO_CHEV}</button>`+
+      (ouvert?`<div class="ep-l">${par.epuisee.map(ligneEpuisee).join('')}</div>`:'')))
+  }
+  if(!h.length){
     const vide=allStock.length===0
     wrap.innerHTML=`<div class="vide">
       <div class="vide-ico"><svg viewBox="0 0 24 24"><path d="M20 7H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2z"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg></div>
       <h3>${vide?'Le stock est vide':'Aucune pièce ne correspond'}</h3>
-      <p>${vide?'Ajoute ta première pièce pour suivre tes quantités, tes prix d’achat et tes seuils de réapprovisionnement.':'Essaie un autre terme de recherche ou change de catégorie.'}</p>
+      <p>${vide?'Ajoute ta première pièce pour suivre tes quantités, tes prix d’achat et tes commandes.':'Essaie un autre terme de recherche ou un autre filtre.'}</p>
       ${vide?'<button class="btn btn-primary" onclick="openPanel()" style="margin:0 auto;">Ajouter une pièce</button>':''}
     </div>`
     return
   }
-  wrap.innerHTML=GROUPES.map(g=>{
-    const items=rows.filter(p=>etat(p)===g.cle)
-    if(!items.length)return ''
-    return `<div class="grp">
-      <div class="grp-h">
-        <b>${g.titre}</b>
-        <i class="${g.pill}">${items.length}</i>
-        ${g.note?`<span>${g.note}</span>`:''}
-      </div>
-      <div class="liste">${items.map(ligne).join('')}</div>
-    </div>`
-  }).join('')
+  wrap.innerHTML=h.join('')
 }
-
 window.filterStock=function(){renderGroupes()}
+window.basculerEpuisees=function(){epuiseesOuvertes=!epuiseesOuvertes;renderGroupes()}
 
-window.editPiece=function(id){
-  const p=allStock.find(p=>p.id===id)
-  if(p)openPanel(p)
+// ── Colonne de droite : chiffres et fournisseurs ──
+function renderSide(){
+  const enCours=allStock.filter(p=>classe(p)==='client').reduce((a,p)=>a+coutReel(p),0)
+  const immob=allStock.filter(p=>classe(p)==='sans').reduce((a,p)=>a+num(p.quantite)*num(p.prix_achat),0)
+  document.getElementById('miniKpi').innerHTML=`<div><b>${eur(enCours)}</b><span>Coût réel en cours</span></div><div><b>${eur(immob)}</b><span>Immobilisés sans dossier</span></div>`
+  const actifs=allFour.filter(f=>f.actif!==false)
+  document.getElementById('listeFour').innerHTML=actifs.length?actifs.map(f=>{
+    const det=[f.delai_livraison,f.franco!=null?'gratuite dès '+eur(f.franco):''].filter(Boolean).join(' · ')
+    const ed=_fourEdit===f.id?`<div class="fo-ed">
+        <div><label for="fe-frais">Frais de livraison (€)</label><input id="fe-frais" type="number" min="0" step="0.01" value="${f.frais_livraison!=null?f.frais_livraison:''}" placeholder="ex : 6,50"/></div>
+        <div><label for="fe-franco">Gratuite dès (€)</label><input id="fe-franco" type="number" min="0" step="0.01" value="${f.franco!=null?f.franco:''}" placeholder="ex : 150"/></div>
+        <div class="full"><label for="fe-delai">Délai</label><input id="fe-delai" type="text" value="${escHtml(f.delai_livraison||'')}" placeholder="ex : J+1"/></div>
+        <div class="ap">S’applique aux prochaines pièces ${escHtml(f.nom)}.<br>Les pièces déjà en stock gardent leur coût s’il a été saisi.</div>
+        <div class="bt"><button class="no" onclick="editerFour(null)">Annuler</button><button class="ok" onclick="enregistrerFour(${f.id},this)">Enregistrer</button></div>
+      </div>`:''
+    return `<div class="fo"><b>${escHtml(f.nom)}</b>${f.frais_livraison!=null?`<span class="liv">${eur(f.frais_livraison)}</span>`:'<span class="liv nr">À renseigner</span>'}<button class="ed" onclick="editerFour(${f.id})" title="Modifier les frais de livraison">${ICO_EDIT}</button>${det?`<em>${escHtml(det)}</em>`:''}${ed}</div>`
+  }).join(''):'<div class="fo"><em>Aucun fournisseur actif. Ajoute-les dans Gestion › Fournisseurs.</em></div>'
 }
+window.editerFour=function(id){_fourEdit=id;renderSide();if(id)document.getElementById('fe-frais')?.focus()}
+window.enregistrerFour=async function(id,btn){
+  const lire=k=>{const t=document.getElementById(k).value.trim().replace(',','.');return t===''?null:Number(t)}
+  const frais=lire('fe-frais'),franco=lire('fe-franco'),delai=document.getElementById('fe-delai').value.trim()
+  if([frais,franco].some(v=>v!==null&&(!Number.isFinite(v)||v<0))){showToast('Montant invalide','err');return}
+  btn.disabled=true
+  const {error}=await sb.rpc('fournisseur_livraison_maj',{p_id:id,p_frais:frais,p_franco:franco,p_delai:delai})
+  btn.disabled=false
+  if(error){showToast('Erreur : '+error.message,'err');return}
+  const f=allFour.find(x=>x.id===id)
+  if(f)Object.assign(f,{frais_livraison:frais,franco,delai_livraison:delai||null})
+  _fourEdit=null
+  renderAll()
+  showToast(`${f?f.nom:'Fournisseur'} : frais de livraison enregistrés`,'ok')
+}
+
+// ── Actions sur les pièces ──
+window.editPiece=function(id){const p=allStock.find(p=>p.id===id);if(p)openPanel(p)}
 
 window.adjustQty=async function(id,delta){
   const p=allStock.find(p=>p.id===id)
   if(!p)return
-  const avant=Number(p.quantite)||0
+  const avant=num(p.quantite)
   const nouvelle=Math.max(0,avant+delta)
   if(nouvelle===avant)return
   const {error}=await sb.from('stock').update({quantite:nouvelle,updated_at:new Date().toISOString()}).eq('id',id)
@@ -1105,32 +1440,226 @@ window.deletePiece=async function(id,nom){
   showToast(`« ${nom} » supprimé`,'ok')
 }
 
+window.ouvrirAttribuer=function(id){
+  if(!allReps.some(estOuvert)){showToast('Aucun dossier en cours','err');return}
+  _attribuer=id;renderGroupes()
+}
+window.attribuer=async function(id,repId){
+  _attribuer=null
+  if(!repId){renderGroupes();return}
+  const p=allStock.find(x=>x.id===id),r=repDe(Number(repId))
+  const {error}=await sb.from('stock').update({reparation_id:Number(repId),updated_at:new Date().toISOString()}).eq('id',id)
+  if(error){showToast('Erreur : '+error.message,'err');renderGroupes();return}
+  if(p)p.reparation_id=Number(repId)
+  renderAll()
+  showToast(`${p?p.nom:'Pièce'} réservée pour ${r?r.numero:'le dossier'}`,'ok')
+}
+
+window.corrigerControle=async function(id,retirer){
+  const p=allStock.find(x=>x.id===id);if(!p)return
+  const maj={controle_ok_le:new Date().toISOString(),updated_at:new Date().toISOString()}
+  if(retirer)maj.quantite=Math.max(0,num(p.quantite)-1)
+  const {error}=await sb.from('stock').update(maj).eq('id',id)
+  if(error){showToast('Erreur : '+error.message,'err');return}
+  Object.assign(p,maj)
+  renderAll()
+  showToast(retirer?`${p.nom} : ${p.quantite} en stock`:'Contrôle validé','ok')
+}
+
+window.marquerPosee=async function(repId,stockId,btn){
+  btn.disabled=true
+  const {error}=await sb.rpc('stock_marquer_posee',{p_rep:repId,p_stock:stockId})
+  if(error){btn.disabled=false;showToast('Erreur : '+error.message,'err');return}
+  const r=repDe(repId)
+  const jour=aujourdHui()
+  if(r)r.pieces=piecesRep(r).map(x=>Number(x.stock_id)===stockId?{...x,trace:{...(x.trace||{}),posee_le:jour}}:x)
+  renderAll()
+  showToast('Pièce marquée posée','ok')
+}
+
+/* Même effet que le bouton « Reçue » de la page Réparations : la base
+   remet le dossier en cours s'il n'attendait plus que cette pièce. */
+window.marquerRecue=async function(cmdId,btn){
+  btn.disabled=true
+  const jour=aujourdHui()
+  const {error}=await sb.from('commandes_pieces').update({statut:'recue',recue_le:jour,updated_at:new Date().toISOString()}).eq('id',cmdId)
+  if(error){btn.disabled=false;showToast('Erreur : '+error.message,'err');return}
+  const c=allCmd.find(x=>x.id===cmdId)
+  if(c)Object.assign(c,{statut:'recue',recue_le:jour})
+  renderAll()
+  showToast('Commande reçue','ok')
+}
+
+window.lierCommande=async function(cmdId,btn){
+  const v=document.getElementById('lier-'+cmdId).value
+  if(!v){showToast('Choisis un dossier','err');return}
+  btn.disabled=true
+  const {error}=await sb.from('commandes_pieces').update({reparation_id:Number(v),updated_at:new Date().toISOString()}).eq('id',cmdId)
+  if(error){btn.disabled=false;showToast('Erreur : '+error.message,'err');return}
+  const c=allCmd.find(x=>x.id===cmdId),r=repDe(Number(v))
+  if(c)c.reparation_id=Number(v)
+  renderAll()
+  showToast(`Commande rattachée à ${r?r.numero:'ce dossier'}`,'ok')
+}
+
+// ── Panneau ajout / modification ──
+let _livManuelle=false
+function remplirFournisseurs(){
+  const sel=document.getElementById('f-four')
+  const courant=sel.value
+  sel.innerHTML='<option value="">Choisir…</option>'
+    +allFour.filter(f=>f.actif!==false&&f.nom).map(f=>`<option value="${escHtml(f.nom)}">${escHtml(f.nom)}</option>`).join('')
+    +'<option value="Autre">Autre</option>'
+  if(courant&&[...sel.options].some(o=>o.value===courant))sel.value=courant
+}
+function remplirDossiers(sel){
+  document.getElementById('f-dossier').innerHTML='<option value="">Aucun pour l’instant</option>'+optionsDossiers(sel)
+  // Un dossier clôturé déjà lié reste visible pour ne pas être perdu.
+  const r=repDe(sel)
+  if(sel&&r&&!estOuvert(r))document.getElementById('f-dossier').insertAdjacentHTML('beforeend',`<option value="${r.id}" selected>${escHtml(r.numero||'Dossier')} · ${escHtml(r.client_nom||'—')} · ${escHtml(LIB_STATUT_REP[r.statut]||r.statut)}</option>`)
+}
+function remplirCommandes(sel){
+  const limite=Date.now()-60*864e5
+  const l=allCmd.filter(c=>c.id===sel||(c.statut!=='annulee'&&new Date(c.created_at)>=limite))
+  document.getElementById('f-commande').innerHTML='<option value="">Aucune</option>'+l.map(c=>{
+    const r=repDe(c.reparation_id)
+    return `<option value="${c.id}" ${c.id===sel?'selected':''}>${escHtml(c.fournisseur)} · n° ${escHtml(c.numero_commande||'—')}${c.montant!=null?' · '+escHtml(eur(c.montant)):''}${r?' · '+escHtml(r.numero||''):''}</option>`}).join('')
+}
+window.choisirUsage=function(u){
+  document.getElementById('f-usage').value=u
+  document.querySelectorAll('#segUsage button').forEach(b=>b.classList.toggle('on',b.dataset.u===u))
+  const client=u==='client'
+  document.getElementById('wrap-dossier').style.display=client?'':'none'
+  document.getElementById('wrap-commande').style.display=client?'':'none'
+  document.getElementById('wrap-seuil').style.display=client?'none':''
+}
+/* Frais du fournisseur choisi, offerts au-delà du franco. */
+function livraisonFournisseur(){
+  const f=fourDe(document.getElementById('f-four').value)
+  if(!f||f.frais_livraison==null)return {v:null,f}
+  const achat=num(document.getElementById('f-achat').value)*Math.max(1,num(document.getElementById('f-qty').value))
+  if(f.franco!=null&&achat>=num(f.franco))return {v:0,f,franco:true}
+  return {v:num(f.frais_livraison),f}
+}
+window.onFourChange=function(){_livManuelle=false;majCalcul()}
+window.onCommandeChange=function(){
+  const c=allCmd.find(x=>x.id===Number(document.getElementById('f-commande').value))
+  if(c){
+    if(c.frais_port!=null){document.getElementById('f-liv').value=num(c.frais_port).toFixed(2);_livManuelle=true}
+    const fo=document.getElementById('f-four')
+    if(c.fournisseur&&[...fo.options].some(o=>o.value===c.fournisseur))fo.value=c.fournisseur
+    if(c.reparation_id&&!document.getElementById('f-dossier').value)document.getElementById('f-dossier').value=String(c.reparation_id)
+  }
+  majCalcul()
+}
+window.majCalcul=function(){
+  const liv=document.getElementById('f-liv'),aide=document.getElementById('aide-liv')
+  const lf=livraisonFournisseur()
+  if(!_livManuelle){
+    liv.value=lf.v===null?'':lf.v.toFixed(2)
+  }
+  aide.innerHTML=_livManuelle?'Saisie pour cette commande'
+    :lf.franco?`Offerte : achat au-delà de ${eur(lf.f.franco)}`
+    :lf.v!==null?`Repris de ${escHtml(lf.f.nom)} · modifiable pour cette commande`
+    :document.getElementById('f-four').value?'Frais non renseignés pour ce fournisseur':''
+  const achat=num(document.getElementById('f-achat').value)
+  const colis=Math.max(1,Math.floor(num(document.getElementById('f-colis').value))||1)
+  const total=liv.value===''?null:num(liv.value)
+  const imp=total===null?null:Math.round(total/colis*100)/100
+  document.getElementById('aide-colis').textContent=total?`À ${colis===1?2:colis} pièces, chacune porte ${eur(Math.round(total/(colis===1?2:colis)*100)/100)} de livraison.`:''
+  const cout=achat+(imp||0)
+  document.getElementById('calc-cout').innerHTML=`<div><span>Pièce</span><span>${eur(achat)}</span></div><div><span>Livraison imputée</span><span>${imp===null?'—':eur(imp)}</span></div><div class="t"><span>Coût réel</span><span>${eur(cout)}</span></div>`
+  const sug=calcPrixVente(cout),p=getPalier(cout)
+  document.getElementById('f-suggere').value=sug?eur(sug):'—'
+  document.getElementById('aide-suggere').innerHTML=sug?`(${eur(cout)}) × ${String(p.coef).replace('.',',')} + ${eur(p.fixe)} · <button type="button" onclick="appliquerPrixSuggere()">Appliquer</button>`:''
+  const vente=num(document.getElementById('f-vente').value)
+  const mg=document.getElementById('calc-marge')
+  if(achat>0&&vente>0){
+    const m=vente-cout
+    mg.style.display=''
+    mg.innerHTML=`<div class="t"><span>Marge</span><span style="color:${m>0?'var(--ok)':'var(--d)'}">${eur(m)} (${Math.round(m/cout*100)} %)</span></div>`
+  }else mg.style.display='none'
+}
+window.appliquerPrixSuggere=function(){
+  const achat=num(document.getElementById('f-achat').value)
+  if(achat<=0)return
+  const liv=document.getElementById('f-liv').value
+  const colis=Math.max(1,Math.floor(num(document.getElementById('f-colis').value))||1)
+  const cout=achat+(liv===''?0:Math.round(num(liv)/colis*100)/100)
+  document.getElementById('f-vente').value=calcPrixVente(cout).toFixed(2)
+  majCalcul()
+}
+
+window.openPanel=function(piece=null){
+  document.getElementById('panelTitle').textContent=piece?'Modifier la pièce':'Ajouter une pièce'
+  document.getElementById('saveBtn').textContent=piece?'Mettre à jour':'Enregistrer'
+  const set=(id,v)=>{document.getElementById(id).value=v}
+  set('f-id',piece?.id||'')
+  set('f-nom',piece?.nom||'')
+  set('f-cat',piece?.categorie||'')
+  set('f-modele',piece?.modele||'')
+  set('f-qty',piece?.quantite??(piece?'':1))
+  set('f-seuil',piece?.seuil_alerte??2)
+  set('f-achat',piece?.prix_achat||'')
+  set('f-vente',piece?.prix_vente||'')
+  set('f-colis',1)
+  const selFour=document.getElementById('f-four')
+  remplirFournisseurs()
+  const fourVal=piece?.fournisseur||''
+  if(fourVal&&![...selFour.options].some(o=>o.value===fourVal)){
+    const opt=document.createElement('option');opt.value=fourVal;opt.textContent=fourVal+' (inactif)';selFour.appendChild(opt)
+  }
+  selFour.value=fourVal
+  remplirDossiers(piece?.reparation_id||null)
+  remplirCommandes(piece?.commande_id||null)
+  set('f-notes',piece?.notes||'')
+  _livManuelle=!!(piece&&piece.livraison!=null)
+  set('f-liv',piece&&piece.livraison!=null?num(piece.livraison).toFixed(2):'')
+  choisirUsage(piece?.usage||'client')
+  if(window.afficherUsage)window.afficherUsage(piece)
+  majCalcul()
+  document.getElementById('overlay').classList.add('open')
+  document.getElementById('panel').classList.add('open')
+  document.getElementById('f-nom').focus()
+}
+window.closePanel=function(){
+  document.getElementById('overlay').classList.remove('open')
+  document.getElementById('panel').classList.remove('open')
+}
+
 window.savePiece=async function(){
   const id=document.getElementById('f-id').value
-  const nom=document.getElementById('f-nom').value.trim()
-  const cat=document.getElementById('f-cat').value
+  const val=k=>document.getElementById(k).value
+  const nom=val('f-nom').trim()
+  const cat=val('f-cat')
   if(!nom){showToast('Le nom est requis','err');return}
   if(!cat){showToast('La catégorie est requise','err');return}
-  const qty=document.getElementById('f-qty').value
-  if(qty===''||isNaN(Number(qty))){showToast('La quantité est requise','err');return}
-
+  const qty=val('f-qty')
+  if(qty===''||isNaN(Number(qty))||Number(qty)<0){showToast('La quantité est requise','err');return}
+  const usage=val('f-usage')==='reserve'?'reserve':'client'
+  const livTxt=val('f-liv')
+  const colis=Math.max(1,Math.floor(num(val('f-colis')))||1)
+  if(livTxt!==''&&(!Number.isFinite(Number(livTxt))||Number(livTxt)<0)){showToast('Livraison : montant invalide','err');return}
+  const avant=id?allStock.find(p=>p.id===Number(id)):null
   const payload={
     nom,
     categorie:cat,
-    modele:document.getElementById('f-modele').value.trim()||null,
+    modele:val('f-modele').trim()||null,
     quantite:Number(qty),
-    seuil_alerte:Number(document.getElementById('f-seuil').value)||2,
-    prix_achat:Number(document.getElementById('f-achat').value)||0,
-    prix_vente:Number(document.getElementById('f-vente').value)||0,
-    fournisseur:document.getElementById('f-four').value||null,
-    notes:document.getElementById('f-notes').value.trim()||null,
+    seuil_alerte:usage==='reserve'?(val('f-seuil')===''?2:Math.max(0,Number(val('f-seuil'))||0)):(avant?avant.seuil_alerte:0),
+    prix_achat:num(val('f-achat')),
+    prix_vente:num(val('f-vente')),
+    fournisseur:val('f-four')||null,
+    notes:val('f-notes').trim()||null,
+    usage,
+    livraison:livTxt===''?null:Math.round(Number(livTxt)/colis*100)/100,
+    reparation_id:usage==='client'&&val('f-dossier')?Number(val('f-dossier')):null,
+    commande_id:usage==='client'&&val('f-commande')?Number(val('f-commande')):null,
     updated_at:new Date().toISOString()
   }
-
   const btn=document.getElementById('saveBtn')
   btn.textContent='Enregistrement…'
   btn.disabled=true
-
   let error
   if(id){
     const res=await sb.from('stock').update(payload).eq('id',id)
@@ -1144,10 +1673,8 @@ window.savePiece=async function(){
     error=res.error
     if(!error&&res.data)allStock.push(res.data)
   }
-
   btn.textContent=id?'Mettre à jour':'Enregistrer'
   btn.disabled=false
-
   if(error){showToast('Erreur : '+error.message,'err');return}
   closePanel()
   renderAll()
@@ -1156,7 +1683,7 @@ window.savePiece=async function(){
 
 window.exportCSV=function(){
   if(!allStock.length){showToast('Aucune donnée à exporter','err');return}
-  const cols=['id','nom','categorie','modele','quantite','seuil_alerte','prix_achat','prix_vente','fournisseur','notes']
+  const cols=['id','nom','categorie','modele','usage','quantite','seuil_alerte','prix_achat','livraison','prix_vente','fournisseur','notes']
   const cell=v=>{
     if(v===null||v===undefined)return '""'
     return '"'+String(v).replace(/"/g,'""')+'"'
@@ -1165,10 +1692,8 @@ window.exportCSV=function(){
   const blob=new Blob(['﻿'+csv],{type:'text/csv;charset=utf-8;'})
   const url=URL.createObjectURL(blob)
   const a=document.createElement('a')
-  const d=new Date()
-  const jour=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')
   a.href=url
-  a.download=`itsoluce_stock_${jour}.csv`
+  a.download=`itsoluce_stock_${aujourdHui()}.csv`
   a.click()
   setTimeout(()=>URL.revokeObjectURL(url),1000)
   showToast('Export téléchargé','ok')
@@ -1176,30 +1701,7 @@ window.exportCSV=function(){
 
 window.doLogout=async()=>{await sb.auth.signOut();window.location.href='/admin/login.html'}
 
-// ── Fournisseurs actifs (table fournisseurs) ──
-async function loadFournisseurs(){
-  const sel=document.getElementById('f-four')
-  if(!sel)return
-  try{
-    const {data,error}=await sb.from('fournisseurs').select('nom,actif,frais_livraison').order('nom')
-    if(error){console.warn('Fournisseurs :',error);return}
-    // Tous les fournisseurs, inactifs compris : une pièce déjà en stock garde ses frais.
-    ;(data||[]).forEach(f=>{
-      const v=Number(f.frais_livraison)
-      if(f.nom&&f.frais_livraison!=null&&Number.isFinite(v))LIV_PAR_FOUR[cleFour(f.nom)]=v
-    })
-    const actifs=(data||[]).filter(f=>f.actif!==false&&f.nom)
-    const valeurCourante=sel.value
-    sel.innerHTML='<option value="">Choisir…</option>'
-      +actifs.map(f=>`<option value="${escHtml(f.nom)}">${escHtml(f.nom)}</option>`).join('')
-      +'<option value="Autre">Autre</option>'
-    if(valeurCourante&&[...sel.options].some(o=>o.value===valeurCourante))sel.value=valeurCourante
-  }catch(e){console.warn('Fournisseurs :',e)}
-}
-window.loadFournisseurs=loadFournisseurs
-
 await loadStock()
-await loadFournisseurs()
 
 // ── Pré-remplissage depuis le catalogue ──
 if(new URLSearchParams(location.search).get('prefill')==='1'){
@@ -1221,7 +1723,7 @@ if(new URLSearchParams(location.search).get('prefill')==='1'){
         selF.value=pf.fournisseur
       }
       set('f-notes',pf.notes)
-      onAchatChange()
+      majCalcul()
       localStorage.removeItem('erp-prefill-stock')
     }
   }catch(e){console.warn('prefill',e)}
@@ -1341,6 +1843,6 @@ document.addEventListener('click',function(e){
 })
 </script>
 <script src="/admin/assets/js/admin-palette.js?v=20261116"></script>
-<script src="/admin/assets/js/admin-nav-badges.js?v=20261130"></script>
+<script src="/admin/assets/js/admin-nav-badges.js?v=20261212"></script>
 </body>
 </html>

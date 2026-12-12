@@ -62,7 +62,9 @@
           .not('statut', 'in', '(' + CLOS.join(',') + ')')
           .then(function (res) { if (!res.error) afficher('nb-rep', res.count || 0); });
         // Deux colonnes à comparer : impossible en filtre, on lit les quantités.
-        sb.from('stock').select('quantite,seuil_alerte').limit(5000)
+        // Seules les pièces de réserve (consommables) ont un seuil : les
+        // pièces commandées pour un client ne déclenchent jamais d'alerte.
+        sb.from('stock').select('quantite,seuil_alerte').eq('usage', 'reserve').limit(5000)
           .then(function (res) {
             if (res.error) return;
             afficher('nb-alert', (res.data || []).filter(function (p) {
