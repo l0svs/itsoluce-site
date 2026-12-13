@@ -564,6 +564,11 @@ body{font-size:14px;}
 .verif button{border:none; background:var(--bg2); color:var(--t1); border-radius:980px; padding:2px 9px; font:inherit; font-size:11px; cursor:pointer;}
 .row-px small{display:block; font-size:11px; color:var(--t3); text-align:right;}
 .att{border:1px solid var(--ln); background:var(--bg2); color:var(--a); border-radius:980px; padding:5px 11px; font:inherit; font-size:11.5px; font-weight:500; cursor:pointer; white-space:nowrap; flex-shrink:0;}
+.att:disabled{opacity:.45; cursor:default;}
+.prot{display:block; font-size:11.5px; color:var(--t2); margin-top:3px;}
+.row-n .prot b{display:inline; font-size:inherit; color:var(--t1); font-weight:600;}
+.prot .casse{color:var(--w);}
+.prot button{border:none; background:none; color:var(--a); font:inherit; font-size:11.5px; font-weight:500; padding:0; margin-left:6px; cursor:pointer;}
 .att-sel{font:inherit; font-size:11.5px; padding:5px 8px; border-radius:980px; border:1px solid var(--a); background:var(--bg2); color:var(--t1); max-width:220px; flex-shrink:0;}
 .grp-h i.cl-p{background:var(--ad); color:var(--a);}
 .grp-h i.sd{background:rgba(178,94,9,.12); color:var(--w);}
@@ -1031,6 +1036,7 @@ let activeFilter='tout'
 let epuiseesOuvertes=false
 let _fourEdit=null
 let _attribuer=null
+let protBilan=null,_rateeAnnulable=false
 
 const num=v=>Number(v)||0
 const jourFr=d=>d?new Date(String(d).length===10?d+'T12:00:00':d).toLocaleDateString('fr-BE',{day:'2-digit',month:'2-digit'}):''
@@ -1110,12 +1116,13 @@ function commandesHorsDossier(){
 }
 
 async function charger(){
-  const [st,fo,re,co,fa]=await Promise.all([
+  const [st,fo,re,co,fa,pb]=await Promise.all([
     sb.from('stock').select('*',{count:'exact'}).order('nom').limit(5000),
     sb.from('fournisseurs').select('id,nom,actif,frais_livraison,franco,delai_livraison').order('nom'),
     sb.from('reparations').select('id,numero,client_nom,appareil,modele,statut,pieces,date_fin,created_at,stock_decremente').order('created_at',{ascending:false}).limit(3000),
     sb.from('commandes_pieces').select('*').order('created_at',{ascending:false}).limit(3000),
-    sb.from('factures').select('reparation_id,statut,lignes').not('reparation_id','is',null).limit(5000)
+    sb.from('factures').select('reparation_id,statut,lignes').not('reparation_id','is',null).limit(5000),
+    sb.rpc('protection_bilan')
   ])
   if(st.error)throw new Error(st.error.message)
   allStock=st.data||[]
@@ -1125,6 +1132,9 @@ async function charger(){
   allCmd=co.error?[]:(co.data||[])
   // Sans accès aux factures, le contrôle « posée mais comptée » est désactivé.
   allFact=fa.error?null:(fa.data||[])
+  // Sans bilan (pas d'accès, ou fonction absente), la ligne du film reste une réserve normale.
+  protBilan=pb.error?null:(pb.data||null)
+  if(pb.error)console.warn('Protections :',pb.error)
   if(re.error)console.warn('Dossiers :',re.error)
   if(co.error)console.warn('Commandes :',co.error)
 }
@@ -1338,13 +1348,47 @@ function ligneReserve(p){
   const e=etatReserve(p),q=num(p.quantite),s=num(p.seuil_alerte)
   const pct=Math.max(4,Math.min(100,Math.round(q/Math.max(1,s*2)*100)))
   const coul=e==='ok'?'var(--ok)':e==='wn'?'var(--w)':'var(--d)'
+  const film=protBilan&&Number(protBilan.stock_id)===p.id
   return `<div class="row">
     <div class="jauge j-${e}"></div>
-    <div class="row-n" onclick="editPiece(${p.id})"><b>${escHtml(p.nom||'Sans nom')}</b><em>${sousTitre(p)}</em></div>
+    <div class="row-n" onclick="editPiece(${p.id})"><b>${escHtml(p.nom||'Sans nom')}</b><em>${sousTitre(p)}</em>${film?bilanFilm():''}</div>
     <div class="rs-bar"><div><i style="width:${q?pct:0}%;background:${coul}"></i></div><span>${q} en stock · alerte à ${s}${e==='ko'?' · à racheter':''}</span></div>
+    ${film?`<button class="att" onclick="decoupeRatee(1,this)" ${q===0?'disabled':''} title="Le film sort du stock et il est compté comme raté">Découpe ratée</button>`:''}
     ${qte(p)}
     ${actes(p)}
   </div>`
+}
+
+/* Films de protection posés (factures émises + packs) et ratés, sur la période. */
+function bilanFilm(){
+  const pl=(n,mot)=>`<b>${n}</b> ${mot}${n>1?'s':''}`
+  const periode=(t,lib)=>{
+    const v=num(t.vendues),k=num(t.packs),r=num(t.ratees),pos=v+k
+    const det=k?` (${v} vendue${v>1?'s':''} · ${k} en pack)`:''
+    const casse=pos+r?` · <span class="casse">${Math.round(r/(pos+r)*100)} % de casse</span>`:''
+    return `${lib} : ${pl(pos,'posée')}${det} · ${pl(r,'ratée')}${casse}`
+  }
+  const b=protBilan,debMois=aujourdHui().slice(0,8)+'01'
+  const libMois=b.mois_de>debMois?`Depuis le ${jourFr(b.mois_de)}`:'Ce mois'
+  const l=[periode(b.mois,libMois)]
+  if(b.depuis<b.mois_de)l.push(periode(b.total,`Depuis le ${jourFr(b.depuis)}`))
+  const annul=_rateeAnnulable?'<button onclick="event.stopPropagation();decoupeRatee(-1,this)">Annuler la dernière</button>':''
+  return l.map((x,i)=>`<span class="prot">${x}${i===0?annul:''}</span>`).join('')
+}
+
+window.decoupeRatee=async function(delta,btn){
+  if(!protBilan)return
+  btn.disabled=true
+  const {error}=await sb.rpc('protection_ratee',{p_delta:delta})
+  if(error){btn.disabled=false;showToast('Erreur : '+error.message,'err');return}
+  const id=Number(protBilan.stock_id)
+  const [s,b]=await Promise.all([sb.from('stock').select('quantite').eq('id',id).maybeSingle(),sb.rpc('protection_bilan')])
+  const p=allStock.find(x=>x.id===id)
+  if(p&&s.data)p.quantite=s.data.quantite
+  if(!b.error&&b.data)protBilan=b.data
+  _rateeAnnulable=delta===1
+  renderAll()
+  showToast(`${delta===1?'Découpe ratée notée':'Découpe ratée annulée'} · ${p?num(p.quantite):'?'} en stock`,'ok')
 }
 function ligneEpuisee(p){
   const der=repsAvec(p)[0]
