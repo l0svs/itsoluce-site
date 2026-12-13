@@ -753,9 +753,22 @@ html{scroll-behavior:smooth;}
 setTimeout(function(){var v=document.getElementById('voile-nav');if(v)v.remove()},4000);
 </script>
 <link rel="stylesheet" href="/admin/assets/css/mobile.css?v=20261124">
+<style id="page-defile">
+/* Téléphone : toute la page défile d'un bloc, barre du haut comprise.
+   Le document défile au lieu d'un conteneur intérieur ; la barre d'onglets
+   du bas reste fixe ; une fenêtre ouverte bloque le fond. */
+@media(max-width:640px){
+  html:has(> body.page-defile),html body.page-defile{height:auto !important;overflow-y:visible !important;}
+  html body.page-defile{overflow:visible !important;}
+  html body.page-defile .topbar{position:relative !important;}
+  html body.page-defile :is(.layout,.content,#pageBody,.zone,#mainContent){overflow:visible !important;}
+  html body.page-defile :is(.layout,.content,#pageBody,.zone,#mainContent,.cat-results,.table-wrap){overflow-y:visible !important;overscroll-behavior:auto !important;flex:none !important;height:auto !important;}
+  html.m-modal:has(> body.page-defile){overflow:hidden !important;}
+}
+</style>
 <script src="/admin/assets/js/mobile.js?v=20261117m" defer></script>
 </head>
-<body>
+<body class="page-defile">
 <header class="topbar">
   <button class="mobile-menu-btn" onclick="openMobileNav()" aria-label="Menu"><svg viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button>
 
@@ -1720,8 +1733,10 @@ async function renderVeille(){
 function remonterResultats(){
   const r=document.getElementById('cat-results')
   if(/auto|scroll/.test(getComputedStyle(r).overflowY)){r.scrollTo({top:0,behavior:'instant'});return}
-  const c=document.getElementById('mainContent')
-  const haut=c.getBoundingClientRect().top
+  const m=document.getElementById('mainContent')
+  // Selon l'écran, c'est #mainContent ou le document entier qui défile.
+  const c=/auto|scroll/.test(getComputedStyle(m).overflowY)?m:document.scrollingElement
+  const haut=c===m?m.getBoundingClientRect().top:0
   if(r.getBoundingClientRect().top>=haut)return
   // Le bouton de catégorie reste visible au-dessus des résultats.
   const f=document.getElementById('cat-filters')

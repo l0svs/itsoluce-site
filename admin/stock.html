@@ -622,9 +622,22 @@ body{font-size:14px;}
 setTimeout(function(){var v=document.getElementById('voile-nav');if(v)v.remove()},4000);
 </script>
 <link rel="stylesheet" href="/admin/assets/css/mobile.css?v=20261124">
+<style id="page-defile">
+/* Téléphone : toute la page défile d'un bloc, barre du haut comprise.
+   Le document défile au lieu d'un conteneur intérieur ; la barre d'onglets
+   du bas reste fixe ; une fenêtre ouverte bloque le fond. */
+@media(max-width:640px){
+  html:has(> body.page-defile),html body.page-defile{height:auto !important;overflow-y:visible !important;}
+  html body.page-defile{overflow:visible !important;}
+  html body.page-defile .topbar{position:relative !important;}
+  html body.page-defile :is(.layout,.content,#pageBody,.zone,#mainContent){overflow:visible !important;}
+  html body.page-defile :is(.layout,.content,#pageBody,.zone,#mainContent,.cat-results,.table-wrap){overflow-y:visible !important;overscroll-behavior:auto !important;flex:none !important;height:auto !important;}
+  html.m-modal:has(> body.page-defile){overflow:hidden !important;}
+}
+</style>
 <script src="/admin/assets/js/mobile.js?v=20261117m" defer></script>
 </head>
-<body>
+<body class="page-defile">
 
 <!-- TOPBAR -->
 <header class="topbar">
