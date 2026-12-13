@@ -2510,7 +2510,50 @@ a.irow:hover .irow__ic { background: #0052CC; border-color: #0052CC; color: #fff
 .hero__modes { animation: heroIn .7s cubic-bezier(.22,.61,.36,1) .17s both; }
 .hero__icons { animation: heroIn .7s cubic-bezier(.22,.61,.36,1) .22s both; }
 
-/* Apparition au scroll */
+
+/* ── Boutique (aperçu sur l'accueil, prix lus en direct) ── */
+.btq{background:#f5f5f7;border-top:1px solid #d2d2d7;padding:80px 0;overflow:hidden}
+.btq__inner{max-width:980px;margin:0 auto;padding:0 22px}
+.btq__head{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;margin-bottom:36px;flex-wrap:wrap}
+.btq__label{font-size:12px;font-weight:500;color:#6e6e73;letter-spacing:.4px;text-transform:uppercase;margin-bottom:8px}
+.btq__title{font-size:32px;font-weight:600;color:#0052CC;letter-spacing:-.4px;line-height:1.1}
+.btq__sub{font-size:15px;color:#6e6e73;margin-top:10px;max-width:460px;line-height:1.5}
+.btq__cta{display:inline-flex;align-items:center;gap:8px;background:#0052CC;color:#fff;text-decoration:none;font-size:14px;font-weight:500;padding:11px 20px;border-radius:980px;transition:transform .25s ease,box-shadow .25s ease}
+.btq__cta:hover{transform:translateY(-2px);box-shadow:0 8px 22px rgba(0,82,204,.28)}
+.btq__cta svg{width:16px;height:16px;transition:transform .25s ease}
+.btq__cta:hover svg{transform:translateX(3px)}
+.btq__grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;min-height:300px}
+.bcard{position:relative;background:#fff;border-radius:18px;padding:18px 18px 20px;text-decoration:none;color:#1d1d1f;display:flex;flex-direction:column;box-shadow:0 1px 2px rgba(0,0,0,.04);transition:transform .35s cubic-bezier(.22,.61,.36,1),box-shadow .35s ease}
+.bcard:hover{transform:translateY(-6px);box-shadow:0 18px 40px rgba(0,0,0,.10)}
+.bcard__img{height:170px;display:flex;align-items:center;justify-content:center;margin:22px 0 14px}
+.bcard__img img{max-height:100%;max-width:100%;object-fit:contain;animation:btqFlotte 5s ease-in-out infinite;transition:transform .45s cubic-bezier(.22,.61,.36,1)}
+.bcard:nth-child(2) .bcard__img img{animation-delay:-1.2s}.bcard:nth-child(3) .bcard__img img{animation-delay:-2.4s}.bcard:nth-child(4) .bcard__img img{animation-delay:-3.6s}
+.bcard:hover .bcard__img img{transform:scale(1.07)}
+@keyframes btqFlotte{0%,100%{translate:0 0}50%{translate:0 -7px}}
+.bcard__badge{position:absolute;z-index:2;top:14px;left:14px;box-shadow:0 0 0 3px #fff;font-size:11px;font-weight:600;color:#0052CC;background:#eaf1fc;padding:4px 9px;border-radius:980px}
+.bcard__badge--peu{color:#9a5b00;background:#fdf1e1}
+.bcard__nom{font-size:16px;font-weight:600;letter-spacing:-.2px}
+.bcard__det{font-size:13px;color:#6e6e73;margin-top:3px}
+.bcard__prix{margin-top:auto;padding-top:14px;font-size:14px;color:#6e6e73}
+.bcard__prix b{font-size:20px;color:#1d1d1f;font-weight:600;letter-spacing:-.3px}
+.bcard--vide{background:linear-gradient(100deg,#fff 30%,#f0f0f3 50%,#fff 70%);background-size:300% 100%;animation:btqCharge 1.4s linear infinite;min-height:280px}
+@keyframes btqCharge{from{background-position:100% 0}to{background-position:0 0}}
+.btq__plus{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:14px}
+.btq__p{display:flex;align-items:center;gap:12px;background:#fff;border-radius:14px;padding:14px 16px;font-size:13.5px;color:#1d1d1f}
+.btq__p svg{flex-shrink:0;width:22px;height:22px;color:#0052CC}
+.btq__p small{display:block;color:#6e6e73;font-size:12.5px}
+.btq__grid.reveal-group>*,.btq__plus.reveal-group>*{opacity:0;transform:translateY(24px);transition:opacity .55s ease,transform .55s cubic-bezier(.22,.61,.36,1),box-shadow .35s ease}
+.btq__grid.reveal-group.in>*,.btq__plus.reveal-group.in>*{opacity:1;transform:none}
+.btq__grid.reveal-group.in>*:nth-child(2),.btq__plus.reveal-group.in>*:nth-child(2){transition-delay:.09s}
+.btq__grid.reveal-group.in>*:nth-child(3),.btq__plus.reveal-group.in>*:nth-child(3){transition-delay:.18s}
+.btq__grid.reveal-group.in>*:nth-child(4){transition-delay:.27s}
+.btq__grid.reveal-group.in>.bcard.vu{transition-delay:0s}
+.btq__grid.reveal-group.in>.bcard:hover{transform:translateY(-6px)}
+@media (max-width:900px){.btq__grid{grid-template-columns:repeat(2,1fr)}.btq__plus{grid-template-columns:1fr}}
+@media (max-width:520px){.btq{padding:60px 0}.btq__grid{gap:10px}.bcard{padding:14px 12px 16px}.bcard__img{height:120px;margin-top:26px}.bcard__badge{top:10px;left:10px;font-size:10.5px}.bcard__nom{font-size:14.5px}.bcard__prix b{font-size:17px}.btq__title{font-size:28px}}
+@media (prefers-reduced-motion:reduce){.bcard__img img,.bcard--vide{animation:none}}
+
+/* Apparition au scroll (styles) */
 .reveal {
   opacity: 0;
   transform: translateY(22px);
@@ -2827,7 +2870,8 @@ body .hero .hero__icons{animation-delay:.9s}
     <!-- Liens gauche -->
     <nav class="nav__left">
       <a href="#services">Services</a>
-      <a href="#about">À propos</a>
+      <a href="#tarifs">Tarifs</a>
+      <a href="#boutique">Boutique</a>
     </nav>
 
     <!-- Logo centré -->
@@ -2835,9 +2879,8 @@ body .hero .hero__icons{animation-delay:.9s}
 
     <!-- Liens droite -->
     <nav class="nav__right">
-      <a href="#tarifs">Tarifs</a>
-      <a href="/boutique.html">Boutique</a>
       <a href="#contact">Contact</a>
+      <a href="#about">À propos</a>
       <a href="/espace.html" class="nav__espace">Espace client</a>
     </nav>
 
@@ -3339,6 +3382,32 @@ body .hero .hero__icons{animation-delay:.9s}
     </div>
 
     <p class="tarifs__note">* Prix hors pièces détachées, toujours incluses dans le devis avant toute intervention.</p>
+
+  </div>
+</section>
+
+<!-- BOUTIQUE (aperçu) -->
+<section class="btq" id="boutique">
+  <div class="btq__inner">
+
+    <div class="btq__head reveal">
+      <div>
+        <p class="btq__label">Reconditionnés et contrôlés</p>
+        <h2 class="btq__title">Boutique</h2>
+        <p class="btq__sub">Des smartphones haut de gamme vérifiés par mes soins, à prix réduit.<br>Payez en ligne, recevez-le chez vous.</p>
+      </div>
+      <a class="btq__cta" href="/boutique.html">Voir la boutique <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+    </div>
+
+    <div class="btq__grid reveal-group" id="btqGrille" aria-live="polite">
+      <div class="bcard bcard--vide"></div><div class="bcard bcard--vide"></div><div class="bcard bcard--vide"></div><div class="bcard bcard--vide"></div>
+    </div>
+
+    <div class="btq__plus reveal-group">
+      <div class="btq__p"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg><span>Garantie 1 an<small>2 ans sur les produits neufs</small></span></div>
+      <div class="btq__p"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="13" height="10" rx="1.5"/><path d="M16 10h3l2 3v4h-5"/><circle cx="7.5" cy="18" r="1.5"/><circle cx="17.5" cy="18" r="1.5"/></svg><span>Livraison à domicile<small>Expédié sous 2 à 3 jours ouvrables</small></span></div>
+      <div class="btq__p"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v6a5 5 0 0 1-10 0z"/><path d="M10 3v4M14 3v4M12 18v3"/></svg><span>Câble USB-C fourni<small>Paiement sécurisé, Bancontact et cartes</small></span></div>
+    </div>
 
   </div>
 </section>
@@ -4121,6 +4190,36 @@ window.addEventListener('scroll', onScrollNav, { passive: true });
 
 /* Apparition au scroll */
 const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ── Boutique : smartphones en stock, prix lus en direct (même source que boutique.html) ── */
+(function () {
+  const g = document.getElementById('btqGrille'); if (!g) return;
+  const eur = v => new Intl.NumberFormat('fr-BE', { minimumFractionDigits: Number(v) % 1 ? 2 : 0, maximumFractionDigits: 2 }).format(v);
+  const esc = t => String(t ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  fetch(SB_URL + '/rest/v1/rpc/boutique_catalogue', { method: 'POST', headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY, 'Content-Type': 'application/json' }, body: '{}' })
+    .then(r => r.ok ? r.json() : Promise.reject(r.status))
+    .then(c => {
+      const parMod = {};
+      (c.produits || []).filter(p => p.type === 'telephone' && p.stock > 0).forEach(p => {
+        const m = parMod[p.modele] || (parMod[p.modele] = { min: p, stock: 0, n: 0 });
+        m.stock += p.stock; m.n++; if (p.prix < m.min.prix) m.min = p;
+      });
+      const mods = Object.entries(parMod).sort((a, b) => b[1].min.prix - a[1].min.prix).slice(0, 4);
+      if (!mods.length) { document.getElementById('boutique').hidden = true; return; }
+      g.innerHTML = mods.map(([id, m]) => {
+        const p = m.min, peu = m.stock <= 2;
+        return `<a class="bcard" href="/boutique.html#/p/${encodeURIComponent(id)}">
+          <span class="bcard__badge${peu ? ' bcard__badge--peu' : ''}">${peu ? 'Plus que ' + m.stock : 'Reconditionné'}</span>
+          <div class="bcard__img"><img src="${esc(p.image)}" alt="${esc(p.nom)}" loading="lazy"></div>
+          <div class="bcard__nom">${esc(p.nom)}</div>
+          <div class="bcard__det">${m.n > 1 ? m.n + ' coloris disponibles' : esc(p.capacite + ' Go · ' + p.couleur)}</div>
+          <div class="bcard__prix">${m.n > 1 ? 'Dès ' : ''}<b>${eur(p.prix)} €</b></div></a>`;
+      }).join('');
+      /* après la cascade d'apparition, le survol réagit sans délai */
+      setTimeout(() => g.querySelectorAll('.bcard').forEach(x => x.classList.add('vu')), 1200);
+    })
+    .catch(() => { document.getElementById('boutique').hidden = true; });
+})();
 const revealTargets = document.querySelectorAll('.reveal, .reveal-group');
 if (prefersReducedMotion) {
   revealTargets.forEach(el => el.classList.add('in'));
