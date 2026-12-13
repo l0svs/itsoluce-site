@@ -611,13 +611,12 @@ html{scroll-behavior:smooth;}
   .hnav .hnl{flex-shrink:0;}
 }
 
-/* Téléphone : toute la page défile (recherche comprise), pour laisser
-   toute la hauteur de l'écran aux pièces. */
-@media(max-width:640px){
-  #mainContent{overflow-y:auto !important;overscroll-behavior-y:contain;}
-  #pageBody{flex:none !important;overflow:visible !important;}
-  .cat-results{flex:none !important;overflow:visible !important;}
-}
+/* Tout le contenu défile d'un bloc, recherche comprise, sous la barre du
+   haut (qui reste fixe sur PC ; sur téléphone elle part aussi, voir
+   « page-defile »). Laisse toute la hauteur de l'écran aux pièces. */
+#mainContent{overflow-y:auto !important;}
+#pageBody{flex:none !important;overflow:visible !important;}
+.cat-results{flex:none !important;overflow:visible !important;}
 /* ── Maquette v4 : un prix client, tu choisis la pièce ── */
 .fr-tabs{display:inline-flex;background:var(--bg3);border:1px solid var(--ln2);border-radius:10px;padding:3px;gap:2px;flex-shrink:0}
 .fr-tabs button{border:0;background:none;padding:7px 14px;border-radius:7px;font:inherit;font-size:13px;font-weight:500;color:var(--t2);cursor:pointer;white-space:nowrap}
