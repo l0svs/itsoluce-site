@@ -251,7 +251,7 @@ svg{display:block}
 .recap .tot{margin-top:6px}
 .paie{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px;justify-content:center}
 .paie span{font-size:11px;font-weight:600;border:1px solid var(--ln);border-radius:6px;padding:3px 7px;color:var(--t2);background:#fff}
-@media(max-width:900px){.co{grid-template-columns:1fr;gap:18px}.recap{position:static;order:-1}}
+@media(max-width:900px){.co{grid-template-columns:minmax(0,1fr);gap:18px}.recap{position:static;order:-1}}
 @media(max-width:560px){.fg{grid-template-columns:1fr}.co h1{font-size:25px}.bloc{padding:16px}.regles{grid-template-columns:1fr}}
 
 /* confirmation */

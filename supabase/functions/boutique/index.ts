@@ -943,10 +943,11 @@ async function inscrireCompte(c: Record<string, unknown>, depuisCommande = false
     const rl = await genererLien("recovery", email);
     await mail(email, "Vous avez déjà un espace client — IT Soluce",
       par("Bonjour,") +
-      par("Quelqu’un (sans doute vous) a voulu créer un espace client avec cette adresse, mais il existe déjà.",
-        "Connectez-vous avec votre mot de passe, ou choisissez-en un nouveau :") +
-      (rl.ok && rl.jeton ? bouton(lienPage(rl.jeton, "recovery"), "Choisir un mot de passe") : bouton(`${SITE}/espace.html`, "Ouvrir mon espace")) +
-      petit("Ce lien est valable une heure.", "Si vous n’avez rien demandé, ignorez simplement ce message."));
+      par("Une demande de création d’espace client a été effectuée avec cette adresse e-mail.",
+        "Un espace client existe déjà à cette adresse : aucun nouveau compte n’a donc été créé.",
+        "Vous pouvez vous connecter avec votre mot de passe habituel, ou en définir un nouveau via le bouton ci-dessous.") +
+      (rl.ok && rl.jeton ? bouton(lienPage(rl.jeton, "recovery"), "Définir un nouveau mot de passe") : bouton(`${SITE}/espace.html`, "Ouvrir mon espace")) +
+      petit("Ce lien est valable une heure.", "Si vous n’êtes pas à l’origine de cette demande, vous pouvez ignorer ce message : votre compte reste inchangé et sécurisé."));
     return { ok: true };
   }
   throw new Error(`Inscription : ${g.statut} ${g.code}`);
