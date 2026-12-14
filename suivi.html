@@ -42,7 +42,8 @@ async function charger(){
   let c;try{c=await appel({action:'statut'})}catch(e){return erreur(e.message)}
   const main=c.livraison==='main';
   if(['cree','echouee','annulee'].includes(c.statut)){M.innerHTML=`<h1>Commande ${esc(c.numero)}</h1><p class="lead">${c.statut==='cree'?'Le paiement n’est pas encore confirmé.<br>Cette page se met à jour dès qu’il l’est.':'Cette commande n’a pas été payée.<br>Aucun montant n’a été prélevé.'}</p><div class="acts"><a class="btn" href="boutique.html">Retour à la boutique</a></div>`;if(c.statut==='cree')setTimeout(charger,5000);return}
-  const et=main?[['Paiement reçu',c.paye_le],['Commande préparée et contrôlée',c.preparee_le],['Rendez-vous fixé',c.rdv_le,dh(c.rdv_le)],['Remis en main propre',c.livree_le]]
+  const place=c.livraison==='place';
+  const et=place?[['Paiement reçu sur place',c.paye_le],['Remis en main propre',c.livree_le]]:main?[['Paiement reçu',c.paye_le],['Commande préparée et contrôlée',c.preparee_le],['Rendez-vous fixé',c.rdv_le,dh(c.rdv_le)],['Remis en main propre',c.livree_le]]
               :[['Paiement reçu',c.paye_le],['Commande préparée et contrôlée',c.preparee_le||c.expediee_le],['Colis remis à bpost',c.expediee_le],['Livré',c.livree_le]];
   let i=-1;et.forEach((e,n)=>{if(e[1])i=n});
   const fin=c.statut==='retract'?`<div class="colis"><span>Rétractation reçue le ${d(c.retract_le)}.<br>Je vous rembourse dès réception du produit.</span></div>`:c.statut==='remboursee'?`<div class="colis"><span>Remboursement effectué le ${d(c.rembourse_le)}.</span></div>`:'';
@@ -50,7 +51,7 @@ async function charger(){
 <div class="cd"><b class="t">Où en est ma commande ?</b><ul class="tl">${et.map((e,n)=>`<li class="${n<=i?'ok':''} ${n===i?'cur':''}"><i></i><b>${e[0]}</b>${n<=i&&e[1]?`<small>${e[2]||d(e[1])}</small>`:''}</li>`).join('')}</ul>
 ${c.suivi?`<div class="colis"><span>Colis bpost n° <b>${esc(c.suivi)}</b></span><a href="https://track.bpost.cloud/btr/web/#/search?itemCode=${encodeURIComponent(c.suivi)}&lang=fr" target="_blank" rel="noopener">Suivre chez bpost</a></div>`:''}${fin}</div>
 <div class="cd"><b class="t">Articles</b>${(c.lignes||[]).map(l=>`<div class="l"><span>${esc(l.nom)}${l.q>1?' × '+l.q:''}<small>${esc(l.detail||'')}</small></span><span>${l.type==='inclus'?'Inclus':eur(l.prix*l.q)}</span></div>`).join('')}
-<div class="l"><span>${main?'Remise en main propre et transfert':'Livraison via bpost'}<small>${esc(c.adresse||'')}</small></span><span>${eur(c.port)}</span></div><div class="tot"><span>Total payé</span><span>${eur(c.total)}</span></div></div>
+${place?'':`<div class="l"><span>${main?'Remise en main propre et transfert':'Livraison via bpost'}<small>${esc(c.adresse||'')}</small></span><span>${eur(c.port)}</span></div>`}<div class="tot"><span>Total payé</span><span>${eur(c.total)}</span></div></div>
 <div class="cd"><b class="t">Documents et aide</b><div class="acts">${c.facture?'<button class="btn" style="border:0;cursor:pointer;font:inherit" onclick="facture(this)">Facture PDF</button>':''}<a class="btn g" href="index.html#contact">Une question ?</a></div>
 <p class="note">Ce lien est personnel et n’expire pas : gardez l’e-mail.${c.compte?'<br>Vous retrouvez aussi cette commande dans votre <a href="espace.html" style="color:var(--b)">espace client</a>.':''}</p></div>`;
 }

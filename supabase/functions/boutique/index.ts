@@ -6,6 +6,7 @@
 //   - commande        (visiteur)  valide le panier (RPC), crée le paiement Mollie
 //   - statut          (visiteur)  état d'une commande (id + jeton secret), pages « merci » et suivi
 //   - facture         (visiteur avec id + jeton, ou client connecté) facture PDF
+//   - vente           (ERP) vente sur place payée (espèces, carte, virement / QR) : facture + accès espace client
 //   - etape           (ERP) préparée, expédiée, livrée, rendez-vous, remise, remboursement + mail au client
 //   - retractation    (client connecté) « Droit de rétractation » depuis l’espace client + accusé de réception
 //   - inscription     (visiteur)  crée l'espace client, e-mail de confirmation
@@ -323,6 +324,7 @@ const MODELES: Record<string, [string, string]> = {
   rdv: ["Votre rendez-vous est confirmé", "Votre rendez-vous de remise en main propre est confirmé le {date_rdv}.\nPensez à garder votre ancien appareil chargé et à connaître ses codes."],
   remise: ["Merci pour votre confiance", "Merci pour votre confiance.\nLa garantie démarre aujourd’hui.\nVous disposez de 14 jours pour changer d’avis."],
   retractation: ["Votre demande de rétractation est reçue", "Votre demande de rétractation pour la commande {numero} est bien reçue.\nRenvoyez le produit dans son état d’origine, les frais de renvoi restent à votre charge.\nJe vous rembourse dès réception du colis."],
+  vente: ["Votre facture {facture} — IT Soluce", "Merci pour votre achat, le paiement de {montant} est bien reçu.\nVotre facture {facture} est jointe à cet e-mail en PDF.\nLa garantie démarre aujourd’hui."],
   remboursement: ["Votre remboursement est en cours", "Le remboursement de {montant} est en cours sur votre moyen de paiement.\nIl apparaît en général sur votre compte sous quelques jours ouvrables."],
 };
 async function modele(cle: string, v: Record<string, string>): Promise<{ objet: string; lignes: string[] }> {
@@ -414,7 +416,7 @@ function tableauLignes(lignes: any[], port: number, livraison: string, total: nu
   const l = lignes.map((x) => `<tr><td style="${td}"><b>${esc(x.nom)}${x.q > 1 ? " × " + x.q : ""}</b><br><span style="color:#5a6b7b;font-size:13px">${esc(x.detail || "")}</span></td>` +
     `<td style="${td}text-align:right;white-space:nowrap;">${x.type === "inclus" ? "inclus" : eur(Number(x.prix) * Number(x.q))}</td></tr>`).join("");
   return `<table cellpadding="0" cellspacing="0" border="0" role="presentation" style="border-collapse:collapse;width:100%;max-width:520px;margin:4px 0 14px;">${l}` +
-    `<tr><td style="${td}">${livraison === "main" ? "Remise en main propre et transfert de données" : "Livraison via bpost"}</td><td style="${td}text-align:right;">${eur(port)}</td></tr>` +
+    (livraison === "place" ? "" : `<tr><td style="${td}">${livraison === "main" ? "Remise en main propre et transfert de données" : "Livraison via bpost"}</td><td style="${td}text-align:right;">${eur(port)}</td></tr>`) +
     `<tr><td style="padding:10px 0;font-size:15px;"><b>Total payé</b></td><td style="padding:10px 0;font-size:15px;text-align:right;"><b>${eur(total)}</b></td></tr></table>`;
 }
 
@@ -650,6 +652,49 @@ async function etape(req: Request, c: Record<string, unknown>) {
   return { ok: true, mailOk, commande: { ...r[0], mails: apres.mails } };
 }
 
+// ═══ Vente sur place, depuis l'ERP (page Boutique) ═══════
+const NOM_MODE: Record<string, string> = { especes: "espèces", carte: "carte", virement: "virement / QR", mixte: "carte et espèces" };
+async function vente(req: Request, c: Record<string, unknown>) {
+  const u = await utilisateur(req);
+  if (!u || !(await rest(`profils?id=eq.${u.id}&select=id`)).length) throw new ErreurClient("Non autorisé", 403);
+  const lignes = Array.isArray(c.lignes) ? c.lignes.slice(0, 30).map((l: Record<string, unknown>) => ({
+    id: txt(l?.id, 60), nom: txt(l?.nom, 120), detail: txt(l?.detail, 120), q: Math.floor(Number(l?.q) || 0),
+    prix: l?.prix === "" || l?.prix == null ? null : Math.round(Number(l.prix) * 100) / 100,
+  })) : [];
+  const r = await rpc("boutique_vente_place", { p: {
+    client_id: Number(c.client_id) || null, prenom: txt(c.prenom, 60), nom: txt(c.nom, 60), email: txt(c.email, 160).toLowerCase(),
+    telephone: txt(c.telephone, 30), adresse: txt(c.adresse, 200), mode: txt(c.mode, 12), note: txt(c.note, 2000), lignes,
+  } });
+  const cmd = (await rest(`boutique_commandes?id=eq.${r.id}&select=*`))[0];
+  const fac = (await rest(`factures?id=eq.${r.facture_id}&select=*`))[0];
+  let mailOk = false;
+  try {
+    const reco = (cmd.lignes || []).some((l: { tel?: boolean; etat?: string }) => l.tel && l.etat === "reco");
+    const octets = await factureErpPdf({ ...fac, notes: "" }, await entreprise(), await logo(),
+      { methode: NOM_MODE[cmd.methode] || "", reconditionne: reco, commande: cmd.numero, place: true });
+    try { await archiver(fac, octets); } catch (e) { console.error("archive", e); }
+    const pieces: Piece[] = [{ nom: `Facture_${fac.numero}.pdf`, octets }];
+    const cgv = await cgvJointe();
+    if (cgv) pieces.push(cgv);
+    // Accès à l'espace client : lien direct si le mot de passe est déjà choisi, sinon invitation de 30 jours.
+    const compte = await utilisateurParEmail(cmd.email).catch(() => null);
+    const espace = compte?.mdp ? `${SITE}/espace.html#/compte/commandes/${cmd.numero}` : await invitation(cmd.email, "vente", cmd.client_id || null);
+    const m = await modele("vente", varsCmd(cmd, { facture: String(fac.numero || "") }));
+    await mail(cmd.email, m.objet,
+      par(`Bonjour ${esc(cmd.prenom)},`) + par(...m.lignes) +
+      tableauLignes(cmd.lignes || [], 0, "place", cmd.total) +
+      (espace.includes("#i=")
+        ? blocEspace(espace, "Retrouvez-y votre achat, votre facture et votre garantie, et contactez-moi en cas de problème.")
+        : par("Votre achat et votre facture sont aussi dans votre espace client :") + bouton(espace, "Ouvrir mon espace client")) +
+      petit(reco ? "Garantie légale : 1 an sur les smartphones reconditionnés, 2 ans sur les produits neufs." : "Garantie légale : 2 ans sur les produits neufs."),
+      pieces);
+    await journalMail(cmd, "vente");
+    await rest(`factures?id=eq.${fac.id}`, { method: "PATCH", body: JSON.stringify({ email_envoye: true, date_envoi: new Date().toISOString() }) }).catch(() => {});
+    mailOk = true;
+  } catch (e) { console.error("vente mail", e instanceof Error ? e.message : e); }
+  return { ok: true, numero: cmd.numero, id: cmd.id, facture: fac.numero, facture_id: fac.id, total: cmd.total, mailOk };
+}
+
 // ═══ Rétractation ═════════════════════════════════════════
 async function retractation(req: Request, c: Record<string, unknown>) {
   const nom = txt(c.nom, 120), email = txt(c.email, 160).toLowerCase(), numero = txt(c.numero, 12).toUpperCase();
@@ -846,6 +891,7 @@ Deno.serve(async (req) => {
       case "demande": return json(await demande(req, c));
       case "facture": return json(await facturePdf(req, c));
       case "etape": return json(await etape(req, c));
+      case "vente": return json(await vente(req, c));
       default: return json({ error: "Action inconnue" }, 400);
     }
   } catch (e) {

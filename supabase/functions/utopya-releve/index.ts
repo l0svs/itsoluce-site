@@ -210,9 +210,9 @@ async function parcourir(sb: SupabaseClient, s: Session, rel: { id: number; debu
     message = `seulement ${vues.size} offres lues pour ${actifsAvant} actives : rien n'a été retiré`;
   }
 
-  // file des fiches à relire : reconditionnés (et toutes les tablettes), hors versions US
+  // file des fiches à relire : neufs, reconditionnés (et toutes les tablettes), hors versions US
   await sb.from("utopya_file").delete().neq("url", "");
-  const file = [...new Set([...vues.values()].filter((c) => (c.etat === "Reconditionné" || c.type === "tablette") && !c.version_us).map((c) => c.url!))]
+  const file = [...new Set([...vues.values()].filter((c) => (c.etat === "Reconditionné" || c.etat === "Neuf" || c.type === "tablette") && !c.version_us).map((c) => c.url!))]
     .map((url) => ({ url, releve_id: rel.id }));
   for (let i = 0; i < file.length; i += 500) await sb.from("utopya_file").insert(file.slice(i, i + 500));
 
