@@ -405,6 +405,13 @@ async function commande(req: Request, c: Record<string, unknown>) {
   if (!emailOk(email)) throw new ErreurClient("Adresse e-mail invalide.");
   if (!(await quota(email, "boutique-commande", 8))) throw new ErreurClient("Trop de tentatives. Réessayez dans une heure ou appelez-moi au +32 474 05 66 59.", 429);
   const u = await utilisateur(req);
+  // Adresse liée à un espace client protégé par mot de passe : commande réservée au titulaire connecté.
+  if (!u || u.email.toLowerCase() !== email) {
+    const ip = (req.headers.get("x-forwarded-for") || "").split(",")[0].trim().slice(0, 64) || "inconnue";
+    if (!(await quota(`ip:${ip}`, "boutique-commande-ip", 15))) throw new ErreurClient("Trop de tentatives. Réessayez dans une heure ou appelez-moi au +32 474 05 66 59.", 429);
+    const compte = await utilisateurParEmail(email);
+    if (compte?.mdp && compte.id !== u?.id) throw new ErreurClient("Cette adresse e-mail est liée à un espace client.\nConnectez-vous pour commander.", 409);
+  }
   const lignes = Array.isArray(c.lignes) ? c.lignes.slice(0, 20).map((l: Record<string, unknown>) => ({ id: txt(l?.id, 60), q: Math.floor(Number(l?.q) || 0), prot: l?.prot === true })) : [];
   let pt: { id: number; nom: string; adresse: string } | null = null;
   if (txt(c.livraison, 4) === "pt") {

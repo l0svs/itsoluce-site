@@ -442,7 +442,8 @@ function vCommande(){
    <div class="bloc"><b>3. Paiement</b><p style="font-size:14px;color:var(--t2)">Vous êtes redirigé vers la page de paiement sécurisée de Mollie : Bancontact, carte bancaire, Apple Pay, Google Pay ou Belfius.</p>
     <label class="coche"><input type="checkbox" id="c-cgv" ${C.cgv?'checked':''} onchange="C.cgv=this.checked;if(C.err.cgv){delete C.err.cgv;lireC();rendre(true)}"><span>J’accepte les <a href="javascript:legal('cgv')">conditions générales de vente</a>, dont la garantie légale d’un an sur les smartphones reconditionnés (biens d’occasion) et de deux ans sur les produits neufs.<br>J’ai lu la <a href="javascript:legal('confidentialite')">politique de confidentialité</a>.</span></label>${e.cgv?'<div class="f"><span class="msg" style="margin-top:6px">Merci d’accepter les conditions pour continuer.</span></div>':''}
     ${serv.length?`<label class="coche"><input type="checkbox" id="c-ser" ${C.ser?'checked':''} onchange="C.ser=this.checked;if(C.err.ser){delete C.err.ser;lireC();rendre(true)}"><span>Je demande que ${serv.join(' et ')} avant la fin du délai de rétractation, et je reconnais qu’une fois réalisé${serv.length>1?'s, ces services ne sont plus remboursables':', ce service n’est plus remboursable'}.</span></label>${e.ser?'<div class="f"><span class="msg" style="margin-top:6px">Nécessaire pour réaliser ce service.</span></div>':''}`:''}
-    ${C.errSrv?`<div class="alerte w" style="margin-top:14px">${I.info}<span>${esc(C.errSrv)}</span></div>`:''}
+    ${C.errSrv?`<div class="alerte e" style="margin-top:14px">${I.info}<span>${esc(C.errSrv)}</span></div>`:''}
+    ${C.errCompte?`<div class="alerte e" style="margin-top:14px">${I.info}<span>Cette adresse e-mail est liée à un espace client.<br>Connectez-vous pour commander.<br><a href="espace.html#/connexion?retour=commande">Se connecter</a> · <a href="espace.html#/oubli">Mot de passe oublié</a></span></div>`:''}
     <button class="btn" id="b-payer" style="width:100%;margin-top:16px" onclick="payer()">Commander et payer ${eur(s+port)}</button></div>`;
   return nav('b')+`<main class="page"><div class="wr"><div class="co"><div><h1>Commande</h1><div class="etp">${etapes.map((x,i)=>`<span class="${i===0&&u?'fait':i===0?'on':''}">${x}</span>`).join('')}</div>${corps}</div>${recap}</div></div></main>`;
 }
@@ -479,7 +480,7 @@ window.choisirPoint=function(id){lireC();C.pt=(C.pts||[]).find(x=>x.id===id)||nu
 function lireC(){['pr','nm','em','tl','pw','ad','cp','vi'].forEach(k=>{const el=document.getElementById('c-'+k);if(el)C[k]=k==='pw'?el.value:el.value.trim()})}
 window.lireC=lireC;
 window.payer=async function(){
-  lireC();const e={},u=S.user;C.errSrv='';
+  lireC();const e={},u=S.user;C.errSrv='';C.errCompte=false;
   const prenom=u&&u.prenom?u.prenom:C.pr,nom=u&&u.nom?u.nom:C.nm,tel=u&&u.tel?u.tel:C.tl,email=u?u.email:(C.em||'').toLowerCase();
   if(!prenom)e.pr=1;if(!nom)e.nm=1;if(!u&&!emailOk(email))e.em=1;if(!tel||tel.replace(/\D/g,'').length<9)e.tl=1;
   if(!u&&C.creer&&!mdpOk(C.pw))e.pw=1;
@@ -497,6 +498,7 @@ window.payer=async function(){
     const r=await fetch(FN,{method:'POST',headers:{'Content-Type':'application/json',apikey:SK,Authorization:'Bearer '+(session?session.access_token:SK)},
       body:JSON.stringify({action:'commande',lignes,livraison:C.livr,point_id:C.livr==='pt'&&C.pt?C.pt.id:undefined,cgv:true,consentement:!!C.ser,prenom,nom,email,telephone:tel,rue,cp,ville,creer_compte:!u&&C.creer,mdp:!u&&C.creer?C.pw:undefined})});
     const j=await r.json().catch(()=>({}));
+    if(r.status===409){C.errCompte=true;rendre(true);return}
     if(!r.ok||!j.url)throw new Error(j.error||'Erreur technique, réessayez ou appelez-moi au +32 474 05 66 59.');
     ls.set('itsoluce-commande',JSON.stringify({id:j.id,k:j.jeton,creer:!u&&C.creer,email}));
     location.href=j.url;
