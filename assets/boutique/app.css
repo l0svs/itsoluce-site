@@ -677,3 +677,8 @@ img.bp{height:30px;width:auto;flex-shrink:0;display:inline-block;vertical-align:
 .pin.on{opacity:1;transform:scale(1.25);transform-origin:50% 100%}
 .pt-plus{display:block;width:100%;margin-top:8px;background:none;border:1px dashed var(--ln);border-radius:12px;padding:10px;font:inherit;font-size:14px;color:var(--a);cursor:pointer}
 @media(max-width:900px){input,select,textarea{font-size:16px!important}}
+html.fige,html.fige body{overflow:hidden}
+.tiroir{height:100vh;height:100dvh;bottom:auto;overscroll-behavior:contain}
+.ti-c{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.ti-h,.ti-f{touch-action:none}
+.ti-f .btn,.ti-h .x{touch-action:manipulation}
