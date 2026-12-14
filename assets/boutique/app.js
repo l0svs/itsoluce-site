@@ -77,7 +77,7 @@ const visuL=l=>l.type==='protection'?HYD:l.type==='inclus'?CAB:im(l.image);
 /* ── Catalogue (base de données) ── */
 const ETAT={reco:['Très bon état','Grade A : l’appareil a déjà servi. De légères traces d’usage peuvent être présentes sur l’écran ou la coque.'],neuf:['Neuf','Appareil neuf, dans son emballage d’origine.']};
 const GAR={reco:'1 an',neuf:'2 ans'};
-const CATN={phones:'Smartphones',coques:'Coques transparentes',chargeurs:'Chargeurs',cables:'Câbles'};
+const CATN={phones:'Smartphones',coques:'Coques de protection',chargeurs:'Chargeurs',cables:'Câbles'};
 const etatsDe=p=>[...new Set(p.of.map(o=>o.etat))];
 const etatTxt=p=>{const e=etatsDe(p);return e.length>1?'neuf ou reconditionné':e[0]==='neuf'?'neuf':'reconditionné'};
 let PH=[],AC=[],PROT=19.95,GRAT=50,DELAI='Expédié sous 2 à 3 jours ouvrables',CAT_OK=false,CAT_ERR=false;
@@ -257,7 +257,7 @@ function vBoutique(){
   if(!CAT_OK)return chargement();
   const nbC=AC.filter(a=>a.cat==='coques').length;
   const p0=PH.find(p=>p.id==='ap-iphone-16-pro')||PH[0],c0=AC.find(a=>a.cat==='coques'&&a.pho==='Photo de l’article'),h0=AC.find(a=>a.cat==='chargeurs'),k0=AC.find(a=>a.cat==='cables');
-  const cats=[['phones',CATN.phones,'Neufs ou reconditionnés, garantis',im('img/b/ray-phone.png'),'Voir les modèles'],['coques',CATN.coques,'iPhone, Galaxy, Pixel et bien d’autres',im('img/b/ray-coque.png'),'Trouver la mienne'],['chargeurs',CATN.chargeurs,'Charge rapide USB-C',im('img/b/ray-chargeur.png'),'Découvrir'],['cables',CATN.cables,'USB-C et Lightning',im('img/b/ray-cable.png'),'Découvrir']];
+  const cats=[['phones',CATN.phones,'Neufs ou reconditionnés, garantis',im('img/b/ray-phone.png'),'Voir les modèles'],['coques',CATN.coques,'iPhone, Samsung, Pixel et bien d’autres',im('img/b/ray-coque.png'),'Trouver la mienne'],['chargeurs',CATN.chargeurs,'Charge rapide USB-C',im('img/b/ray-chargeur.png'),'Découvrir'],['cables',CATN.cables,'USB-C et Lightning',im('img/b/ray-cable.png'),'Découvrir']];
   const q=norm(F.q),cq=F.cat==='coques',ph=F.cat==='tout'||F.cat==='phones';
   const mPh=[...new Set(PH.map(p=>p.m))],mCq=['Apple','Samsung','Google','Xiaomi','Oppo','OnePlus','Huawei','Honor'].filter(m=>AC.some(a=>a.cat==='coques'&&a.marque===m));
   const marques=['Toutes'].concat(cq?mCq:mPh);
@@ -278,9 +278,9 @@ function vBoutique(){
     if(x.t==='p'){const p=x.o,s=totStock(p),plus=p.of.length>1,cols=[...new Set(p.of.map(o=>o.col))],neuf=etatsDe(p).includes('neuf');
       return `<button class="pc" style="--dl:${Math.min(i,12)*.04}s" onclick="go('#/p/${esc(p.id)}')"><div class="img">${!neuf&&s<=2?'<span class="etq d">Plus que '+s+'</span>':neuf&&etatsDe(p).length===1?'<span class="etq n">Neuf</span>':''}${im(p.img)}${cols.length>1?`<div class="pts">${[...new Map(p.of.map(o=>[o.col,o.hex])).values()].map(h=>`<i style="background:${esc(h)}"></i>`).join('')}</div>`:''}</div>
       <div class="tx"><div class="mk">${esc(p.m)} · ${etatTxt(p)}</div><div class="nm">${esc(p.n)}</div><div class="dt">${capsTxt(p)}${cols.length>1?' · '+cols.length+' couleurs':' · '+esc(cols[0])}</div><div class="px">${plus&&new Set(p.of.map(o=>o.prix)).size>1?'<small>dès</small> ':''}<b>${eur0(minPh(p))}</b></div></div></button>`}
-    const a=x.o;return `<button class="pc" style="--dl:${Math.min(i,12)*.04}s" onclick="go('#/a/${esc(a.id)}')"><div class="img">${im(a.img,'ac')}</div><div class="tx"><div class="mk">${esc(a.mk)}</div><div class="nm">${esc(a.cat==='coques'?a.pour:a.n)}</div><div class="dt">${esc(a.cat==='coques'?'Coque transparente':a.pour)}</div><div class="px"><b>${eur(a.p)}</b></div></div></button>`;
+    const a=x.o;return `<button class="pc" style="--dl:${Math.min(i,12)*.04}s" onclick="go('#/a/${esc(a.id)}')"><div class="img">${im(a.img,'ac')}</div><div class="tx"><div class="mk">${esc(a.mk)}</div><div class="nm">${esc(a.cat==='coques'?a.pour:a.n)}</div><div class="dt">${esc(a.cat==='coques'?'Coque de protection':a.pour)}</div><div class="px"><b>${eur(a.p)}</b></div></div></button>`;
   };
-  const pub=F.cat==='tout'&&!q&&F.marque==='Toutes'&&F.etat==='tous'?`<button class="pub" onclick="filtre('cat','coques')"><div class="vis">${c0?im(c0.img):''}</div><div><b>Coques transparentes</b><span>Pour ${nbC} modèles de smartphones · ${eur(19.95)}</span></div><em>Trouver la mienne ${I.chev}</em></button>`:'';
+  const pub=F.cat==='tout'&&!q&&F.marque==='Toutes'&&F.etat==='tous'?`<button class="pub" onclick="filtre('cat','coques')"><div class="vis">${c0?im(c0.img):''}</div><div><b>Coques de protection</b><span>Pour ${nbC} modèles de smartphones · ${eur(19.95)}</span></div><em>Trouver la mienne ${I.chev}</em></button>`:'';
   return nav('b')+`<main class="page"><div class="wr">
   <section class="sh"><h1>Boutique</h1><p>Des smartphones <b>neufs</b> et <b>reconditionnés</b>, contrôlés à l’atelier de Tubize avant l’envoi, et les accessoires qui vont avec.</p>
   <div class="engs"><span>${I.shield} Garantie 1 an sur le reconditionné, 2 ans sur le neuf</span><span>${I.bat} Batterie 80 % minimum sur le reconditionné</span><span>${I.truck} Livraison offerte dès ${eur0(GRAT)}</span><span>${I.back} 14 jours pour changer d’avis</span></div></section>
@@ -292,11 +292,25 @@ function vBoutique(){
     <div class="bar"><div class="nb"><b>${total}</b> ${F.cat==='coques'?'coque'+(total>1?'s':''):'produit'+(total>1?'s':'')}${F.cat!=='tout'?` <a class="raz" href="javascript:filtre('cat','tout')">Tout voir ✕</a>`:''}</div>
     <label class="tri"><span>Trier</span><select aria-label="Trier" onchange="filtre('tri',this.value)"><option value="pop" ${F.tri==='pop'?'selected':''}>Les plus demandés</option><option value="asc" ${F.tri==='asc'?'selected':''}>Prix croissant</option><option value="desc" ${F.tri==='desc'?'selected':''}>Prix décroissant</option></select></label></div>
   </div>
-  <div id="res">${total?`<div class="grille">${vus.map(carte).join('')}</div>${total>vus.length?`<div class="plus"><p>${vus.length} sur ${total} affichées</p><div class="jauge"><i style="width:${Math.round(vus.length/total*100)}%"></i></div><button onclick="F.lim+=24;rendre(true)">Voir ${Math.min(24,total-vus.length)} coques de plus</button></div>`:''}`:`<div class="vide">Aucun produit pour cette recherche.${cq?'<br>Votre modèle n’y est pas ? Écrivez-moi : je vérifie s’il existe une coque transparente pour lui.':''}</div>`}</div>
+  <div id="res">${total?`<div class="grille">${vus.map(carte).join('')}</div>${total>vus.length?`<div class="plus"><p>${vus.length} sur ${total} affichées</p><div class="jauge"><i style="width:${Math.round(vus.length/total*100)}%"></i></div><button onclick="F.lim+=24;rendre(true)">Voir ${Math.min(24,total-vus.length)} coques de plus</button></div>`:''}`:`<div class="vide">Aucun produit pour cette recherche.${cq?'<br>Votre modèle n’y est pas ? Écrivez-moi : je vérifie s’il existe une coque de protection pour lui.':''}</div>`}</div>
   </div></main>`;
 }
 window.F=F;
-window.filtre=function(k,v){F[k]=v;F.lim=24;if(k==='cat'){F.marque='Toutes';F.q='';if(v!=='phones'&&v!=='tout')F.etat='tous'}if(location.hash!=='#/'&&location.hash!=='')go('#/');else rendre(true)};
+window.filtre=function(k,v){
+  const maj=()=>{F[k]=v;F.lim=24;if(k==='cat'){F.marque='Toutes';F.q='';if(v!=='phones'&&v!=='tout')F.etat='tous'}};
+  if(location.hash!=='#/'&&location.hash!==''){maj();go('#/');return}
+  basculer(maj,k==='cat');
+};
+/* Changement de rayon ou de filtre : les produits sortent, puis les nouveaux entrent en cascade. */
+function basculer(maj,rayon){
+  const r=$('#res'),doux=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const fin=()=>{maj();rendre(true);const n=$('#res'),o=document.querySelector('.outils');
+    if(n){n.classList.add('entre-r');setTimeout(()=>n.classList.remove('entre-r'),1200)}
+    if(o){o.classList.add('entre-o');setTimeout(()=>o.classList.remove('entre-o'),600)}
+    if(rayon&&o){const y=o.getBoundingClientRect().top+window.scrollY-60;if(window.scrollY>y+40||y-window.scrollY>window.innerHeight*.5)window.scrollTo({top:Math.max(0,y-120),behavior:doux?'auto':'smooth'})}};
+  if(!r||doux){fin();return}
+  r.classList.add('sort');setTimeout(fin,190);
+}
 let rchT=null;
 window.chercher=function(v){F.q=v;F.lim=24;clearTimeout(rchT);rchT=setTimeout(()=>{const el=$('#rch'),pos=el?el.selectionStart:0;rendre(true);const n=$('#rch');if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch(e){}}},180)};
 
@@ -332,7 +346,7 @@ function vPhone(id){
     <div class="opt"><b>Couleur <span>${esc(o.col)}</span></b><div class="coul">${oc.map((x,i)=>`<button class="sw ${P.col===x.col?'on':''}" style="background:${esc(x.hex)}" onclick="setCol(${i})" aria-label="${esc(x.col)}" title="${esc(x.col)}"></button>`).join('')}</div>${oe.length>oc.length?`<div class="etat-txt">Autres couleurs disponibles dans une autre capacité.</div>`:''}</div>
     <div class="eqp"><b>Équipez-le dès la livraison</b>
      ${eq('prot',HYD,'Protection d’écran hydrogel posée','Film découpé sur mesure pour '+(/^[AEIOUiaeiou]/.test(p.n)?'l’':'le ')+esc(p.n)+', posé avant l’envoi, sans bulle.',PROT)}
-     ${k?eq('coque',im(k.img),'Coque transparente','NovaNL · pour '+esc(k.pour),k.p):''}
+     ${k?eq('coque',im(k.img),'Coque de protection','NovaNL · pour '+esc(k.pour),k.p):''}
      ${c?eq('ch',im(c.img),esc(c.n),'Le chargeur n’est pas fourni avec le smartphone.',c.p):''}
     </div>
     <div class="cta"><button class="btn l" onclick="ajoutPhone()">Ajouter au panier · ${eur(total)}</button></div>
@@ -370,8 +384,8 @@ function vAcc(id){
   const ph=PH.filter(p=>p.coque===a.id||p.ch===a.id);
   return nav('b')+`<main class="page"><div class="wr">
   <nav class="fil" aria-label="Fil d’Ariane"><button class="fr" onclick="history.length>1?history.back():go('#/')" aria-label="Retour">${I.chev}</button><a href="#/">Boutique</a><i>/</i><a href="javascript:filtre('cat','${esc(a.cat)}')">${CATN[a.cat]||''}</a><i>/</i><span>${esc(a.cat==='coques'?a.pour:a.n)}</span></nav>
-  <div class="fp"><div class="gal"><div class="big ac">${im(a.img)}</div><span class="pho">${esc(a.pho||'Photo fournisseur')}${a.pho==='Photo d’illustration'?' · coque transparente de la même marque':''}</span></div>
-   <div class="fi"><div class="mk">${esc(a.mk)}</div><h1>${a.cat==='coques'?'Coque transparente pour '+esc(a.pour):esc(a.n)}</h1><div class="sous">${a.cat==='coques'?'TPU souple · transparente':'Pour '+esc(a.pour)}</div>
+  <div class="fp"><div class="gal"><div class="big ac">${im(a.img)}</div><span class="pho">${esc(a.pho||'Photo fournisseur')}${a.pho==='Photo d’illustration'?' · coque de protection de la même marque':''}</span></div>
+   <div class="fi"><div class="mk">${esc(a.mk)}</div><h1>${a.cat==='coques'?'Coque de protection pour '+esc(a.pour):esc(a.n)}</h1><div class="sous">${a.cat==='coques'?'TPU souple · transparente':'Pour '+esc(a.pour)}</div>
     <div class="prix"><b>${eur(a.p)}</b><small>Prix final</small></div>
     <div class="dispo"><i></i>Disponible · ${esc(DELAI)}</div>
     <p class="pitch">${esc(a.d)}</p>
