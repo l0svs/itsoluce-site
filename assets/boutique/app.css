@@ -659,3 +659,20 @@ html{overscroll-behavior-y:none}
 img.bp{height:30px;width:auto;flex-shrink:0;display:inline-block;vertical-align:middle}
 .mode img.bp{height:30px;display:block;margin:0 0 6px}
 .engs img.bp{height:24px}
+.ptr{margin-top:14px;border:1px solid var(--ln);border-radius:14px;padding:14px}
+.ptr.err{border-color:#d93025;box-shadow:0 0 0 1px #d93025}
+.ptr>b{display:block;font-size:14.5px;font-weight:600;margin-bottom:10px}
+.ptr-q{display:flex;gap:8px;margin-bottom:10px}
+.ptr-q input{flex:1;min-width:0;border:1px solid var(--ln);border-radius:10px;padding:10px 12px;font:inherit;font-size:15px}
+.ptr-q button{border:0;border-radius:10px;padding:0 16px;background:var(--a);color:#fff;font:inherit;font-weight:600;cursor:pointer}
+.ptr .msg{color:#d93025;font-size:13px;margin-bottom:8px}
+.pt{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--ln);border-radius:12px;padding:10px 12px;margin-top:6px;cursor:pointer;transition:border-color .15s}
+.pt.on{border-color:var(--a);box-shadow:0 0 0 1px var(--a)}
+.pt input{accent-color:var(--a);margin-top:3px;flex-shrink:0}
+.pt b{display:block;font-size:14px;font-weight:600}
+.pt small{display:block;font-size:12.5px;color:var(--t2)}
+.ptmap{height:240px;border-radius:12px;overflow:hidden;margin:4px 0 8px;border:1px solid var(--ln2);z-index:0}
+@media (max-width:600px){.ptmap{height:210px}}
+.pin{display:block;width:26px;height:34px;background:no-repeat center/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 34'%3E%3Cpath d='M13 0C5.8 0 0 5.6 0 12.6 0 22 13 34 13 34s13-12 13-21.4C26 5.6 20.2 0 13 0z' fill='%23DD1829'/%3E%3Ccircle cx='13' cy='12.5' r='5' fill='%23fff'/%3E%3C/svg%3E");filter:drop-shadow(0 1px 2px rgba(0,0,0,.3));opacity:.75;transition:transform .15s}
+.pin.on{opacity:1;transform:scale(1.25);transform-origin:50% 100%}
+.pt-plus{display:block;width:100%;margin-top:8px;background:none;border:1px dashed var(--ln);border-radius:12px;padding:10px;font:inherit;font-size:14px;color:var(--a);cursor:pointer}

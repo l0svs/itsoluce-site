@@ -95,6 +95,33 @@ async function mollie(chemin: string, init: RequestInit = {}) {
   return j;
 }
 
+// ── Sendcloud (bpost : domicile signature, point relais @bpack) ──
+const SC_DOMICILE = 56, SC_POINT = 95;   // identifiants des modes d'envoi bpost du compte Sendcloud
+function scAuth(): string {
+  const a = Deno.env.get("SENDCLOUD_PUBLIC_KEY") || "", b = Deno.env.get("SENDCLOUD_SECRET_KEY") || "";
+  if (!a || !b) throw new Error("Clés Sendcloud absentes");
+  return "Basic " + btoa(`${a}:${b}`);
+}
+async function sendcloud(url: string, init: RequestInit = {}) {
+  const r = await fetch(url.startsWith("http") ? url : `https://panel.sendcloud.sc/api/v2/${url}`, { ...init, headers: { Authorization: scAuth(), "Content-Type": "application/json" } });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(`Sendcloud ${r.status} : ${JSON.stringify(j?.error || j).slice(0, 300)}`);
+  return j;
+}
+// deno-lint-ignore no-explicit-any
+const joli = (t: string) => t.toLowerCase().replace(/(^|[\s'(\/-])([a-zà-ÿ])/g, (_m, a, b) => a + b.toUpperCase()).replace(/\bBbox\b/g, "bbox");
+// deno-lint-ignore no-explicit-any
+const pointPublic = (x: any) => ({ id: x.id, nom: joli(String(x.name || "").trim()), adresse: joli(`${x.street || ""} ${x.house_number || ""}, ${x.postal_code || ""} ${x.city || ""}`.replace(/\s+/g, " ").trim()),
+  distance: x.distance ?? null, lat: Number(x.latitude) || null, lng: Number(x.longitude) || null, bbox: /bbox|24\/7/i.test(String(x.name || "")) });
+/** Points relais bpost autour d'un code postal (proxy : les clés restent côté serveur). */
+async function points(c: Record<string, unknown>) {
+  const cp = txt(c.cp, 4);
+  if (!/^[1-9]\d{3}$/.test(cp)) throw new ErreurClient("Indiquez un code postal belge (4 chiffres).");
+  const l = await sendcloud(`https://servicepoints.sendcloud.sc/api/v2/service-points/?country=BE&carrier=bpost&address=${encodeURIComponent(cp + (c.ville ? " " + txt(c.ville, 60) : ""))}&radius=8000`);
+  // deno-lint-ignore no-explicit-any
+  return { points: (Array.isArray(l) ? l : []).filter((x: any) => x.is_active !== false).slice(0, 8).map(pointPublic) };
+}
+
 // ── Utilisateur connecté (espace client) ─────────────────
 async function utilisateur(req: Request): Promise<{ id: string; email: string; confirme: boolean } | null> {
   const jwt = (req.headers.get("Authorization") ?? "").replace(/^Bearer\s+/i, "").trim();
@@ -379,11 +406,20 @@ async function commande(req: Request, c: Record<string, unknown>) {
   if (!(await quota(email, "boutique-commande", 8))) throw new ErreurClient("Trop de tentatives. Réessayez dans une heure ou appelez-moi au +32 474 05 66 59.", 429);
   const u = await utilisateur(req);
   const lignes = Array.isArray(c.lignes) ? c.lignes.slice(0, 20).map((l: Record<string, unknown>) => ({ id: txt(l?.id, 60), q: Math.floor(Number(l?.q) || 0), prot: l?.prot === true })) : [];
+  let pt: { id: number; nom: string; adresse: string } | null = null;
+  if (txt(c.livraison, 4) === "pt") {
+    const pid = Math.floor(Number(c.point_id) || 0);
+    if (pid < 1) throw new ErreurClient("Choisissez un point relais bpost.");
+    const x = await sendcloud(`https://servicepoints.sendcloud.sc/api/v2/service-points/${pid}`).catch(() => null);
+    if (!x?.id || x.carrier !== "bpost" || x.is_active === false) throw new ErreurClient("Ce point relais n’est plus disponible : choisissez-en un autre.");
+    pt = pointPublic(x);
+  }
   const cmd = await rpc("boutique_creer_commande", { p: {
     lignes, livraison: txt(c.livraison, 4), cgv: c.cgv === true, consentement: c.consentement === true,
     prenom: txt(c.prenom, 60), nom: txt(c.nom, 60), email, telephone: txt(c.telephone, 30),
     rue: txt(c.rue, 120), cp: txt(c.cp, 4), ville: txt(c.ville, 60),
     creer_compte: c.creer_compte === true && !u, user_id: u?.confirme ? u.id : null,
+    point_id: pt?.id ?? null, point_nom: pt?.nom ?? null, point_adresse: pt?.adresse ?? null,
   } });
   let p;
   try {
@@ -418,7 +454,7 @@ function tableauLignes(lignes: any[], port: number, livraison: string, total: nu
   const l = lignes.map((x) => `<tr><td style="${td}"><b>${esc(x.nom)}${x.q > 1 ? " × " + x.q : ""}</b><br><span style="color:#5a6b7b;font-size:13px">${esc(x.detail || "")}</span></td>` +
     `<td style="${td}text-align:right;white-space:nowrap;">${x.type === "inclus" ? "inclus" : eur(Number(x.prix) * Number(x.q))}</td></tr>`).join("");
   return `<table cellpadding="0" cellspacing="0" border="0" role="presentation" style="border-collapse:collapse;width:100%;max-width:520px;margin:4px 0 14px;">${l}` +
-    (livraison === "place" ? "" : `<tr><td style="${td}">${livraison === "main" ? "Remise en main propre et transfert de données" : "Livraison via bpost"}</td><td style="${td}text-align:right;">${eur(port)}</td></tr>`) +
+    (livraison === "place" ? "" : `<tr><td style="${td}">${livraison === "main" ? "Remise en main propre et transfert de données" : livraison === "pt" ? "Livraison en point relais bpost" : "Livraison via bpost"}</td><td style="${td}text-align:right;">${eur(port)}</td></tr>`) +
     `<tr><td style="padding:10px 0;font-size:15px;"><b>Total payé</b></td><td style="padding:10px 0;font-size:15px;text-align:right;"><b>${eur(total)}</b></td></tr></table>`;
 }
 
@@ -434,6 +470,8 @@ async function mailConfirmation(cmd: any, fac: any, pieces: Piece[], espace = ""
     tableauLignes(cmd.lignes || [], cmd.port, cmd.livraison, cmd.total) +
     (main
       ? par("Je vous appelle dans les 24 heures pour fixer le rendez-vous de remise en main propre et de transfert de vos données.", `Adresse indiquée : ${esc(adr)}.`)
+      : cmd.livraison === "pt"
+      ? par("Point relais bpost choisi :", `<b>${esc(cmd.point_nom)}</b>`, esc(cmd.point_adresse || ""), "Vous recevrez le numéro de colis bpost par e-mail, puis un avis de bpost dès que le colis vous attend.")
       : par("Adresse de livraison :", `<b>${esc(adr)}</b>`, "Vous recevrez le numéro de colis bpost par e-mail.")) +
     bouton(lienSuivi(cmd), "Suivre ma commande") +
     petit("Ce lien de suivi est personnel et n’expire pas.") +
@@ -462,7 +500,7 @@ async function mailNotification(cmd: any, info: { facture?: string; envoiOk: boo
     ligne("Client", `<b>${esc(nom)}</b>`) +
     ligne("E-mail", `<a href="mailto:${esc(cmd.email)}" style="color:#0052CC;text-decoration:none;">${esc(cmd.email)}</a>`) +
     ligne("Téléphone", tel ? `<a href="tel:${esc(tel.replace(/[^0-9+]/g, ""))}" style="color:#0052CC;text-decoration:none;">${esc(tel)}</a>` : "") +
-    ligne("Mode", cmd.livraison === "main" ? "<b>Remise en main propre + transfert</b> : appeler le client sous 24 h" : "Livraison via bpost") +
+    ligne("Mode", cmd.livraison === "main" ? "<b>Remise en main propre + transfert</b> : appeler le client sous 24 h" : cmd.livraison === "pt" ? `Point relais bpost : <b>${esc(cmd.point_nom)}</b>, ${esc(cmd.point_adresse || "")}` : "Livraison via bpost à domicile") +
     ligne("Adresse", esc(`${cmd.rue}, ${cmd.cp} ${cmd.ville}`)) +
     ligne("Montant payé", `<b>${eur(cmd.total)}</b> · ${esc(NOM_METHODE[info.methode || ""] || info.methode || "")} · ${esc(info.paiement)}`) +
     ligne("Facture", esc(info.facture || "")) +
@@ -548,7 +586,7 @@ async function statut(c: Record<string, unknown>) {
     methode: NOM_METHODE[cmd.methode] || cmd.methode || null, suivi: cmd.suivi, prenom: cmd.prenom,
     paye_le: cmd.paye_le, preparee_le: cmd.preparee_le, expediee_le: cmd.expediee_le, livree_le: cmd.livree_le,
     rdv_le: cmd.rdv_le, retract_le: cmd.retract_le, rembourse_le: cmd.rembourse_le, facture: !!cmd.facture_id,
-    adresse: `${cmd.rue}, ${cmd.cp} ${cmd.ville}`,
+    adresse: `${cmd.rue}, ${cmd.cp} ${cmd.ville}`, point_nom: cmd.point_nom || null, point_adresse: cmd.point_adresse || null, suivi_url: cmd.suivi_url || null,
     email: cmd.email, compte: !!compte,
     lignes: (cmd.lignes || []).map((l: Record<string, unknown>) => ({ nom: l.nom, detail: l.detail, prix: l.prix, q: l.q, type: l.type, image: l.image || null, tel: !!l.tel })),
   };
@@ -613,10 +651,68 @@ async function noteCredit(cmd: any, montant: number, motif: string): Promise<{ o
   return { octets, numero: nc.numero };
 }
 
+// ═══ Étiquette bpost via Sendcloud (ERP) et suivi automatique (webhook) ═══
+// deno-lint-ignore no-explicit-any
+async function etiquette(cmd: any): Promise<{ maj: Record<string, unknown>; pdf: string }> {
+  if (!["dom", "pt"].includes(cmd.livraison)) throw new ErreurClient("Pas d’étiquette pour ce mode de livraison.");
+  if (cmd.sendcloud_colis) throw new ErreurClient("L’étiquette de cette commande existe déjà.");
+  const m = String(cmd.rue || "").trim().match(/^(.*?)[\s,]+(\d+\s*[A-Za-z]?(?:\s*(?:bte|boîte|bus|b)\.?\s*\w+)?)$/i);
+  const valeur = Math.max(0, Number(cmd.total) - Number(cmd.port || 0));
+  const parcel: Record<string, unknown> = {
+    name: `${cmd.prenom} ${cmd.nom}`.trim(), address: m ? m[1] : cmd.rue, house_number: m ? m[2] : "",
+    city: cmd.ville, postal_code: cmd.cp, country: "BE", telephone: cmd.telephone, email: cmd.email,
+    order_number: cmd.numero, weight: "1.000", request_label: true,
+    shipment: { id: cmd.livraison === "pt" ? SC_POINT : SC_DOMICILE },
+    total_order_value: valeur.toFixed(2), total_order_value_currency: "EUR",
+  };
+  if (cmd.livraison === "pt") parcel.to_service_point = Number(cmd.point_id);
+  const j = await sendcloud("parcels", { method: "POST", body: JSON.stringify({ parcel }) });
+  const p = j.parcel;
+  if (!p?.id) throw new Error("Sendcloud : colis non créé");
+  const url = p.label?.label_printer || p.label?.normal_printer?.[0];
+  let pdf = "";
+  if (url) {
+    const r = await fetch(url, { headers: { Authorization: scAuth() } });
+    if (r.ok) pdf = base64(new Uint8Array(await r.arrayBuffer()));
+  }
+  return { pdf, maj: { sendcloud_colis: p.id, suivi: String(p.tracking_number || "").toUpperCase() || null, suivi_url: p.tracking_url || null, etiquette_le: new Date().toISOString() } };
+}
+/** Étiquette déjà créée : on la retélécharge (réimpression). */
+async function etiquetteRelire(req: Request, c: Record<string, unknown>) {
+  const u = await utilisateur(req);
+  if (!u || !(await rest(`profils?id=eq.${u.id}&select=id`)).length) throw new ErreurClient("Non autorisé", 403);
+  const cmd = (await rest(`boutique_commandes?id=eq.${txt(c.id, 40)}&select=sendcloud_colis`))[0];
+  if (!cmd?.sendcloud_colis) throw new ErreurClient("Aucune étiquette pour cette commande.", 404);
+  const r = await fetch(`https://panel.sendcloud.sc/api/v2/labels/label_printer/${cmd.sendcloud_colis}`, { headers: { Authorization: scAuth() } });
+  if (!r.ok) throw new Error(`Sendcloud étiquette ${r.status}`);
+  return { pdf: base64(new Uint8Array(await r.arrayBuffer())) };
+}
+/** Webhook Sendcloud (signé HMAC-SHA256 avec la clé secrète) : colis livré ou retiré au point relais. */
+const SC_LIVRE = new Set([11, 93]);
+async function webhookSendcloud(corps: string, signature: string) {
+  const cle = await crypto.subtle.importKey("raw", new TextEncoder().encode(Deno.env.get("SENDCLOUD_SECRET_KEY") || ""), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const h = [...new Uint8Array(await crypto.subtle.sign("HMAC", cle, new TextEncoder().encode(corps)))].map((b) => b.toString(16).padStart(2, "0")).join("");
+  if (!egaliteConstante(h, signature.trim().toLowerCase())) throw new ErreurClient("Signature invalide", 401);
+  const j = JSON.parse(corps);
+  if (j.action !== "parcel_status_changed") return;
+  const p = j.parcel || {};
+  const cmd = (await rest(`boutique_commandes?sendcloud_colis=eq.${Number(p.id) || 0}&select=*`))[0];
+  if (!cmd) return;
+  const maint = new Date().toISOString();
+  const maj: Record<string, unknown> = { updated_at: maint };
+  if (p.tracking_number && !cmd.suivi) maj.suivi = String(p.tracking_number).toUpperCase();
+  if (p.tracking_url && !cmd.suivi_url) maj.suivi_url = p.tracking_url;
+  const livre = SC_LIVRE.has(Number(p.status?.id)) && cmd.statut === "expediee";
+  if (livre) { maj.statut = "livree"; maj.livree_le = maint; }
+  const r = await rest(`boutique_commandes?id=eq.${cmd.id}&statut=eq.${cmd.statut}`, { method: "PATCH", headers: { Prefer: "return=representation" }, body: JSON.stringify(maj) });
+  if (livre && r.length) { try { await mailEtape({ ...r[0], mails: cmd.mails }, "livree"); } catch (e) { console.error("mail livrée", e instanceof Error ? e.message : e); } }
+}
+
 // ═══ Étapes de la commande, depuis l'ERP (page Boutique) ═══
 const ETAPES: Record<string, { de: string[]; vers: string; mail: string | null; champ?: string }> = {
   preparee: { de: ["payee"], vers: "preparee", mail: "preparee", champ: "preparee_le" },
   expediee: { de: ["payee", "preparee"], vers: "expediee", mail: "expediee", champ: "expediee_le" },
+  etiquette: { de: ["payee", "preparee"], vers: "expediee", mail: "expediee", champ: "expediee_le" },
   livree: { de: ["expediee"], vers: "livree", mail: "livree", champ: "livree_le" },
   rdv: { de: ["payee", "preparee", "rdv"], vers: "rdv", mail: "rdv" },
   remise: { de: ["rdv", "preparee", "payee"], vers: "livree", mail: "remise", champ: "livree_le" },
@@ -636,6 +732,7 @@ async function etape(req: Request, c: Record<string, unknown>) {
   // deno-lint-ignore no-explicit-any
   const maj: Record<string, any> = { updated_at: maint };
   let ncEtape: { octets: Uint8Array; numero: string } | null = null;
+  let etiquettePdf = "";
   if (quoi === "appro") {
     const a = (c.appro && typeof c.appro === "object") ? c.appro as Record<string, unknown> : {};
     const propre: Record<string, string> = {};
@@ -655,6 +752,12 @@ async function etape(req: Request, c: Record<string, unknown>) {
       if (!/^[A-Z0-9]{8,40}$/.test(colis)) throw new ErreurClient("Numéro de colis invalide.");
       maj.suivi = colis; cmd.suivi = colis;
       if (!cmd.preparee_le) maj.preparee_le = maint;
+    }
+    if (quoi === "etiquette") {
+      const et = await etiquette(cmd);
+      Object.assign(maj, et.maj); Object.assign(cmd, et.maj);
+      if (!cmd.preparee_le) maj.preparee_le = maint;
+      etiquettePdf = et.pdf;
     }
     if (quoi === "rdv") {
       const d = new Date(txt(c.rdv, 30));
@@ -678,7 +781,7 @@ async function etape(req: Request, c: Record<string, unknown>) {
   const apres = { ...r[0], total: cmd.total, mails: cmd.mails };
   let mailOk = true;
   if (e.mail) { try { await mailEtape(apres, e.mail, ncEtape ? [{ nom: `Note_de_credit_${ncEtape.numero}.pdf`, octets: ncEtape.octets }] : []); } catch (x) { mailOk = false; console.error("mail étape", x instanceof Error ? x.message : x); } }
-  return { ok: true, mailOk, note_credit: ncEtape?.numero || null, commande: { ...r[0], mails: apres.mails } };
+  return { ok: true, mailOk, note_credit: ncEtape?.numero || null, etiquette: etiquettePdf || null, commande: { ...r[0], mails: apres.mails } };
 }
 
 // ═══ Vente sur place, depuis l'ERP (page Boutique) ═══════
@@ -942,6 +1045,12 @@ Deno.serve(async (req) => {
     }
   }
 
+  const sig = req.headers.get("Sendcloud-Signature");
+  if (sig) {
+    try { await webhookSendcloud(await req.text(), sig); return new Response("ok", { status: 200 }); }
+    catch (e) { console.error("webhook Sendcloud", e instanceof Error ? e.message : e); return new Response("erreur", { status: e instanceof ErreurClient ? e.statut : 500 }); }
+  }
+
   let c: Record<string, unknown>;
   try { c = await req.json(); } catch { return json({ error: "Requête illisible" }, 400); }
   try {
@@ -961,6 +1070,8 @@ Deno.serve(async (req) => {
       case "facture": return json(await facturePdf(req, c));
       case "etape": return json(await etape(req, c));
       case "vente": return json(await vente(req, c));
+      case "points": return json(await points(c));
+      case "etiquette_pdf": return json(await etiquetteRelire(req, c));
       default: return json({ error: "Action inconnue" }, 400);
     }
   } catch (e) {

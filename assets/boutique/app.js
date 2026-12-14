@@ -84,14 +84,15 @@ let PH=[],AC=[],PROT=19.95,GRAT=50,DELAI='Expédié sous 2 à 3 jours ouvrables'
 let LIVACC=7.95;
 const BP='<img src="/img/transport/bpost.svg" alt="bpost" class="bp" width="48" height="28">';
 const LIVR={
- dom:{n:'Livraison via bpost',d:'En Belgique · numéro de suivi par e-mail',p:8.65},
+ dom:{n:'Livraison à domicile via bpost',d:'Avec signature à la remise · numéro de suivi par e-mail',p:5.95},
+ pt:{n:'Point relais bpost',d:'Bureau de poste, point poste ou distributeur bbox 24/7 au choix · numéro de suivi par e-mail',p:4.95},
  main:{n:'Remise en main propre et transfert de vos données',d:'Je vous apporte le smartphone et je transfère vos données depuis l’ancien appareil · Brabant wallon, Charleroi, Namur, Bruxelles',p:85,tel:true}
 };
 async function chargerCatalogue(){
   const {data,error}=await sb.rpc('boutique_catalogue');
   if(error||!data){CAT_ERR=true;return}
   const par=data.parametres||{};
-  PROT=Number(par.protection)||PROT;LIVR.dom.p=Number(par.livraison_domicile)||LIVR.dom.p;LIVACC=Number(par.livraison_accessoires)||LIVACC;LIVR.main.p=Number(par.remise_main)||LIVR.main.p;DELAI=par.delai||DELAI;if(par.livraison_gratuite_des!=null)GRAT=Number(par.livraison_gratuite_des)||0;
+  PROT=Number(par.protection)||PROT;LIVR.dom.p=Number(par.livraison_domicile)||LIVR.dom.p;LIVACC=Number(par.livraison_accessoires)||LIVACC;LIVR.pt.p=Number(par.livraison_point)||LIVR.pt.p;LIVPTACC=Number(par.livraison_point_accessoires)||LIVPTACC;LIVR.main.p=Number(par.remise_main)||LIVR.main.p;DELAI=par.delai||DELAI;if(par.livraison_gratuite_des!=null)GRAT=Number(par.livraison_gratuite_des)||0;
   PH=(data.PH||[]).map(m=>Object.assign({},m,{of:(m.of||[]).filter(o=>o.st>0).map(o=>Object.assign({img:m.img},o,{prix:Number(o.prix)}))})).filter(m=>m.of.length);
   AC=(data.AC||[]).filter(a=>a.st>0).map(a=>Object.assign({},a,{p:Number(a.p)}));
   CAT_OK=true;
@@ -398,8 +399,9 @@ function vAcc(id){
 window.ajoutAcc=function(id){const a=acc(id);if(a&&ajouter(ligneAcc(a)))ouvrirPanier()};
 
 /* ═════════ COMMANDE ═════════ */
-let C={livr:'dom',creer:true,err:{}};
-const prixLivr=(k,s)=>k==='dom'?(GRAT>0&&s>=GRAT?0:aUnPhone()?LIVR.dom.p:LIVACC):LIVR[k].p;
+let C={livr:'dom',creer:true,err:{},pts:null,pt:null};
+let LIVPTACC=6.95;
+const prixLivr=(k,s)=>k==='dom'||k==='pt'?(GRAT>0&&s>=GRAT?0:k==='pt'?(aUnPhone()?LIVR.pt.p:LIVPTACC):(aUnPhone()?LIVR.dom.p:LIVACC)):LIVR[k].p;
 const txtLivr=(k,s)=>prixLivr(k,s)===0?'Offerte':eur(prixLivr(k,s));
 const resteGrat=s=>GRAT>0&&s<GRAT?`<div class="note" style="text-align:left;margin-top:6px">Plus que ${eur(GRAT-s)} pour la livraison offerte.</div>`:'';
 function modes(){return Object.entries(LIVR).filter(([k,l])=>!l.tel||aUnPhone())}
@@ -412,7 +414,7 @@ function vCommande(){
   const s=sousTotal(),port=prixLivr(C.livr,sousTotal()),u=S.user,e=C.err,hyd=aProt();
   const etapes=['Coordonnées','Livraison','Paiement'];
   const recap=`<aside class="recap"><b>Récapitulatif</b>${S.panier.map(l=>`<div class="li"><div class="im">${visu(l.v)}</div><div class="c"><b>${esc(l.n)}${l.q>1?' × '+l.q:''}</b><small>${esc(l.d)}</small>${l.tel?'<small>Câble USB-C fourni</small>':''}</div><span class="pr" style="font-size:14px;font-weight:600">${eur(l.p*l.q)}</span></div>`).join('')}
-    <div class="tot" style="margin-top:12px"><span>Sous-total</span><span>${eur(s)}</span></div><div class="tot"><span>${C.livr==='main'?'Remise en main propre et transfert':LIVR[C.livr].n}</span><span>${txtLivr(C.livr,s)}</span></div><div class="tot g"><span>Total</span><span>${eur(s+port)}</span></div>${C.livr==='dom'?resteGrat(s):''}
+    <div class="tot" style="margin-top:12px"><span>Sous-total</span><span>${eur(s)}</span></div><div class="tot"><span>${C.livr==='main'?'Remise en main propre et transfert':LIVR[C.livr].n}</span><span>${txtLivr(C.livr,s)}</span></div><div class="tot g"><span>Total</span><span>${eur(s+port)}</span></div>${C.livr==='dom'||C.livr==='pt'?resteGrat(s):''}
     <div class="note" style="text-align:left;margin-top:6px">Prix finals · TVA non applicable (art. 56bis)</div>
     <div class="paie"><span>Bancontact</span><span>Visa</span><span>Mastercard</span><span>Apple Pay</span><span>Google Pay</span><span>Belfius</span></div></aside>`;
   const coord=u?`<div class="cpt"><div class="av">${esc((u.prenom||'?')[0])}${esc((u.nom||' ')[0])}</div><div><b>${esc((u.prenom+' '+u.nom).trim())}</b><small>${esc(u.email)}${u.tel?' · '+esc(u.tel):''}</small></div><button onclick="deco('#/commande')">Changer</button></div>
@@ -426,10 +428,18 @@ function vCommande(){
   let adr='';
   if(ad&&decoupe(ad.adr)&&!C.autreAdr)adr=`<div class="cpt" style="margin-top:12px;background:#fff;border:1px solid var(--ln2)">${I.home}<div><b>${esc(ad.lib||'Adresse')}</b><small>${esc(ad.adr)}</small></div><button onclick="lireC();C.autreAdr=true;rendre(true)">Modifier</button></div>`;
   else adr=`<div class="fg" style="margin-top:14px"><div class="f p"><label for="c-ad">Adresse</label><input id="c-ad" value="${esc(C.ad||'')}" class="${e.ad?'err':''}" autocomplete="street-address" placeholder="Rue et numéro"></div><div class="f"><label for="c-cp">Code postal</label><input id="c-cp" value="${esc(C.cp||'')}" class="${e.cp?'err':''}" inputmode="numeric" maxlength="4" autocomplete="postal-code"></div><div class="f"><label for="c-vi">Ville</label><input id="c-vi" value="${esc(C.vi||'')}" class="${e.vi?'err':''}" autocomplete="address-level2"></div></div>`;
+  if(C.livr==='pt'){
+    const cpDef=C.cpPt||C.cp||(ad&&decoupe(ad.adr)?decoupe(ad.adr).cp:'');
+    adr=`<div class="ptr ${e.pt?'err':''}"><b>Choisissez votre point relais bpost</b><div class="ptr-q"><input id="c-cpt" value="${esc(cpDef)}" inputmode="numeric" maxlength="4" placeholder="Code postal" aria-label="Code postal du point relais" onkeydown="if(event.key==='Enter')chercherPoints()"><button type="button" onclick="chercherPoints()">Chercher</button></div>
+    ${C.ptsErr?`<div class="msg">${esc(C.ptsErr)}</div>`:''}${C.pts===false?'<div class="note" style="text-align:left">Recherche…</div>':''}
+    ${Array.isArray(C.pts)&&C.pts.length?'<div id="ptmap" class="ptmap" role="application" aria-label="Carte des points relais bpost"></div>':''}
+    ${Array.isArray(C.pts)?(C.pts.length?ptsVus().map(x=>`<label class="pt ${C.pt&&C.pt.id===x.id?'on':''}"><input type="radio" name="pt" ${C.pt&&C.pt.id===x.id?'checked':''} onchange="choisirPoint(${x.id})"><span><b>${esc(joli(x.nom))}</b><small>${esc(joli(x.adresse))}${x.distance!=null?' · '+(x.distance<1000?x.distance+' m':(x.distance/1000).toFixed(1).replace('.',',')+' km'):''}${x.bbox?' · ouvert 24 h/24':''}</small></span></label>`).join(''):'<div class="note" style="text-align:left">Aucun point relais trouvé : essayez un code postal voisin.</div>'):''}${Array.isArray(C.pts)&&C.pts.length>ptsVus().length?`<button type="button" class="pt-plus" onclick="lireC();C.ptTous=true;rendre(true)">Voir d’autres points (${C.pts.length-ptsVus().length})</button>`:''}</div>
+    <p class="note" style="text-align:left;margin:14px 0 0">Votre adresse, pour la facture :</p>`+adr;
+  }
   if(C.livr==='main')adr+=`<div class="alerte i" style="margin-top:12px">${I.info}<span>Je vous appelle dans les 24 heures pour fixer le rendez-vous.<br>Pensez à garder votre ancien appareil chargé et à connaître ses codes.</span></div>`;
   const serv=[hyd?'la protection d’écran soit posée':'',C.livr==='main'?'le transfert de mes données soit réalisé':''].filter(Boolean);
   const corps=`<div class="bloc"><b>1. Vos coordonnées</b>${coord}</div>
-   <div class="bloc"><b>2. Livraison</b>${modes().map(([k,l])=>`<label class="mode ${C.livr===k?'on':''}"><input type="radio" name="lv" ${C.livr===k?'checked':''} onchange="lireC();C.err={};C.livr='${k}';rendre(true)"><span>${k==='dom'?BP:''}<b>${l.n}</b><small>${l.d}</small></span><em>${txtLivr(k,s)}</em></label>`).join('')}${adr}</div>
+   <div class="bloc"><b>2. Livraison</b>${modes().map(([k,l])=>`<label class="mode ${C.livr===k?'on':''}"><input type="radio" name="lv" ${C.livr===k?'checked':''} onchange="lireC();C.err={};C.livr='${k}';rendre(true);${k==='pt'?'if(C.pts==null)chercherPoints()':''}"><span>${k==='dom'||k==='pt'?BP:''}<b>${l.n}</b><small>${l.d}</small></span><em>${txtLivr(k,s)}</em></label>`).join('')}${adr}</div>
    <div class="bloc"><b>3. Paiement</b><p style="font-size:14px;color:var(--t2)">Vous êtes redirigé vers la page de paiement sécurisée de Mollie : Bancontact, carte bancaire, Apple Pay, Google Pay ou Belfius.</p>
     <label class="coche"><input type="checkbox" id="c-cgv" ${C.cgv?'checked':''} onchange="C.cgv=this.checked;if(C.err.cgv){delete C.err.cgv;lireC();rendre(true)}"><span>J’accepte les <a href="javascript:legal('cgv')">conditions générales de vente</a>, dont la garantie légale d’un an sur les smartphones reconditionnés (biens d’occasion) et de deux ans sur les produits neufs.<br>J’ai lu la <a href="javascript:legal('confidentialite')">politique de confidentialité</a>.</span></label>${e.cgv?'<div class="f"><span class="msg" style="margin-top:6px">Merci d’accepter les conditions pour continuer.</span></div>':''}
     ${serv.length?`<label class="coche"><input type="checkbox" id="c-ser" ${C.ser?'checked':''} onchange="C.ser=this.checked;if(C.err.ser){delete C.err.ser;lireC();rendre(true)}"><span>Je demande que ${serv.join(' et ')} avant la fin du délai de rétractation, et je reconnais qu’une fois réalisé${serv.length>1?'s, ces services ne sont plus remboursables':', ce service n’est plus remboursable'}.</span></label>${e.ser?'<div class="f"><span class="msg" style="margin-top:6px">Nécessaire pour réaliser ce service.</span></div>':''}`:''}
@@ -437,6 +447,36 @@ function vCommande(){
     <button class="btn" id="b-payer" style="width:100%;margin-top:16px" onclick="payer()">Commander et payer ${eur(s+port)}</button></div>`;
   return nav('b')+`<main class="page"><div class="wr"><div class="co"><div><h1>Commande</h1><div class="etp">${etapes.map((x,i)=>`<span class="${i===0&&u?'f':i===0?'on':''}">${x}</span>`).join('')}</div>${corps}</div>${recap}</div></div></main>`;
 }
+const joli=t=>String(t||'').toLowerCase().replace(/(^|[\s'(\/-])([a-zà-ÿ])/g,(m,x,y)=>x+y.toUpperCase()).replace(/\bBbox\b/g,'bbox');
+function ptsVus(){const l=C.pts||[];if(C.ptTous)return l;const v=l.slice(0,3);if(C.pt&&!v.some(x=>x.id===C.pt.id)){const x=l.find(y=>y.id===C.pt.id);if(x)v.push(x)}return v}
+let LF=null,CARTE=null;
+function chargerLeaflet(){if(window.L&&window.L.map)return Promise.resolve();if(LF)return LF;
+  LF=new Promise((ok,ko)=>{const c=document.createElement('link');c.rel='stylesheet';c.href='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css';document.head.appendChild(c);
+    const j=document.createElement('script');j.src='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js';j.onload=ok;j.onerror=()=>{LF=null;ko()};document.head.appendChild(j)});return LF}
+async function carte(){
+  const el=document.getElementById('ptmap');if(!el||!Array.isArray(C.pts))return;
+  const l=C.pts.filter(x=>isFinite(x.lat)&&isFinite(x.lng)&&x.lat);if(!l.length){el.remove();return}
+  try{await chargerLeaflet()}catch(e){el.remove();return}
+  if(!document.body.contains(el))return;
+  if(CARTE){CARTE.remove();CARTE=null}
+  const Lf=window.L;
+  const m=Lf.map(el,{scrollWheelZoom:false,zoomControl:true,attributionControl:true});CARTE=m;m.attributionControl.setPrefix('<a href="https://leafletjs.com" target="_blank" rel="noopener">Leaflet</a>');
+  Lf.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(m);
+  const pin=on=>Lf.divIcon({className:'',html:`<span class="pin ${on?'on':''}"></span>`,iconSize:[26,34],iconAnchor:[13,34]});
+  const b=[];l.forEach(x=>{const on=C.pt&&C.pt.id===x.id;b.push([x.lat,x.lng]);
+    Lf.marker([x.lat,x.lng],{icon:pin(on),zIndexOffset:on?1000:0,title:joli(x.nom)}).addTo(m).on('click',()=>choisirPoint(x.id))});
+  if(C.pt&&isFinite(C.pt.lat))m.setView([C.pt.lat,C.pt.lng],15);else m.fitBounds(b,{padding:[24,24],maxZoom:15});
+}
+window.chercherPoints=async function(){
+  lireC();const el=document.getElementById('c-cpt'),cp=el?el.value.trim():'';C.cpPt=cp;C.ptsErr='';
+  if(!/^[1-9]\d{3}$/.test(cp)){C.ptsErr='Indiquez un code postal belge (4 chiffres).';rendre(true);return}
+  C.pts=false;C.ptTous=false;rendre(true);
+  try{const r=await fetch(FN,{method:'POST',headers:{'Content-Type':'application/json',apikey:SK,Authorization:'Bearer '+SK},body:JSON.stringify({action:'points',cp})});
+    const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'Recherche impossible pour le moment.');C.pts=j.points||[];
+    if(C.pt&&!C.pts.some(x=>x.id===C.pt.id))C.pt=null}
+  catch(x){C.pts=null;C.ptsErr=x.message}
+  rendre(true)};
+window.choisirPoint=function(id){lireC();C.pt=(C.pts||[]).find(x=>x.id===id)||null;if(C.err.pt)delete C.err.pt;rendre(true)};
 function lireC(){['pr','nm','em','tl','pw','ad','cp','vi'].forEach(k=>{const el=document.getElementById('c-'+k);if(el)C[k]=k==='pw'?el.value:el.value.trim()})}
 window.lireC=lireC;
 window.payer=async function(){
@@ -448,6 +488,7 @@ window.payer=async function(){
   const rue=dec?dec.rue:C.ad,cp=dec?dec.cp:C.cp,ville=dec?dec.ville:C.vi;
   if(!rue||rue.length<3)e.ad=1;if(!/^[1-9]\d{3}$/.test(cp||''))e.cp=1;if(!ville)e.vi=1;
   if(!C.cgv)e.cgv=1;
+  if(C.livr==='pt'&&!C.pt)e.pt=1;
   if((aProt()||C.livr==='main')&&!C.ser)e.ser=1;
   C.err=e;if(Object.keys(e).length){rendre(true);toast('Quelques informations manquent');return}
   const b=$('#b-payer');if(b){b.disabled=true;b.textContent='Redirection vers le paiement…'}
@@ -455,7 +496,7 @@ window.payer=async function(){
   try{
     const {data:{session}}=await sb.auth.getSession();
     const r=await fetch(FN,{method:'POST',headers:{'Content-Type':'application/json',apikey:SK,Authorization:'Bearer '+(session?session.access_token:SK)},
-      body:JSON.stringify({action:'commande',lignes,livraison:C.livr,cgv:true,consentement:!!C.ser,prenom,nom,email,telephone:tel,rue,cp,ville,creer_compte:!u&&C.creer,mdp:!u&&C.creer?C.pw:undefined})});
+      body:JSON.stringify({action:'commande',lignes,livraison:C.livr,point_id:C.livr==='pt'&&C.pt?C.pt.id:undefined,cgv:true,consentement:!!C.ser,prenom,nom,email,telephone:tel,rue,cp,ville,creer_compte:!u&&C.creer,mdp:!u&&C.creer?C.pw:undefined})});
     const j=await r.json().catch(()=>({}));
     if(!r.ok||!j.url)throw new Error(j.error||'Erreur technique, réessayez ou appelez-moi au +32 474 05 66 59.');
     ls.set('itsoluce-commande',JSON.stringify({id:j.id,k:j.jeton,creer:!u&&C.creer,email}));
@@ -476,7 +517,7 @@ function vMerci(id,k){
   const m=c.livraison==='main',pend=(()=>{try{return JSON.parse(ls.get('itsoluce-commande')||'null')}catch(e){return null}})();
   return nav('b')+`<main class="page"><div class="wr"><div class="merci"><div class="ck">${I.check}</div><h1>${['payee','preparee'].includes(c.statut)?'Merci, c’est commandé':'Commande '+esc(c.numero)}</h1><p>Commande ${esc(c.numero)}${c.methode?' payée par '+esc(c.methode):' payée'} · ${eur(c.total)}.<br>La facture (PDF), les conditions de vente et votre lien de suivi partent par e-mail à ${esc(c.email)}.</p>
   ${!['payee','preparee'].includes(c.statut)?`<div class="alerte i" style="margin-top:14px;text-align:left">${I.info}<span>État actuel : ${esc(st(c.statut)[0])}${c.suivi?` · colis n° ${esc(c.suivi)}`:''}.</span></div>`:''}
-  <div class="bloc"><b>Et maintenant ?</b><ol class="suite">${m?'<li>Je prépare votre smartphone et je le contrôle une dernière fois.</li><li>Je vous appelle dans les 24 heures pour fixer le rendez-vous.</li><li>Je vous l’apporte et je transfère vos données sur place.</li>':`<li>Je prépare votre commande et je la contrôle une dernière fois.</li><li>Elle est expédiée sous 2 à 3 jours ouvrables : vous recevez le numéro de suivi par e-mail.</li><li>Livraison via bpost à votre adresse.</li>`}</ol></div>
+  <div class="bloc"><b>Et maintenant ?</b><ol class="suite">${m?'<li>Je prépare votre smartphone et je le contrôle une dernière fois.</li><li>Je vous appelle dans les 24 heures pour fixer le rendez-vous.</li><li>Je vous l’apporte et je transfère vos données sur place.</li>':`<li>Je prépare votre commande et je la contrôle une dernière fois.</li><li>Elle est expédiée sous 2 à 3 jours ouvrables : vous recevez le numéro de suivi par e-mail.</li>${c.livraison==='pt'?`<li>Livraison au point relais bpost ${esc(c.point_nom||'')}.<br>bpost vous prévient dès que le colis vous attend.</li>`:'<li>Livraison via bpost à votre adresse.</li>'}`}</ol></div>
   ${pend&&pend.id===id&&pend.creer&&!S.user?`<div class="alerte ok" style="margin-top:14px;text-align:left">${I.ok}<span>Votre espace client est créé.<br>Connectez-vous avec ${esc(c.email)} et votre mot de passe pour suivre la commande.</span></div>`:''}
   <div class="acts">${S.user?`<button class="btn" onclick="go('#/compte/commandes/${esc(c.numero)}')">Suivre ma commande</button>`:`<a class="btn" href="suivi.html#${esc(M.id)}.${esc(M.k)}">Suivre ma commande</a>`}<button class="btn g" onclick="go('#/')">Continuer mes achats</button></div></div></div></main>`;
 }
@@ -775,7 +816,7 @@ function vCompte(tab,sub,q){
      <div class="det-h"><div><h1>Commande ${esc(k.numero)}</h1><p class="lead">Passée le ${dFr(jourDe(k.date))} · ${eur(k.total)}</p></div><span class="pill ${st(k.statut)[1]}">${st(k.statut)[0]}</span></div>
      <div class="ec-g"><div class="cd p">${suivi(k)}${k.suivi?`<div class="trk"><span>Colis n° <b>${esc(k.suivi)}</b></span><a href="${lienSuivi(k.suivi)}" target="_blank" rel="noopener">Suivre le colis</a></div>`:''}${re&&k.statut==='rdv'?`<div class="alerte ok" style="margin:14px 0 0">${I.ok}<span>Rendez-vous fixé : je vous apporte le smartphone et je transfère vos données sur place.</span></div>`:''}</div>
      <div class="cd p"><div class="cd-t"><b>Articles</b></div>${lignesAff(k).map(l=>`<div class="li" style="border-color:var(--ln3)"><div class="im">${visuL(l)}</div><div class="c"><b>${esc(l.nom)}${l.q>1?' × '+l.q:''}</b><small>${esc(l.detail||'')}</small></div>${l.type==='inclus'?'<span class="inclus">Inclus</span>':`<span class="pr" style="font-weight:600;font-size:14px">${eur(l.prix*l.q)}</span>`}</div>`).join('')}
-      ${k.livraison==='place'?'':`<div class="tot" style="margin-top:12px"><span>${re?'Remise en main propre et transfert':'Livraison via bpost'}</span><span>${eur(k.port)}</span></div>`}<div class="tot g" style="margin-bottom:0"><span>Total payé</span><span>${eur(k.total)}</span></div></div>
+      ${k.livraison==='place'?'':`<div class="tot" style="margin-top:12px"><span>${re?'Remise en main propre et transfert':k.livraison==='pt'?'Point relais bpost':'Livraison via bpost'}</span><span>${eur(k.port)}</span></div>`}<div class="tot g" style="margin-bottom:0"><span>Total payé</span><span>${eur(k.total)}</span></div></div>
      ${k.livraison==='place'?`<div class="cd"><div class="cd-t"><b>Achat sur place</b></div><p style="font-size:14px">Remis en main propre et payé sur place le ${dFr(jourDe(k.paye_le||k.date))}.</p></div>`:''}<div class="cd" ${k.livraison==='place'?'hidden':''}><div class="cd-t"><b>${re?'Rendez-vous':'Livraison'}</b></div><p style="font-size:14px">${esc(k.adresse)}${re?'<br><span style="color:var(--t2)">Remise du smartphone et transfert de vos données sur place.</span>':''}</p></div>
      <div class="cd"><div class="cd-t"><b>Documents et aide</b></div><ul class="lst">${k.facture_id?`<li><button class="ligne" onclick="voirFacture(${Number(k.facture_id)})"><div class="ic g">${I.doc}</div><div class="c"><b>Facture</b><small>Télécharger le PDF</small></div><span class="chev">${I.chev}</span></button></li>`:''}
       <li><button class="ligne" onclick="go('#/compte/demandes?cmd=${esc(k.numero)}')"><div class="ic g">${I.chat}</div><div class="c"><b>Signaler un problème</b><small>Sur un appareil reçu, ou pour demander une réparation</small></div><span class="chev">${I.chev}</span></button></li>
@@ -976,6 +1017,7 @@ function rendre(garder){
     else html=vBoutique();
   }
   $('#app').innerHTML=html;lignes();
+  if(document.getElementById('ptmap'))carte();
   majNav();
   window.scrollTo(0,garder===true?y:0);
   if(PRET&&garder!==true)animerPage();
