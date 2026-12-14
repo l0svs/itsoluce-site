@@ -48,6 +48,45 @@ class ErreurClient extends Error {
   constructor(msg: string, public statut = 400) { super(msg); }
 }
 
+// ── Peppol (fonction peppol, appel interne) : comme la fonction pack ──
+// deno-lint-ignore no-explicit-any
+async function peppol(corps: Record<string, unknown>): Promise<any> {
+  const r = await fetch(`${SUPABASE_URL}/functions/v1/peppol`, {
+    method: "POST", headers: { Authorization: `Bearer ${SERVICE_KEY}`, "Content-Type": "application/json" }, body: JSON.stringify(corps),
+  });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || `peppol ${r.status}`);
+  return j;
+}
+/** N° d'entreprise belge valide (modulo 97) → 10 chiffres, sinon "". */
+function numeroBE(tva: unknown): string {
+  let n = String(tva ?? "").toUpperCase().replace(/[^0-9A-Z]/g, "");
+  if (n.startsWith("BE")) n = n.slice(2);
+  if (/^\d{9}$/.test(n)) n = "0" + n;
+  if (!/^[01]\d{9}$/.test(n)) return "";
+  return 97 - (Number(n.slice(0, 8)) % 97) === Number(n.slice(8)) ? n : "";
+}
+/** « 0652.897.793 » ou « BE 0652 897 793 » → « BE0652897793 ». */
+function tvaNette(v: unknown): string {
+  const b = String(v ?? "").replace(/[^A-Za-z0-9]/g, "").toUpperCase().slice(0, 16);
+  return /^[01]\d{9}$/.test(b) ? "BE" + b : b;
+}
+const tvaFormatOk = (t: string) => /^[A-Z]{2}[0-9A-Z]{8,12}$/.test(t) && (!t.startsWith("BE") || /^BE[01]\d{9}$/.test(t));
+const STATUT_PEPPOL: Record<string, string> = { livree: "transmise", en_cours: "envoyée, livraison en cours", echec: "non envoyée", incertain: "à vérifier", envoi: "en cours d'envoi" };
+/** Facture payée d'une entreprise belge : envoi via Peppol (une seule fois, garanti par la fonction peppol). */
+// deno-lint-ignore no-explicit-any
+async function viaPeppol(f: any): Promise<{ ok: boolean; info: string }> {
+  if (!f || f.statut !== "payee" || !numeroBE(f.client_tva)) return { ok: false, info: "" };
+  try {
+    const r = await peppol({ action: "envoyer", facture_id: f.id, attendre: false });
+    const st = r?.facture?.peppol_statut;
+    const info = `Peppol : ${STATUT_PEPPOL[st] || st || "?"}${r?.facture?.peppol_erreur ? " — " + r.facture.peppol_erreur : ""}`;
+    return { ok: ["livree", "en_cours", "incertain", "envoi"].includes(st), info };
+  } catch (e) {
+    return { ok: false, info: `Peppol : ${e instanceof Error ? e.message : String(e)} (facture envoyée en PDF par e-mail)` };
+  }
+}
+
 const svc = { apikey: SERVICE_KEY, Authorization: `Bearer ${SERVICE_KEY}`, "Content-Type": "application/json" };
 async function rest(chemin: string, init: RequestInit = {}) {
   const r = await fetch(`${SUPABASE_URL}/rest/v1/${chemin}`, { ...init, headers: { ...svc, ...(init.headers || {}) } });
@@ -421,12 +460,37 @@ async function commande(req: Request, c: Record<string, unknown>) {
     if (!x?.id || x.carrier !== "bpost" || x.is_active === false) throw new ErreurClient("Ce point relais n’est plus disponible : choisissez-en un autre.");
     pt = pointPublic(x);
   }
+  // Entreprise : nom + n° de TVA ; la facture est établie au nom de l'entreprise.
+  const pro = c.type === "entreprise";
+  const societe = pro ? txt(c.societe, 120) : "", tva = pro ? tvaNette(c.tva) : "";
+  if (pro) {
+    if (!societe) throw new ErreurClient("Indiquez le nom de l’entreprise.");
+    if (!tvaFormatOk(tva)) throw new ErreurClient("Indiquez un numéro de TVA valide (ex. : BE0123.456.789).");
+    if (tva.startsWith("BE")) {
+      if (!numeroBE(tva)) throw new ErreurClient("Ce numéro de TVA n’existe pas : vérifiez-le (ex. : BE0123.456.789).");
+      // Entreprise inscrite sur Peppol : la facture qui lui sera envoyée est validée à blanc dès maintenant.
+      let ctl: { valide?: boolean; inscrit?: boolean; ok?: boolean; erreur?: string } | null = null;
+      try {
+        ctl = await peppol({ action: "controle", tva, facture: {
+          numero: "CONTROLE", date_emission: new Date().toISOString().slice(0, 10), statut: "payee", mode_paiement: "en_ligne",
+          client_nom: `${txt(c.prenom, 60)} ${txt(c.nom, 60)}`.trim() || societe, client_societe: societe, client_tva: tva,
+          client_adresse: `${txt(c.rue, 120)}, ${txt(c.cp, 4)} ${txt(c.ville, 60)}`, client_email: email,
+          lignes: [{ description: "Contrôle", quantite: 1, prix_unitaire: 1, total: 1 }], total: 1, remise: 0,
+        } });
+      } catch (e) { console.error("contrôle Peppol", e instanceof Error ? e.message : e); }
+      if (ctl && ctl.valide === false) throw new ErreurClient(ctl.erreur || "Numéro de TVA invalide.");
+      if (ctl && ctl.inscrit && ctl.ok === false) {
+        throw new ErreurClient("Votre entreprise reçoit ses factures via Peppol, mais ces informations ne permettent pas d’en établir une valable.\nVérifiez le nom de l’entreprise, l’adresse et le n° de TVA, ou appelez-moi au +32 474 05 66 59.");
+      }
+    }
+  }
   const cmd = await rpc("boutique_creer_commande", { p: {
-    lignes, livraison: txt(c.livraison, 4), cgv: c.cgv === true, consentement: c.consentement === true,
+    lignes, livraison: txt(c.livraison, 4), cgv: c.cgv === true, consentement: c.consentement === true || pro,
     prenom: txt(c.prenom, 60), nom: txt(c.nom, 60), email, telephone: txt(c.telephone, 30),
     rue: txt(c.rue, 120), cp: txt(c.cp, 4), ville: txt(c.ville, 60),
     creer_compte: c.creer_compte === true && !u, user_id: u?.confirme ? u.id : null,
     point_id: pt?.id ?? null, point_nom: pt?.nom ?? null, point_adresse: pt?.adresse ?? null,
+    societe: societe || null, tva: tva || null,
   } });
   let p;
   try {
@@ -466,7 +530,7 @@ function tableauLignes(lignes: any[], port: number, livraison: string, total: nu
 }
 
 // deno-lint-ignore no-explicit-any
-async function mailConfirmation(cmd: any, fac: any, pieces: Piece[], espace = "") {
+async function mailConfirmation(cmd: any, fac: any, pieces: Piece[], espace = "", viaPeppolOk = false) {
   const main = cmd.livraison === "main";
   const adr = `${cmd.rue}, ${cmd.cp} ${cmd.ville}`;
   const aReco = (cmd.lignes || []).some((l: { tel?: boolean; etat?: string }) => l.tel && l.etat === "reco");
@@ -475,6 +539,7 @@ async function mailConfirmation(cmd: any, fac: any, pieces: Piece[], espace = ""
     par(`Bonjour ${esc(cmd.prenom)},`) +
     par(...m.lignes) +
     tableauLignes(cmd.lignes || [], cmd.port, cmd.livraison, cmd.total) +
+    (viaPeppolOk ? par(`Votre facture ${esc(fac?.numero || "")} (payée) a été transmise à ${esc(cmd.societe || "votre entreprise")} via Peppol.`, "Vous la retrouvez aussi dans votre espace client.") : "") +
     (main
       ? par("Je vous contacte par téléphone sous 24 heures pour convenir du rendez-vous de remise en main propre et de transfert de vos données.", `Adresse indiquée : ${esc(adr)}.`)
       : cmd.livraison === "pt"
@@ -484,7 +549,7 @@ async function mailConfirmation(cmd: any, fac: any, pieces: Piece[], espace = ""
     petit("Ce lien de suivi est personnel et n’expire pas.") +
     (espace.includes("#i=") ? blocEspace(espace, "Retrouvez-y votre commande, votre facture et votre garantie, signalez un problème ou exercez votre droit de rétractation.") : "") +
     petit(
-      "Droit de rétractation : vous avez 14 jours après la réception pour changer d’avis, sans justification.",
+      ...(cmd.tva ? [] : ["Droit de rétractation : vous avez 14 jours après la réception pour changer d’avis, sans justification."]),
       aReco ? "Garantie légale : 1 an sur les smartphones reconditionnés, 2 ans sur les produits neufs." : "Garantie légale : 2 ans sur les produits neufs.",
     );
   await mail(cmd.email, m.objet, corps, pieces);
@@ -492,7 +557,7 @@ async function mailConfirmation(cmd: any, fac: any, pieces: Piece[], espace = ""
 }
 
 // deno-lint-ignore no-explicit-any
-async function mailNotification(cmd: any, info: { facture?: string; envoiOk: boolean; paiement: string; methode?: string; erreur?: string; test?: boolean }) {
+async function mailNotification(cmd: any, info: { facture?: string; envoiOk: boolean; paiement: string; methode?: string; erreur?: string; test?: boolean; peppol?: string }) {
   const td = "padding:7px 0;border-bottom:1px solid #e3e8ee;font-size:14px;vertical-align:top;";
   const ligne = (k: string, v: string) => v ? `<tr><td style="${td}color:#5a6b7b;width:150px;">${esc(k)}</td><td style="${td}">${v}</td></tr>` : "";
   const nom = `${cmd.prenom || ""} ${cmd.nom || ""}`.trim();
@@ -505,12 +570,14 @@ async function mailNotification(cmd: any, info: { facture?: string; envoiOk: boo
     `<table cellpadding="0" cellspacing="0" border="0" role="presentation" style="border-collapse:collapse;width:100%;max-width:520px;margin:4px 0 14px;">` +
     ligne("Commande", `<b>${esc(cmd.numero)}</b>`) +
     ligne("Client", `<b>${esc(nom)}</b>`) +
+    ligne("Entreprise", cmd.societe ? `<b>${esc(cmd.societe)}</b> · TVA ${esc(cmd.tva || "")}` : "") +
     ligne("E-mail", `<a href="mailto:${esc(cmd.email)}" style="color:#0052CC;text-decoration:none;">${esc(cmd.email)}</a>`) +
     ligne("Téléphone", tel ? `<a href="tel:${esc(tel.replace(/[^0-9+]/g, ""))}" style="color:#0052CC;text-decoration:none;">${esc(tel)}</a>` : "") +
     ligne("Mode", cmd.livraison === "main" ? "<b>Remise en main propre + transfert</b> : appeler le client sous 24 h" : cmd.livraison === "pt" ? `Point relais bpost : <b>${esc(cmd.point_nom)}</b>, ${esc(cmd.point_adresse || "")}` : "Livraison via bpost à domicile") +
     ligne("Adresse", esc(`${cmd.rue}, ${cmd.cp} ${cmd.ville}`)) +
     ligne("Montant payé", `<b>${eur(cmd.total)}</b> · ${esc(NOM_METHODE[info.methode || ""] || info.methode || "")} · ${esc(info.paiement)}`) +
     ligne("Facture", esc(info.facture || "")) +
+    ligne("Peppol", esc(info.peppol || "")) +
     ligne("Protection à poser", prot) +
     ligne("Erreur", esc(info.erreur || "")) +
     `</table>` +
@@ -554,13 +621,16 @@ async function traiterPaiement(paymentId: string) {
   if (r.deja) return;
   const cmd = (await rest(`boutique_commandes?id=eq.${cmdId}&select=*`))[0];
   const fac = (await rest(`factures?id=eq.${r.facture_id}&select=*`))[0];
-  let envoiOk = false;
+  let envoiOk = false, infoPeppol = "";
   try {
     const reco = (cmd.lignes || []).some((l: { tel?: boolean; etat?: string }) => l.tel && l.etat === "reco");
     const octets = await factureErpPdf({ ...fac, notes: "" }, await entreprise(), await logo(),
       { methode: NOM_METHODE[p.method] || p.method || "", reconditionne: reco, commande: cmd.numero });
     try { await archiver(fac, octets); } catch (e) { console.error("archive", e); }
-    const pieces: Piece[] = [{ nom: `Facture_${fac.numero}.pdf`, octets }];
+    // Entreprise belge inscrite sur Peppol : la facture lui est transmise via Peppol, le PDF n'est pas joint.
+    const pp = await viaPeppol(fac);
+    infoPeppol = pp.info;
+    const pieces: Piece[] = pp.ok ? [] : [{ nom: `Facture_${fac.numero}.pdf`, octets }];
     const cgv = await cgvJointe();
     if (cgv) pieces.push(cgv);
     let espace = "";
@@ -568,11 +638,11 @@ async function traiterPaiement(paymentId: string) {
       const compte = await utilisateurParEmail(cmd.email);
       espace = compte?.mdp ? `${SITE}/espace.html#/compte/commandes/${cmd.numero}` : await invitation(cmd.email, "commande", cmd.client_id || null);
     } catch (e) { console.error("invitation", e instanceof Error ? e.message : e); }
-    await mailConfirmation(cmd, fac, pieces, espace);
+    await mailConfirmation(cmd, fac, pieces, espace, pp.ok);
     await rest(`factures?id=eq.${fac.id}`, { method: "PATCH", body: JSON.stringify({ email_envoye: true, date_envoi: new Date().toISOString() }) }).catch(() => {});
     envoiOk = true;
   } catch (e) { console.error("confirmation", e instanceof Error ? e.message : e); }
-  await mailNotification(cmd, { facture: r.facture, envoiOk, paiement: p.id, methode: p.method }).catch((e) => console.error("notification", e));
+  await mailNotification(cmd, { facture: r.facture, envoiOk, paiement: p.id, methode: p.method, peppol: infoPeppol }).catch((e) => console.error("notification", e));
 }
 
 const STATUT_PUBLIC = new Set(["cree", "echouee", "payee", "preparee", "expediee", "rdv", "livree", "retract", "remboursee", "annulee"]);
@@ -803,16 +873,20 @@ async function vente(req: Request, c: Record<string, unknown>) {
   const r = await rpc("boutique_vente_place", { p: {
     client_id: Number(c.client_id) || null, prenom: txt(c.prenom, 60), nom: txt(c.nom, 60), email: txt(c.email, 160).toLowerCase(),
     telephone: txt(c.telephone, 30), adresse: txt(c.adresse, 200), mode: txt(c.mode, 12), note: txt(c.note, 2000), lignes,
+    societe: txt(c.societe, 120) || null, tva: tvaNette(c.tva) || null,
   } });
   const cmd = (await rest(`boutique_commandes?id=eq.${r.id}&select=*`))[0];
   const fac = (await rest(`factures?id=eq.${r.facture_id}&select=*`))[0];
-  let mailOk = false;
+  let mailOk = false, peppolInfo = "";
   try {
     const reco = (cmd.lignes || []).some((l: { tel?: boolean; etat?: string }) => l.tel && l.etat === "reco");
     const octets = await factureErpPdf({ ...fac, notes: "" }, await entreprise(), await logo(),
       { methode: NOM_MODE[cmd.methode] || "", reconditionne: reco, commande: cmd.numero, place: true });
     try { await archiver(fac, octets); } catch (e) { console.error("archive", e); }
-    const pieces: Piece[] = [{ nom: `Facture_${fac.numero}.pdf`, octets }];
+    // Entreprise belge inscrite sur Peppol : facture transmise via Peppol, PDF non joint.
+    const pp = await viaPeppol(fac);
+    peppolInfo = pp.info;
+    const pieces: Piece[] = pp.ok ? [] : [{ nom: `Facture_${fac.numero}.pdf`, octets }];
     const cgv = await cgvJointe();
     if (cgv) pieces.push(cgv);
     // Accès à l'espace client : lien direct si le mot de passe est déjà choisi, sinon invitation de 30 jours.
@@ -822,6 +896,7 @@ async function vente(req: Request, c: Record<string, unknown>) {
     await mail(cmd.email, m.objet,
       par(`Bonjour ${esc(cmd.prenom)},`) + par(...m.lignes) +
       tableauLignes(cmd.lignes || [], 0, "place", cmd.total) +
+      (pp.ok ? par(`Votre facture ${esc(fac.numero || "")} (payée) a été transmise à ${esc(cmd.societe || "votre entreprise")} via Peppol.`) : "") +
       (espace.includes("#i=")
         ? blocEspace(espace, "Retrouvez-y votre achat, votre facture et votre garantie, et contactez-moi en cas de problème.")
         : par("Votre achat et votre facture sont aussi dans votre espace client :") + bouton(espace, "Ouvrir mon espace client")) +
@@ -831,7 +906,7 @@ async function vente(req: Request, c: Record<string, unknown>) {
     await rest(`factures?id=eq.${fac.id}`, { method: "PATCH", body: JSON.stringify({ email_envoye: true, date_envoi: new Date().toISOString() }) }).catch(() => {});
     mailOk = true;
   } catch (e) { console.error("vente mail", e instanceof Error ? e.message : e); }
-  return { ok: true, numero: cmd.numero, id: cmd.id, facture: fac.numero, facture_id: fac.id, total: cmd.total, mailOk };
+  return { ok: true, numero: cmd.numero, id: cmd.id, facture: fac.numero, facture_id: fac.id, total: cmd.total, mailOk, peppol: peppolInfo };
 }
 
 // ═══ Rétractation ═════════════════════════════════════════
@@ -1079,6 +1154,16 @@ Deno.serve(async (req) => {
       case "etape": return json(await etape(req, c));
       case "vente": return json(await vente(req, c));
       case "points": return json(await points(c));
+      case "tva": {
+        const t = tvaNette(c.tva);
+        if (!(await quota("tva", "boutique-tva", 200))) return json({ valide: tvaFormatOk(t), belge: t.startsWith("BE"), inscrit: null });
+        if (!t.startsWith("BE")) return json({ valide: tvaFormatOk(t), belge: false, inscrit: false });
+        if (!numeroBE(t)) return json({ valide: false, belge: true, inscrit: false });
+        try {
+          const ctl = await peppol({ action: "controle", tva: t });
+          return json({ valide: true, belge: true, inscrit: !!ctl.inscrit });
+        } catch { return json({ valide: true, belge: true, inscrit: null }); }
+      }
       case "etiquette_pdf": return json(await etiquetteRelire(req, c));
       default: return json({ error: "Action inconnue" }, 400);
     }

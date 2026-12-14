@@ -210,7 +210,7 @@ async function viaPeppol(f: any): Promise<{ ok: boolean; info: string }> {
 
 // deno-lint-ignore no-explicit-any
 async function mailFacture(f: any, octets: Uint8Array, prenom: string, pack: any, lien: string, test = false) {
-  await mailClient(f.statut === "payee" ? "pack_achat" : "pack_facture", f.client_email, {
+  await mailClient(offert(f) ? "pack_offert" : f.statut === "payee" ? "pack_achat" : "pack_facture", f.client_email, {
     prenom, pack: pack.nom, date_fin: dateFr(pack.date_fin), interventions: await resumePack(pack),
     facture: f.numero, montant: eur(f.total),
   }, lien, [{ nom: `Facture_${f.numero}.pdf`, octets }], test);
@@ -218,7 +218,7 @@ async function mailFacture(f: any, octets: Uint8Array, prenom: string, pack: any
 
 // deno-lint-ignore no-explicit-any
 async function mailPackPeppol(f: any, prenom: string, pack: any, lien: string) {
-  await mailClient("pack_achat_peppol", f.client_email, {
+  await mailClient(offert(f) ? "pack_offert_peppol" : "pack_achat_peppol", f.client_email, {
     prenom, pack: pack.nom, date_fin: dateFr(pack.date_fin), interventions: await resumePack(pack),
     facture: f.numero, montant: eur(f.total),
   }, lien, []);
@@ -243,6 +243,9 @@ function signatureHTML(ent: Record<string, string>): string {
     `<span style="color:#0052CC;font-weight:bold;">W</span>&nbsp;&nbsp;${L("https://" + site + "/", site, "#0052CC")}</td></tr>` +
     `<tr><td style="padding:9px 0 0;font-size:11.5px;line-height:1.6;color:#8a97a3;">${pied}</td></tr></table>`;
 }
+/** Pack offert depuis l'ERP : facture payée à 0 €, remise de 100 %. */
+// deno-lint-ignore no-explicit-any
+const offert = (f: any) => Number(f?.total) === 0 && Number(f?.remise_pct) === 100;
 // Textes par défaut : identiques à MAIL_MODELES_PACK_DEFAUT (admin/assets/js/mail-modeles.js).
 const MODELES: Record<string, { objet: string; corps: string }> = {
   pack_achat: { objet: "Votre {pack} est actif — facture {facture}",
@@ -251,6 +254,10 @@ const MODELES: Record<string, { objet: string; corps: string }> = {
     corps: "Bonjour {prenom},\n\nVous trouverez en pièce jointe la facture {facture} de votre {pack} : {montant} à régler par virement sur le compte {iban} (communication : {facture}).\n\nVotre pack s'active dès réception du paiement." },
   pack_achat_peppol: { objet: "Votre {pack} est actif — facture {facture}",
     corps: "Bonjour {prenom},\n\nMerci pour votre confiance.\nVotre {pack} est actif jusqu'au {date_fin} : {interventions}.\n\nVotre facture {facture} ({montant}, payée) vous a été transmise via Peppol.\nVous la retrouvez aussi dans votre espace client.\n\n{lien_espace}\n\nPour votre première intervention, appelez-moi ou répondez simplement à ce mail." },
+  pack_offert: { objet: "Votre {pack} vous est offert",
+    corps: "Bonjour {prenom},\n\nJ'ai le plaisir de vous offrir un {pack}.\nIl est actif jusqu'au {date_fin} : {interventions}.\n\nVous trouverez la facture {facture} (0 €, offerte) en pièce jointe.\n\n{lien_espace}\n\nPour votre première intervention, appelez-moi ou répondez simplement à ce mail." },
+  pack_offert_peppol: { objet: "Votre {pack} vous est offert",
+    corps: "Bonjour {prenom},\n\nJ'ai le plaisir de vous offrir un {pack}.\nIl est actif jusqu'au {date_fin} : {interventions}.\n\nLa facture {facture} (0 €, offerte) vous a été transmise via Peppol.\nVous la retrouvez aussi dans votre espace client.\n\n{lien_espace}\n\nPour votre première intervention, appelez-moi ou répondez simplement à ce mail." },
   pack_lien: { objet: "Votre lien de connexion — IT Soluce",
     corps: "Bonjour,\n\nVoici votre lien pour ouvrir votre espace client IT Soluce :\n\n{lien_espace}\n\nSi vous n'avez rien demandé, ignorez simplement ce message." },
   pack_acces: { objet: "Votre espace client IT Soluce",

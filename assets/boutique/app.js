@@ -424,6 +424,10 @@ function vCommande(){
     <div class="f"><label for="c-em">E-mail</label><input id="c-em" type="email" value="${esc(C.em||'')}" class="${e.em?'err':''}" autocomplete="email">${e.em?'<span class="msg">Adresse e-mail invalide</span>':''}</div><div class="f"><label for="c-tl">Téléphone</label><input id="c-tl" type="tel" value="${esc(C.tl||'')}" class="${e.tl?'err':''}" placeholder="0470 12 34 56" autocomplete="tel"></div></div>
     <div style="margin-top:14px"><label class="mode ${!C.creer?'on':''}"><input type="radio" name="cpt" ${!C.creer?'checked':''} onchange="lireC();C.creer=false;C.err={};rendre(true)"><span><b>Commander sans compte</b><small>La facture et un lien de suivi du colis vous sont envoyés par e-mail.</small></span></label><label class="mode ${C.creer?'on':''}"><input type="radio" name="cpt" ${C.creer?'checked':''} onchange="lireC();C.creer=true;C.err={};rendre(true)"><span><b>Créer mon espace client</b><small>En plus : toutes vos commandes, factures et garanties au même endroit.</small></span></label></div>
     ${C.creer?`<div class="f" style="margin-top:12px"><label for="c-pw">Choisissez un mot de passe</label><div class="mdp"><input id="c-pw" type="password" value="${esc(C.pw||'')}" class="${e.pw?'err':''}" autocomplete="new-password" oninput="force(this.value,'fc')"><button type="button" onclick="voirMdp(this)">Afficher</button></div><div class="force" id="fc">${'<i></i>'.repeat(4)}</div>${e.pw?'<span class="msg">8 caractères minimum, avec minuscule, majuscule, chiffre et symbole</span>':'<span class="aide">8 caractères minimum, avec minuscule, majuscule, chiffre et symbole.</span>'}</div>`:''}`;
+  const ent=(u&&u.meta&&u.meta.entreprise)||{};
+  if(C.pro==null)C.pro=!!ent.tva;if(C.so==null&&ent.societe)C.so=ent.societe;if(C.tva==null&&ent.tva)C.tva=ent.tva;
+  const pro=`<div class="tc" role="radiogroup" aria-label="Type d’achat"><label class="${!C.pro?'on':''}"><input type="radio" name="tc" ${!C.pro?'checked':''} onchange="lireC();C.pro=false;C.err={};rendre(true)">Particulier</label><label class="${C.pro?'on':''}"><input type="radio" name="tc" ${C.pro?'checked':''} onchange="lireC();C.pro=true;C.err={};rendre(true)">Entreprise</label></div>
+    ${C.pro?`<div class="fg" style="margin-bottom:14px"><div class="f"><label for="c-so">Nom de l’entreprise</label><input id="c-so" value="${esc(C.so||'')}" class="${e.so?'err':''}" autocomplete="organization"></div><div class="f"><label for="c-tva">Numéro de TVA</label><input id="c-tva" value="${esc(C.tva||'')}" class="${e.tva?'err':''}" placeholder="BE0123.456.789" onblur="verifierTva(this.value)">${e.tva?'<span class="msg">Numéro de TVA invalide</span>':''}</div></div><div id="tva-i">${C.tvaInfo||''}</div>`:''}`;
   const ad=adrDefaut();
   let adr='';
   if(ad&&decoupe(ad.adr)&&!C.autreAdr)adr=`<div class="cpt" style="margin-top:12px;background:#fff;border:1px solid var(--ln2)">${I.home}<div><b>${esc(ad.lib||'Adresse')}</b><small>${esc(ad.adr)}</small></div><button onclick="lireC();C.autreAdr=true;rendre(true)">Modifier</button></div>`;
@@ -434,11 +438,11 @@ function vCommande(){
     ${C.ptsErr?`<div class="msg">${esc(C.ptsErr)}</div>`:''}${C.pts===false?'<div class="note" style="text-align:left">Recherche…</div>':''}
     ${Array.isArray(C.pts)&&C.pts.length?'<div id="ptmap" class="ptmap" role="application" aria-label="Carte des points relais bpost"></div>':''}
     ${Array.isArray(C.pts)?(C.pts.length?ptsVus().map(x=>`<label class="pt ${C.pt&&C.pt.id===x.id?'on':''}"><input type="radio" name="pt" ${C.pt&&C.pt.id===x.id?'checked':''} onchange="choisirPoint(${x.id})"><span><b>${esc(joli(x.nom))}</b><small>${esc(joli(x.adresse))}${x.distance!=null?' · '+(x.distance<1000?x.distance+' m':(x.distance/1000).toFixed(1).replace('.',',')+' km'):''}${x.bbox?' · ouvert 24 h/24':''}</small></span></label>`).join(''):'<div class="note" style="text-align:left">Aucun point relais trouvé : essayez un code postal voisin.</div>'):''}${Array.isArray(C.pts)&&C.pts.length>ptsVus().length?`<button type="button" class="pt-plus" onclick="lireC();C.ptTous=true;rendre(true)">Voir d’autres points (${C.pts.length-ptsVus().length})</button>`:''}</div>
-    <p class="note" style="text-align:left;margin:14px 0 0">Votre adresse, pour la facture :</p>`+adr;
+    <p class="note" style="text-align:left;margin:14px 0 0">${C.pro?'Adresse de l’entreprise, pour la facture :':'Votre adresse, pour la facture :'}</p>`+adr;
   }
   if(C.livr==='main')adr+=`<div class="alerte i" style="margin-top:12px">${I.info}<span>Je vous contacte par téléphone sous 24 heures pour convenir du rendez-vous.<br>Le jour du rendez-vous, prévoyez votre ancien appareil chargé et son code de déverrouillage.</span></div>`;
-  const serv=[hyd?'la protection d’écran soit posée':'',C.livr==='main'?'le transfert de mes données soit réalisé':''].filter(Boolean);
-  const corps=`<div class="bloc"><b>1. Vos coordonnées</b>${coord}</div>
+  const serv=C.pro?[]:[hyd?'la protection d’écran soit posée':'',C.livr==='main'?'le transfert de mes données soit réalisé':''].filter(Boolean);
+  const corps=`<div class="bloc"><b>1. Vos coordonnées</b>${pro}${coord}</div>
    <div class="bloc"><b>2. Livraison</b>${modes().map(([k,l])=>`<label class="mode ${C.livr===k?'on':''}"><input type="radio" name="lv" ${C.livr===k?'checked':''} onchange="lireC();C.err={};C.livr='${k}';rendre(true);${k==='pt'?'if(C.pts==null)chercherPoints()':''}"><span>${k==='dom'||k==='pt'?BP:''}<b>${l.n}</b><small>${l.d}</small></span><em>${txtLivr(k,s)}</em></label>`).join('')}${adr}</div>
    <div class="bloc"><b>3. Paiement</b><p style="font-size:14px;color:var(--t2)">Vous êtes redirigé vers la page de paiement sécurisée de Mollie : Bancontact, carte bancaire, Apple Pay, Google Pay ou Belfius.</p>
     <label class="coche"><input type="checkbox" id="c-cgv" ${C.cgv?'checked':''} onchange="C.cgv=this.checked;if(C.err.cgv){delete C.err.cgv;lireC();rendre(true)}"><span>J’accepte les <a href="javascript:legal('cgv')">conditions générales de vente</a>, dont la garantie légale d’un an sur les smartphones reconditionnés (biens d’occasion) et de deux ans sur les produits neufs.<br>J’ai lu la <a href="javascript:legal('confidentialite')">politique de confidentialité</a>.</span></label>${e.cgv?'<div class="f"><span class="msg" style="margin-top:6px">Merci d’accepter les conditions pour continuer.</span></div>':''}
@@ -478,8 +482,21 @@ window.chercherPoints=async function(){
   catch(x){C.pts=null;C.ptsErr=x.message}
   rendre(true)};
 window.choisirPoint=function(id){lireC();C.pt=(C.pts||[]).find(x=>x.id===id)||null;if(C.err.pt)delete C.err.pt;rendre(true)};
-function lireC(){['pr','nm','em','tl','pw','ad','cp','vi'].forEach(k=>{const el=document.getElementById('c-'+k);if(el)C[k]=k==='pw'?el.value:el.value.trim()})}
+function lireC(){['pr','nm','em','tl','pw','ad','cp','vi','so','tva'].forEach(k=>{const el=document.getElementById('c-'+k);if(el)C[k]=k==='pw'?el.value:el.value.trim()})}
 window.lireC=lireC;
+/* N° de TVA : contrôle en direct, et information Peppol pour les entreprises belges. */
+window.verifierTva=async function(v){
+  const n=(v||'').replace(/[^A-Za-z0-9]/g,'');if(n.length<9){C.tvaInfo='';const z=$('#tva-i');if(z)z.innerHTML='';return}
+  let h='';
+  try{
+    const r=await fetch(FN,{method:'POST',headers:{'Content-Type':'application/json',apikey:SK,Authorization:'Bearer '+SK},body:JSON.stringify({action:'tva',tva:v})});
+    const j=await r.json();
+    if(j.valide===false)h=`<div class="alerte e" style="margin:0 0 14px">${I.info}<span>Ce numéro de TVA n’existe pas.<br>Vérifiez-le (ex. : BE0123.456.789).</span></div>`;
+    else if(j.inscrit)h=`<div class="alerte i" style="margin:0 0 14px">${I.info}<span>Votre entreprise est inscrite sur Peppol.<br>La facture lui sera transmise automatiquement via Peppol après le paiement.</span></div>`;
+    else if(j.belge&&j.inscrit===false)h=`<div class="alerte i" style="margin:0 0 14px">${I.info}<span>La facture au nom de l’entreprise vous sera envoyée en PDF par e-mail après le paiement.</span></div>`;
+  }catch{}
+  C.tvaInfo=h;const z=$('#tva-i');if(z)z.innerHTML=h;
+};
 window.payer=async function(){
   lireC();const e={},u=S.user;C.errSrv='';C.errCompte=false;
   const prenom=u&&u.prenom?u.prenom:C.pr,nom=u&&u.nom?u.nom:C.nm,tel=u&&u.tel?u.tel:C.tl,email=u?u.email:(C.em||'').toLowerCase();
@@ -490,14 +507,16 @@ window.payer=async function(){
   if(!rue||rue.length<3)e.ad=1;if(!/^[1-9]\d{3}$/.test(cp||''))e.cp=1;if(!ville)e.vi=1;
   if(!C.cgv)e.cgv=1;
   if(C.livr==='pt'&&!C.pt)e.pt=1;
-  if((aProt()||C.livr==='main')&&!C.ser)e.ser=1;
+  if(!C.pro&&(aProt()||C.livr==='main')&&!C.ser)e.ser=1;
+  const tvaN=(C.tva||'').replace(/[^A-Za-z0-9]/g,'').toUpperCase(),tvaV=/^[01]\d{9}$/.test(tvaN)?'BE'+tvaN:tvaN;
+  if(C.pro){if(!C.so)e.so=1;if(!/^[A-Z]{2}[0-9A-Z]{8,12}$/.test(tvaV)||(tvaV.startsWith('BE')&&!/^BE[01]\d{9}$/.test(tvaV)))e.tva=1}
   C.err=e;if(Object.keys(e).length){rendre(true);toast('Quelques informations manquent');return}
   const b=$('#b-payer');if(b){b.disabled=true;b.textContent='Redirection vers le paiement…'}
   const lignes=S.panier.filter(l=>!l.lie).map(l=>({id:l.tel?l.pid:l.key,q:l.q,prot:!!(l.tel&&S.panier.some(x=>x.lie===l.key))}));
   try{
     const {data:{session}}=await sb.auth.getSession();
     const r=await fetch(FN,{method:'POST',headers:{'Content-Type':'application/json',apikey:SK,Authorization:'Bearer '+(session?session.access_token:SK)},
-      body:JSON.stringify({action:'commande',lignes,livraison:C.livr,point_id:C.livr==='pt'&&C.pt?C.pt.id:undefined,cgv:true,consentement:!!C.ser,prenom,nom,email,telephone:tel,rue,cp,ville,creer_compte:!u&&C.creer,mdp:!u&&C.creer?C.pw:undefined})});
+      body:JSON.stringify({action:'commande',lignes,livraison:C.livr,point_id:C.livr==='pt'&&C.pt?C.pt.id:undefined,cgv:true,consentement:!!C.ser||!!C.pro,type:C.pro?'entreprise':'particulier',societe:C.pro?C.so:undefined,tva:C.pro?tvaV:undefined,prenom,nom,email,telephone:tel,rue,cp,ville,creer_compte:!u&&C.creer,mdp:!u&&C.creer?C.pw:undefined})});
     const j=await r.json().catch(()=>({}));
     if(r.status===409){C.errCompte=true;rendre(true);return}
     if(!r.ok||!j.url)throw new Error(j.error||'Erreur technique, réessayez ou appelez-moi au +32 474 05 66 59.');
@@ -854,6 +873,7 @@ function vCompte(tab,sub,q){
     const m=u.meta||{};
     c=`<h1>Profil et sécurité</h1><p class="lead">Vos informations et votre mot de passe.</p><div class="ec-g">
      <div class="cd"><div class="cd-t"><b>Informations</b></div><div class="fg"><div class="f" style="margin-bottom:10px"><label for="p-pr">Prénom</label><input id="p-pr" value="${esc(u.prenom)}" autocomplete="given-name"></div><div class="f" style="margin-bottom:10px"><label for="p-nm">Nom</label><input id="p-nm" value="${esc(u.nom)}" autocomplete="family-name"></div></div><div class="f" style="margin-bottom:10px"><label>E-mail</label><input value="${esc(u.email)}" type="email" disabled><span class="aide">Pour changer d’adresse e-mail, écrivez-moi à contact@itsoluce.be.</span></div><div class="f" style="margin-bottom:14px"><label for="p-tl">Téléphone</label><input id="p-tl" value="${esc(u.tel)}" type="tel" autocomplete="tel"></div><button class="btn s" onclick="profilEnr(this)">Enregistrer</button></div>
+     <div class="cd"><div class="cd-t"><b>Entreprise (facultatif)</b></div><p style="font-size:13.5px;color:var(--t2);margin-bottom:12px">Pour recevoir vos factures au nom de votre entreprise.<br>Si elle est inscrite sur Peppol, la facture lui est transmise automatiquement.</p><div class="f" style="margin-bottom:10px"><label for="p-so">Nom de l’entreprise</label><input id="p-so" value="${esc((m.entreprise&&m.entreprise.societe)||'')}" autocomplete="organization"></div><div class="f" style="margin-bottom:14px"><label for="p-tva">Numéro de TVA</label><input id="p-tva" value="${esc((m.entreprise&&m.entreprise.tva)||'')}" placeholder="BE0123.456.789"></div><button class="btn s" onclick="entrepriseEnr(this)">Enregistrer</button></div>
      <div class="cd"><div class="cd-t"><b>Mot de passe</b></div><div class="f" style="margin-bottom:10px"><label for="p-pa">Mot de passe actuel</label><input id="p-pa" type="password" autocomplete="current-password"></div><div class="f" style="margin-bottom:14px"><label for="p-pn">Nouveau mot de passe</label><input id="p-pn" type="password" autocomplete="new-password"><span class="aide">8 caractères minimum, avec minuscule, majuscule, chiffre et symbole.</span></div><button class="btn s" onclick="mdpChanger(this)">Changer le mot de passe</button><p style="font-size:13px;color:var(--t2);margin-top:12px">Pas encore de mot de passe, ou oublié ? <a href="javascript:mdpLien()">Recevoir un lien pour en choisir un</a></p></div>
      <div class="cd"><div class="cd-t"><b>Notifications</b></div><div class="reg"><div><b>Suivi des commandes</b><small>E-mail à chaque étape</small></div><label class="sw2"><input type="checkbox" ${m.notif_suivi===false?'':'checked'} onchange="prefEnr('notif_suivi',this.checked)"><i></i></label></div><div class="reg"><div><b>Rappels du pack</b><small>Bilan santé, protections restantes</small></div><label class="sw2"><input type="checkbox" ${m.notif_pack===false?'':'checked'} onchange="prefEnr('notif_pack',this.checked)"><i></i></label></div><div class="reg"><div><b>Nouveautés de la boutique</b><small>1 e-mail par mois maximum</small></div><label class="sw2"><input type="checkbox" ${m.nouveautes?'checked':''} onchange="prefEnr('nouveautes',this.checked)"><i></i></label></div></div>
      <div class="cd"><div class="cd-t"><b>Mes données</b></div><p style="font-size:13.5px;color:var(--t2);margin-bottom:12px">Téléchargez vos données ou supprimez votre espace. Les factures restent conservées pendant la durée imposée par la loi.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn s g" onclick="exporter()">Télécharger mes données</button><button class="btn s g" style="color:var(--d)" onclick="supprimerEspace(this)">Supprimer mon espace</button></div></div>
@@ -914,6 +934,12 @@ window.adrEnr=async function(){
 };
 window.adrSuppr=async function(i){const A=(S.user.adresses||[]).filter(a=>!a.client).filter((a,k)=>k!==i);if(A.length&&!A.some(a=>a.defaut))A[0].defaut=true;if(await majMeta({adresses:A},'Adresse supprimée'))rendre(true)};
 window.adrDefautSet=async function(i){const A=(S.user.adresses||[]).filter(a=>!a.client).map((a,k)=>Object.assign({},a,{defaut:k===i}));if(await majMeta({adresses:A},'Adresse par défaut modifiée'))rendre(true)};
+window.entrepriseEnr=async function(b){
+  const so=$('#p-so').value.trim().slice(0,120),n=$('#p-tva').value.replace(/[^A-Za-z0-9]/g,'').toUpperCase(),tva=/^[01]\d{9}$/.test(n)?'BE'+n:n;
+  if(!so!==!tva){toast('Indiquez le nom de l’entreprise et le numéro de TVA');return}
+  if(tva&&(!/^[A-Z]{2}[0-9A-Z]{8,12}$/.test(tva)||(tva.startsWith('BE')&&!/^BE[01]\d{9}$/.test(tva)))){toast('Numéro de TVA invalide');return}
+  b.disabled=true;const ok=await majMeta({entreprise:so?{societe:so,tva}:null},so?'Entreprise enregistrée':'Entreprise retirée');b.disabled=false;if(ok){C.pro=null;C.so=null;C.tva=null;rendre(true)}
+};
 window.profilEnr=async function(b){b.disabled=true;const ok=await majMeta({prenom:$('#p-pr').value.trim(),nom:$('#p-nm').value.trim(),telephone:$('#p-tl').value.trim()},'Informations enregistrées');b.disabled=false;if(ok)rendre(true)};
 window.prefEnr=function(k,v){majMeta({[k]:v},'Préférence enregistrée')};
 window.mdpChanger=async function(b){
