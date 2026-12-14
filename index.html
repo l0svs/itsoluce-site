@@ -2546,6 +2546,8 @@ a.irow:hover .irow__ic { background: #0052CC; border-color: #0052CC; color: #fff
 .btq__p{display:flex;align-items:center;gap:12px;background:#fff;border-radius:14px;padding:14px 16px;font-size:13.5px;color:#1d1d1f}
 .btq__p svg{flex-shrink:0;width:22px;height:22px;color:#0052CC}
 .btq__p small{display:block;color:#6e6e73;font-size:12.5px}
+.btq__bp{flex-shrink:0;height:28px;width:auto}
+.btq__p small b{font-weight:inherit}
 .btq__grid.reveal-group>*,.btq__plus.reveal-group>*{opacity:0;transform:translateY(24px);transition:opacity .55s ease,transform .55s cubic-bezier(.22,.61,.36,1),box-shadow .35s ease}
 .btq__grid.reveal-group.in>*,.btq__plus.reveal-group.in>*{opacity:1;transform:none}
 .btq__grid.reveal-group.in>*:nth-child(2),.btq__plus.reveal-group.in>*:nth-child(2){transition-delay:.09s}
@@ -3411,7 +3413,7 @@ body .hero .hero__icons{animation-delay:.9s}
 
     <div class="btq__plus reveal-group">
       <div class="btq__p"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg><span>Garantie 1 an<small>2 ans sur les produits neufs</small></span></div>
-      <div class="btq__p"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="13" height="10" rx="1.5"/><path d="M16 10h3l2 3v4h-5"/><circle cx="7.5" cy="18" r="1.5"/><circle cx="17.5" cy="18" r="1.5"/></svg><span>Livraison via bpost<small>Offerte dès 50 € d’achat<br>Expédié sous 2 à 3 jours ouvrables</small></span></div>
+      <div class="btq__p"><img class="btq__bp" src="img/transport/bpost.svg" alt="bpost" width="48" height="28"><span>Livraison via bpost<small>Offerte dès <b id="btqGrat">50 €</b> d’achat<br>Expédié sous 2 à 3 jours ouvrables</small></span></div>
       <div class="btq__p"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v6a5 5 0 0 1-10 0z"/><path d="M10 3v4M14 3v4M12 18v3"/></svg><span>Câble USB-C fourni<small>Dans la boîte de chaque smartphone</small></span></div>
     </div>
 
@@ -4205,6 +4207,8 @@ const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)
 /* ── Boutique : smartphones en stock, prix lus en direct (même source que boutique.html) ── */
 (function () {
   const g = document.getElementById('btqGrille'); if (!g) return;
+  fetch(SB_URL + '/rest/v1/rpc/boutique_parametres', { method: 'POST', headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY, 'Content-Type': 'application/json' }, body: '{}' })
+    .then(r => r.ok ? r.json() : null).then(p => { const v = p && Number(p.livraison_gratuite_des), e = document.getElementById('btqGrat'); if (e && v > 0) e.textContent = new Intl.NumberFormat('fr-BE').format(v) + ' €'; }).catch(() => {});
   const eur = v => new Intl.NumberFormat('fr-BE', { minimumFractionDigits: Number(v) % 1 ? 2 : 0, maximumFractionDigits: 2 }).format(v);
   const esc = t => String(t ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   fetch(SB_URL + '/rest/v1/rpc/boutique_catalogue', { method: 'POST', headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY, 'Content-Type': 'application/json' }, body: '{}' })

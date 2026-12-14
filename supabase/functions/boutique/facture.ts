@@ -51,7 +51,8 @@ export type Extra = { methode?: string; reconditionne?: boolean; commande?: stri
 
 export async function factureErpPdf(f: Doc, ent: Ent, logo: Uint8Array | null, x: Extra = {}): Promise<Uint8Array> {
   const pdf = await PDFDocument.create();
-  pdf.setTitle(`Facture ${f.numero}`);
+  const nc = f.type_document === "note_credit";
+  pdf.setTitle(`${nc ? "Note de crédit" : "Facture"} ${f.numero}`);
   pdf.setAuthor(ent.entreprise_nom || "IT Soluce");
   const page = pdf.addPage([W, H]);
   const P = await polices(pdf);
@@ -105,7 +106,7 @@ export async function factureErpPdf(f: Doc, ent: Ent, logo: Uint8Array | null, x
 
   // ── Titre, numéro, dates
   y = basEntete + 40;
-  const wTitre = t("FACTURE", PAD, y + 26, { t: 28, f: P.b });
+  const wTitre = t(nc ? "NOTE DE CRÉDIT" : "FACTURE", PAD, y + 26, { t: 28, f: P.b });
   if (f.statut === "payee") {
     const bx = PAD + wTitre + 12, bw = larg("PAYÉE", P.b, 13) / K + 24, by = y + 6;
     page.drawRectangle({ x: px(bx), y: H - px(by + 26), width: px(bw), height: px(26), borderColor: C.vert, borderWidth: px(2), rotate: degrees(4), opacity: 0 });
@@ -116,6 +117,7 @@ export async function factureErpPdf(f: Doc, ent: Ent, logo: Uint8Array | null, x
   t(`Date d'émission : `, droite - larg(dateLongue(f.date_emission), P.s, 12) / K, y + 34, { t: 12, c: C.g5, d: true });
   t(dateLongue(f.date_emission), droite, y + 34, { t: 12, f: P.s, d: true });
   if (f.statut === "payee") t(`Réglée par ${mode}${f.date_paiement ? ` le ${dateLongue(f.date_paiement)}` : ""}`, droite, y + 52, { t: 12, c: C.vert, d: true });
+  if (nc && f.statut === "remboursee") t(`Remboursée par ${mode}${f.date_paiement ? ` le ${dateLongue(f.date_paiement)}` : ""}`, droite, y + 52, { t: 12, c: C.vert, d: true });
   if (x.commande) t(`Réf. commande : ${x.commande}`, PAD, y + 26 + 20 + 17, { t: 11, c: C.g8 });
 
   // ── Facturé à
@@ -187,8 +189,8 @@ export async function factureErpPdf(f: Doc, ent: Ent, logo: Uint8Array | null, x
   if (yp < y + 24) yp = y + 24;
   ligne(PAD, yp, droite, 1, C.trait);
   yp += 14 + 11;
-  const wA = t("Facture acquittée", PAD, yp, { t: 10.5, f: P.b, c: C.vert });
-  t(` — réglée par ${mode}. Merci de votre paiement.`, PAD + wA, yp, { t: 10.5, c: C.g8 });
+  const wA = t(nc ? "Note de crédit remboursée" : "Facture acquittée", PAD, yp, { t: 10.5, f: P.b, c: C.vert });
+  t(nc ? ` — remboursée par ${mode}.` : ` — réglée par ${mode}. Merci de votre paiement.`, PAD + wA, yp, { t: 10.5, c: C.g8 });
   yp += 18 + 6;
   t(ent.finance_mention_tva && !/^TVA non applicable,? (art\.|article) 56bis/i.test(ent.finance_mention_tva) ? ent.finance_mention_tva : "Régime particulier de franchise des petites entreprises", PAD, yp, { t: 10.5, c: C.g8 });
   yp += 18 + 4;

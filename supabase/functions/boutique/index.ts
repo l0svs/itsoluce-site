@@ -357,11 +357,12 @@ async function journalMail(cmd: any, type: string) {
 }
 /** Mail d'étape (préparée, expédiée, livrée, rendez-vous, remise, remboursement). */
 // deno-lint-ignore no-explicit-any
-async function mailEtape(cmd: any, cle: string) {
-  const m = await modele(cle, varsCmd(cmd));
+async function mailEtape(cmd: any, cle: string, pieces: Piece[] = [], plus: Record<string, string> = {}) {
+  const m = await modele(cle, varsCmd(cmd, plus));
   const sansSuivi = cle === "remboursement" || cle === "annulation";
   await mail(cmd.email, m.objet, par(`Bonjour ${esc(cmd.prenom)},`) + par(...m.lignes) +
-    (sansSuivi ? "" : bouton(lienSuivi(cmd), cle === "expediee" ? "Suivre mon colis" : "Suivre ma commande")));
+    (pieces.length ? par("La note de crédit correspondante est jointe à cet e-mail en PDF.") : "") +
+    (sansSuivi ? "" : bouton(lienSuivi(cmd), cle === "expediee" ? "Suivre mon colis" : "Suivre ma commande")), pieces);
   await journalMail(cmd, cle);
 }
 
@@ -587,6 +588,31 @@ async function facturePdf(req: Request, c: Record<string, unknown>) {
   return { nom: `${fac.type === "note_credit" ? "Note_de_credit" : "Facture"}_${fac.numero}.pdf`, pdf: base64(octets) };
 }
 
+// ═══ Note de crédit automatique (annulation, remboursement) ═══
+// Même règle que l'ERP (Factures) : la base attribue le numéro de la série des notes de crédit.
+// deno-lint-ignore no-explicit-any
+async function noteCredit(cmd: any, montant: number, motif: string): Promise<{ octets: Uint8Array; numero: string } | null> {
+  if (!cmd.facture_id) return null;
+  const f = (await rest(`factures?id=eq.${cmd.facture_id}&select=*`))[0];
+  if (!f || !f.emise_le) return null;
+  const complet = Math.abs(montant - Number(f.total)) < 0.005 && !(Number(f.remise) > 0);
+  const lignes = complet
+    ? (f.lignes || []).map((l: Record<string, unknown>) => ({ description: l.description, quantite: l.quantite, prix_unitaire: -(Number(l.prix_unitaire) || 0), total: -(Number(l.total) || 0), stock_id: "" }))
+    : [{ description: `Remboursement — facture ${f.numero}`, quantite: 1, prix_unitaire: -montant, total: -montant, stock_id: "" }];
+  const auj = new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Brussels" });
+  const nc = (await rest("factures", { method: "POST", headers: { Prefer: "return=representation" }, body: JSON.stringify({
+    type_document: "note_credit", facture_origine_id: f.id, statut: "remboursee", client_id: f.client_id, client_nom: f.client_nom,
+    client_email: f.client_email, client_telephone: f.client_telephone, client_adresse: f.client_adresse,
+    client_societe: f.client_societe, client_tva: f.client_tva, date_emission: auj, date_paiement: auj, mode_paiement: f.mode_paiement || "en_ligne",
+    lignes, total: -montant, remise: 0, acompte: 0, acompte_type: "euro", motif_credit: motif, stock_decremente: true, updated_at: new Date().toISOString(),
+  }) }))[0];
+  const octets = await factureErpPdf({ ...nc, notes: `Facture d'origine ${f.numero} · motif : ${motif.toLowerCase()}` }, await entreprise(), await logo(),
+    { methode: NOM_METHODE[cmd.methode] || cmd.methode || "", commande: cmd.numero });
+  try { await archiver(nc, octets); } catch (e) { console.error("archive NC", e); }
+  await rest(`factures?id=eq.${nc.id}`, { method: "PATCH", body: JSON.stringify({ email_envoye: true, date_envoi: new Date().toISOString() }) }).catch(() => {});
+  return { octets, numero: nc.numero };
+}
+
 // ═══ Étapes de la commande, depuis l'ERP (page Boutique) ═══
 const ETAPES: Record<string, { de: string[]; vers: string; mail: string | null; champ?: string }> = {
   preparee: { de: ["payee"], vers: "preparee", mail: "preparee", champ: "preparee_le" },
@@ -609,6 +635,7 @@ async function etape(req: Request, c: Record<string, unknown>) {
   const maint = new Date().toISOString();
   // deno-lint-ignore no-explicit-any
   const maj: Record<string, any> = { updated_at: maint };
+  let ncEtape: { octets: Uint8Array; numero: string } | null = null;
   if (quoi === "appro") {
     const a = (c.appro && typeof c.appro === "object") ? c.appro as Record<string, unknown> : {};
     const propre: Record<string, string> = {};
@@ -642,6 +669,7 @@ async function etape(req: Request, c: Record<string, unknown>) {
       await mollie(`payments/${cmd.mollie_payment_id}/refunds`, { method: "POST",
         body: JSON.stringify({ amount: { currency: "EUR", value: montant.toFixed(2) }, description: `Remboursement commande ${cmd.numero}` }) });
       cmd.total = montant;
+      try { ncEtape = await noteCredit(cmd, montant, "Rétractation du client"); } catch (x) { console.error("note de crédit", x instanceof Error ? x.message : x); }
     }
     maj.statut = e.vers;
     if (e.champ) maj[e.champ] = maint;
@@ -649,8 +677,8 @@ async function etape(req: Request, c: Record<string, unknown>) {
   const r = await rest(`boutique_commandes?id=eq.${id}`, { method: "PATCH", headers: { Prefer: "return=representation" }, body: JSON.stringify(maj) });
   const apres = { ...r[0], total: cmd.total, mails: cmd.mails };
   let mailOk = true;
-  if (e.mail) { try { await mailEtape(apres, e.mail); } catch (x) { mailOk = false; console.error("mail étape", x instanceof Error ? x.message : x); } }
-  return { ok: true, mailOk, commande: { ...r[0], mails: apres.mails } };
+  if (e.mail) { try { await mailEtape(apres, e.mail, ncEtape ? [{ nom: `Note_de_credit_${ncEtape.numero}.pdf`, octets: ncEtape.octets }] : []); } catch (x) { mailOk = false; console.error("mail étape", x instanceof Error ? x.message : x); } }
+  return { ok: true, mailOk, note_credit: ncEtape?.numero || null, commande: { ...r[0], mails: apres.mails } };
 }
 
 // ═══ Vente sur place, depuis l'ERP (page Boutique) ═══════
@@ -770,11 +798,13 @@ async function annulation(req: Request, c: Record<string, unknown>) {
     throw new ErreurClient("Le remboursement n’a pas pu être lancé. Votre commande n’est pas annulée : contactez-moi à contact@itsoluce.be.", 502);
   }
   const apres = { ...r[0], mails: cmd.mails };
-  try { await mailEtape(apres, "annulation"); } catch (e) { console.error("mail annulation", e instanceof Error ? e.message : e); }
+  let nc: { octets: Uint8Array; numero: string } | null = null;
+  try { nc = await noteCredit(cmd, montant, "Annulation de la commande par le client"); } catch (e) { console.error("note de crédit", e instanceof Error ? e.message : e); }
+  try { await mailEtape(apres, "annulation", nc ? [{ nom: `Note_de_credit_${nc.numero}.pdf`, octets: nc.octets }] : []); } catch (e) { console.error("mail annulation", e instanceof Error ? e.message : e); }
   await mail(EXPEDITEUR, `Commande ${cmd.numero} annulée par le client — ${cmd.prenom} ${cmd.nom}`,
     par(`Le client a annulé la commande <b>${esc(cmd.numero)}</b> depuis son espace client (statut avant : ${esc(cmd.statut)}).`,
       `Remboursement Mollie de ${esc(eur(montant))} lancé automatiquement.`) +
-    petit("Si des articles avaient déjà été commandés chez le fournisseur, ils restent en stock chez toi.", "Pense à établir la note de crédit dans Factures.")).catch(() => {});
+    petit("Si des articles avaient déjà été commandés chez le fournisseur, ils restent en stock chez toi.", nc ? `Note de crédit ${nc.numero} émise, archivée et envoyée automatiquement.` : "La note de crédit n’a pas pu être émise : établis-la dans Factures.")).catch(() => {});
   return { ok: true, numero: cmd.numero, montant };
 }
 
