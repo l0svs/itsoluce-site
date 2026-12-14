@@ -586,6 +586,16 @@ body{font-size:14px;}
 /* fenêtres */
 .mo-ov{position:fixed;inset:0;background:rgba(10,10,14,.45);display:none;align-items:center;justify-content:center;z-index:300;padding:16px}
 .mo-ov.open{display:flex}
+.v-sug{position:relative}.v-sug:empty{display:none}
+.v-sug>div{margin-top:4px;border:1px solid var(--ln2);border-radius:10px;max-height:240px;overflow:auto;background:var(--bg2)}
+.v-sug button{display:flex;width:100%;justify-content:space-between;gap:10px;text-align:left;border:0;border-bottom:1px solid var(--ln);background:none;padding:9px 11px;font:inherit;font-size:13px;color:var(--t1);cursor:pointer}
+.v-sug button:hover{background:var(--bg3,rgba(0,0,0,.04))}.v-sug small{color:var(--t3);display:block;font-size:11.5px}
+.v-cli{display:flex;justify-content:space-between;align-items:center;gap:10px;border:1px solid var(--ln2);border-radius:10px;padding:9px 11px;margin:-4px 0 12px;font-size:13px}
+.v-l{display:grid;grid-template-columns:1fr 60px 100px 28px;gap:8px;align-items:center;border-bottom:1px solid var(--ln);padding:8px 0;font-size:13px}
+.v-l input{width:100%;border:1px solid var(--ln2);border-radius:8px;padding:7px 8px;font:inherit;font-size:13px;background:var(--bg2);color:var(--t1)}
+.v-l small{display:block;color:var(--t3);font-size:11.5px}.v-l .x{border:0;background:none;color:var(--t3);font-size:18px;cursor:pointer}
+.v-l a{color:var(--a);cursor:pointer}
+@media(max-width:640px){.v-l{grid-template-columns:1fr 50px 84px 24px}}
 .mo{width:560px;max-width:100%;max-height:calc(100vh - 32px);overflow:auto;background:var(--bg2);border-radius:18px;box-shadow:0 30px 80px rgba(0,0,0,.3)}
 .mo-h{padding:16px 20px;border-bottom:1px solid var(--ln);font-size:16px;font-weight:600;color:var(--t1)}.mo-h small{display:block;font-weight:400;color:var(--t2);font-size:12px;margin-top:2px}
 .mo-b{padding:16px 20px}
@@ -615,6 +625,7 @@ body{font-size:14px;}
 .v-choisi button{border:none;background:none;color:var(--a);font-family:inherit;font-size:12.5px;font-weight:500;cursor:pointer}
 @media(max-width:640px){.r2{grid-template-columns:1fr}}
 .calc{background:var(--bg3);border-radius:12px;padding:12px 14px;font-size:13px;line-height:1.6;color:var(--t1)}
+.calc:empty{display:none}.calc .ln{display:flex;justify-content:space-between;gap:10px}
 .calc b.m{font-size:20px}
 @media(max-width:1100px){.pk-kpis{grid-template-columns:repeat(3,1fr)}.pk-cols{grid-template-columns:1fr}}
 @media(max-width:640px){.pk-wrap{padding:0 14px 90px}.pk-kpis{grid-template-columns:repeat(2,1fr)}.pk-dg{grid-template-columns:repeat(2,1fr)}.r3,.fcards{grid-template-columns:1fr}}
@@ -728,7 +739,7 @@ setTimeout(function(){var v=document.getElementById('voile-nav');if(v)v.remove()
     <div id="pageBody" style="display:none;flex-direction:column;flex:1;overflow:hidden;">
       <div class="page-head">
         <div class="ph-left"><h1>Boutique</h1><p class="ph-resume" id="ph-resume">—</p></div>
-        <div class="ph-right"><a class="btn btn-secondary" href="/admin/gestion.html#mails-boutique">Modifier les e-mails</a><a class="btn btn-secondary" href="https://itsoluce.be/boutique.html" target="_blank" rel="noopener">Voir la boutique en ligne</a></div>
+        <div class="ph-right"><button class="btn btn-primary" onclick="ouvrirVente()">Vente sur place</button><a class="btn btn-secondary" href="/admin/gestion.html#mails-boutique">Modifier les e-mails</a><a class="btn btn-secondary" href="https://itsoluce.be/boutique.html" target="_blank" rel="noopener">Voir la boutique en ligne</a></div>
       </div>
       <div class="pk-wrap">
         <div class="pk-kpis" id="kpis"></div>
@@ -780,6 +791,25 @@ setTimeout(function(){var v=document.getElementById('voile-nav');if(v)v.remove()
   <div class="mo-b"><div class="calc" id="rt-calc"></div>
     <label class="chk"><input type="checkbox" id="rt-recu" onchange="document.getElementById('rt-ok').disabled=!this.checked"><span>J'ai reçu le colis retour et vérifié l'état du produit</span></label></div>
   <div class="mo-f"><button class="btn btn-secondary" onclick="fermer('moRetr')">Annuler</button><button class="btn btn-danger" id="rt-ok" disabled onclick="confirmerRetr()">Rembourser via Mollie</button></div>
+</div></div>
+
+<!-- Vente sur place -->
+<div class="mo-ov" id="moVente"><div class="mo" style="width:720px">
+  <div class="mo-h">Vente sur place<small>Smartphones et accessoires en stock, payés en espèces, carte ou virement / QR.</small></div>
+  <div class="mo-b">
+    <div class="fl"><label for="v-cli">Client</label><input id="v-cli" placeholder="Rechercher : nom, e-mail, téléphone, n° client…" oninput="vCherCli()" autocomplete="off"><div class="v-sug" id="v-cli-sug"></div></div>
+    <div id="v-cli-sel"></div>
+    <div id="v-nouv" style="display:none"><div class="r2"><div class="fl"><label for="v-pr">Prénom</label><input id="v-pr"></div><div class="fl"><label for="v-nm">Nom</label><input id="v-nm"></div></div>
+      <div class="r2"><div class="fl"><label for="v-em">E-mail</label><input id="v-em" type="email" placeholder="Obligatoire : facture et espace client"></div><div class="fl"><label for="v-tl">Téléphone</label><input id="v-tl" type="tel"></div></div></div>
+    <div class="fl" style="margin-top:6px"><label for="v-prod">Produits en stock</label><input id="v-prod" placeholder="Rechercher : iPhone 15, coque S24, chargeur…" oninput="vCherProd()" autocomplete="off"><div class="v-sug" id="v-prod-sug"></div></div>
+    <div id="v-lignes"></div>
+    <button class="btn btn-secondary" style="margin:4px 0 12px" onclick="vLibre()">+ Ligne libre</button>
+    <div class="fl"><label>Paiement reçu</label><div class="seg" id="v-mode"><button data-m="especes" onclick="vMode('especes')">Espèces</button><button data-m="carte" onclick="vMode('carte')">Carte</button><button data-m="virement" onclick="vMode('virement')">Virement / QR</button><button data-m="mixte" onclick="vMode('mixte')">Mixte</button></div></div>
+    <div class="fl"><label for="v-note">Note interne (facultatif)</label><input id="v-note" placeholder="Ex. remplacement suite à l'intervention du 14/12"></div>
+    <div class="calc" id="v-tot"></div>
+    <div class="hint">À l'encaissement : la facture est créée comme payée, archivée et envoyée au client en PDF.<br>Le même e-mail lui donne accès à son espace client : s'il n'a pas encore de mot de passe, il reçoit un lien personnel valable 30 jours pour le choisir.<br>Il y retrouve son achat, sa facture et sa garantie.</div>
+  </div>
+  <div class="mo-f"><button class="btn btn-secondary" onclick="fermer('moVente')">Annuler</button><button class="btn btn-primary" id="v-ok" onclick="encaisser()" disabled>Encaisser et envoyer la facture</button></div>
 </div></div>
 
 <!-- Aperçu e-mail -->
@@ -965,12 +995,12 @@ window.setFiltre=function(f){F=f;document.querySelectorAll('#segF button').forEa
 window.rendreListe=function(){
   const q=($('rch').value||'').toLowerCase().trim()
   const L=C.filter(GR[F]).filter(c=>!q||[c.numero,c.prenom,c.nom,c.email,c.suivi||''].join(' ').toLowerCase().includes(q))
-  $('liste').innerHTML=L.length?`<table class="pk-t"><thead><tr><th>Commande</th><th>Client</th><th>Total</th><th>Statut</th></tr></thead><tbody>${L.map(c=>{const na=(c.lignes||[]).filter(l=>l.type!=='inclus').length;return `<tr class="cl ${sel===c.id?'sel':''}" onclick="choisir('${c.id}')"><td><b>${esc(c.numero)}</b><div class="pk-sub">${dF(c.created_at)}</div></td><td>${esc(c.prenom+' '+c.nom)}<div class="pk-sub">${c.livraison==='main'?'Main propre':'bpost'} · ${na} article${na>1?'s':''}</div></td><td>${eur(c.total)}</td><td><span class="pill ${(ST[c.statut]||['','g'])[1]}">${esc((ST[c.statut]||[c.statut])[0])}</span></td></tr>`}).join('')}</tbody></table>`:`<div class="pk-vide">${C.length?'Aucune commande ici.':'Aucune commande pour le moment.<br>Les commandes payées sur la boutique apparaîtront ici.'}</div>`
+  $('liste').innerHTML=L.length?`<table class="pk-t"><thead><tr><th>Commande</th><th>Client</th><th>Total</th><th>Statut</th></tr></thead><tbody>${L.map(c=>{const na=(c.lignes||[]).filter(l=>l.type!=='inclus').length;return `<tr class="cl ${sel===c.id?'sel':''}" onclick="choisir('${c.id}')"><td><b>${esc(c.numero)}</b><div class="pk-sub">${dF(c.created_at)}</div></td><td>${esc(c.prenom+' '+c.nom)}<div class="pk-sub">${c.livraison==='place'?'Sur place':c.livraison==='main'?'Main propre':'bpost'} · ${na} article${na>1?'s':''}</div></td><td>${eur(c.total)}</td><td><span class="pill ${(ST[c.statut]||['','g'])[1]}">${esc((ST[c.statut]||[c.statut])[0])}</span></td></tr>`}).join('')}</tbody></table>`:`<div class="pk-vide">${C.length?'Aucune commande ici.':'Aucune commande pour le moment.<br>Les commandes payées sur la boutique apparaîtront ici.'}</div>`
 }
 window.choisir=function(id){sel=id;rendreListe();rendreDetail();if(innerWidth<900)$('detail').scrollIntoView({behavior:'smooth'})}
 function etapes(c){
   const m=c.livraison==='main'
-  const E=m?[['Payée',c.paye_le],['Préparée',c.preparee_le],['RDV fixé',c.rdv_le],['Remise',c.livree_le]]:[['Payée',c.paye_le],['Préparée',c.preparee_le||c.expediee_le],['Expédiée',c.expediee_le],['Livrée',c.livree_le]]
+  const E=c.livraison==='place'?[['Payée sur place',c.paye_le],['Remise',c.livree_le]]:m?[['Payée',c.paye_le],['Préparée',c.preparee_le],['RDV fixé',c.rdv_le],['Remise',c.livree_le]]:[['Payée',c.paye_le],['Préparée',c.preparee_le||c.expediee_le],['Expédiée',c.expediee_le],['Livrée',c.livree_le]]
   let i=-1;E.forEach((e,k)=>{if(e[1])i=k})
   return `<div class="b-steps">${E.map((e,k)=>`<div class="${k<=i?'ok':''} ${k===i?'cur':''}">${e[0]}<small>${k<=i&&e[1]?dF(e[1]):''}</small></div>`).join('')}</div>`
 }
@@ -997,7 +1027,7 @@ function rendreDetail(){
   ${c.erreur?`<div class="pk-alert">À vérifier : ${esc(c.erreur)}</div>`:''}
   <div class="b-sec"><h3>Client</h3><div class="b-cli"><div><small>Nom</small>${esc(c.prenom+' '+c.nom)}</div><div><small>Dossier client</small>${cl?`<a href="/admin/clients.html?q=${encodeURIComponent(cl.numero||'')}" style="color:var(--a)">${esc(cl.numero||cl.nom)}</a>`:'<span class="pk-sub">Créé au paiement</span>'}</div>
    <div><small>E-mail</small><a href="mailto:${esc(c.email)}" style="color:var(--a)">${esc(c.email)}</a></div><div><small>Téléphone</small><a href="tel:${esc(String(c.telephone||'').replace(/[^0-9+]/g,''))}" style="color:var(--a)">${esc(c.telephone)}</a></div>
-   <div><small>${c.livraison==='main'?'Adresse':'Adresse de livraison'}</small>${esc(c.rue+', '+c.cp+' '+c.ville)}</div><div><small>Espace client</small>${c.user_id?'Oui':'Commande sans compte'}</div></div></div>
+   <div><small>${c.livraison==='place'?'Vente':c.livraison==='main'?'Adresse':'Adresse de livraison'}</small>${c.livraison==='place'?'Sur place · '+esc({especes:'espèces',carte:'carte',virement:'virement / QR',mixte:'mixte'}[c.methode]||c.methode||''):esc(c.rue+', '+c.cp+' '+c.ville)}</div><div><small>Espace client</small>${c.user_id?'Oui':'Commande sans compte'}</div></div></div>
   <div class="b-sec"><h3>Articles et approvisionnement</h3>${fon.length>1?`<button class="btn btn-primary" style="margin-bottom:10px;padding:6px 12px;font-size:12px" onclick="panierFoneday([${fon.map(l=>l.i).join(',')}],this)">Ajouter les ${fon.length} articles Foneday au panier</button>`:''}<table class="b-art">${L.map(l=>`<tr><td>${esc(l.nom)}${l.q>1?' × '+l.q:''}<div class="pk-sub">${esc(l.detail||'')}${l.four==='Foneday'?` · Foneday SKU <b style="color:var(--t1)">${esc(l.sku||'?')}</b> · achat ${eur(l.achat)}`:l.four?` · Utopya réf. ${esc(l.ref)} · achat ${eur(l.achat)}`:''}</div>${l.four==='Foneday'&&l.appro==='commander'&&l.sku?`<div style="margin-top:6px"><button class="btn btn-primary" style="padding:4px 10px;font-size:11.5px" onclick="panierFoneday([${l.i}],this)">Ajouter au panier Foneday</button></div>`:''}${l.appro==='stock'?'':`<div class="b-src">${[['commander','À commander'],['commande','Commandé'],['recu','Reçu']].map(a=>`<button class="${l.appro===a[0]?'on':''}" onclick="appro(${l.i},'${a[0]}')">${a[1]}</button>`).join('')}</div>`}</td><td class="r">${l.type==='inclus'?'Inclus':eur(Number(l.prix)*l.q)}</td></tr>`).join('')}
    <tr><td>${c.livraison==='main'?'Remise en main propre et transfert':'Livraison via bpost'}</td><td class="r">${eur(c.port)}</td></tr>
    <tr class="b-tot"><td>Total payé${c.methode?' · '+esc(c.methode):''}${c.mollie_payment_id?' · Mollie '+esc(c.mollie_payment_id):''}</td><td class="r">${eur(c.total)}</td></tr></table>
@@ -1072,6 +1102,91 @@ window.confirmerRetr=async function(){
   if(!confirm(`Rembourser ${eur(mt)} via Mollie ?`))return
   if(await etape('rembourse',{colis_recu:$('rt-recu').checked,montant:mt}))fermer('moRetr')
 }
+/* ═══ Vente sur place ═══ */
+let V={cli:null,lignes:[],mode:'',clients:null,cat:null}
+const nrm=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+window.ouvrirVente=async function(){
+  V={cli:null,lignes:[],mode:'',clients:V.clients,cat:null}
+  ;['v-cli','v-prod','v-note','v-pr','v-nm','v-em','v-tl'].forEach(i=>$(i).value='')
+  $('v-cli-sug').innerHTML='';$('v-prod-sug').innerHTML='';$('v-cli-sel').innerHTML='';$('v-nouv').style.display='none'
+  document.querySelectorAll('#v-mode button').forEach(b=>b.classList.remove('on'))
+  vRendre();ouvrir('moVente');setTimeout(()=>$('v-cli').focus(),50)
+  try{
+    const [cl,cat,bp]=await Promise.all([
+      V.clients?{data:V.clients}:sb.from('clients').select('id,numero,nom,email,telephone,societe').is('supprime_le',null).order('nom').limit(5000),
+      sb.rpc('boutique_catalogue'),
+      sb.from('boutique_produits').select('id,utopya_sku,foneday_id').eq('actif',true)])
+    V.clients=cl.data||[]
+    const bpm=Object.fromEntries((bp.data||[]).map(x=>[x.id,x]))
+    const us=[...new Set((bp.data||[]).map(x=>x.utopya_sku).filter(Boolean))],fs=[...new Set((bp.data||[]).map(x=>x.foneday_id).filter(Boolean))]
+    const [u,f]=await Promise.all([us.length?sb.from('utopya_offres').select('sku,prix').in('sku',us):{data:[]},fs.length?sb.from('foneday_produits').select('id,sku,prix_achat').in('id',fs):{data:[]}])
+    const um=Object.fromEntries((u.data||[]).map(x=>[x.sku,Number(x.prix)])),fm=Object.fromEntries((f.data||[]).map(x=>[x.id,Number(x.prix_achat)]))
+    const ach=id=>{const b=bpm[id]||{};return b.utopya_sku?um[b.utopya_sku]??null:b.foneday_id?fm[b.foneday_id]??null:null}
+    const d=cat.data||{},L=[]
+    for(const m of d.PH||[])for(const o of m.of||[])if(o.st>0)L.push({id:o.pid,nom:m.n,detail:[o.cap?o.cap+' Go':'',o.etat==='reco'?'Reconditionné':'Neuf',o.col].filter(Boolean).join(' · '),prix:Number(o.prix),st:o.st,achat:ach(o.pid),tel:true})
+    for(const a of d.AC||[])if(a.st>0)L.push({id:a.id,nom:a.n,detail:a.pour||'',prix:Number(a.p),st:a.st,achat:ach(a.id)})
+    V.cat=L
+  }catch(e){toast('Chargement impossible : '+e.message,'err')}
+}
+window.vCherCli=function(){
+  const q=nrm($('v-cli').value).trim(),box=$('v-cli-sug')
+  if(q.length<2||!V.clients){box.innerHTML=q.length>=2?'<div><button disabled>Chargement…</button></div>':'';return}
+  const r=V.clients.filter(c=>nrm([c.nom,c.societe,c.email,c.telephone,c.numero].join(' ')).includes(q)).slice(0,8)
+  box.innerHTML=`<div>${r.map(c=>`<button onclick="vChoisirCli(${c.id})"><span>${esc(c.nom)}${c.societe?' · '+esc(c.societe):''}<small>${esc(c.email||'Pas d’e-mail')}${c.telephone?' · '+esc(c.telephone):''}</small></span><small>${esc(c.numero||'')}</small></button>`).join('')}<button onclick="vNouveau()"><span><b>+ Nouveau client</b></span></button></div>`
+}
+window.vChoisirCli=function(id){
+  const c=V.clients.find(x=>x.id===id);V.cli=c;$('v-cli-sug').innerHTML='';$('v-cli').value='';$('v-nouv').style.display='none'
+  $('v-cli-sel').innerHTML=`<div class="v-cli"><span><b>${esc(c.nom)}</b><small style="display:block;color:var(--t3)">${esc(c.email||'')}${c.telephone?' · '+esc(c.telephone):''}</small>${c.email?'':'<small style="display:block;color:var(--d,#c0392b)">Ajoute une adresse e-mail à ce client avant de vendre (facture et espace client).</small>'}</span><a style="color:var(--a);cursor:pointer" onclick="vChanger()">Changer</a></div>`
+  vRendre()
+}
+window.vNouveau=function(){V.cli='nouveau';$('v-cli-sug').innerHTML='';$('v-cli-sel').innerHTML='';$('v-nouv').style.display='';const q=$('v-cli').value.trim();if(q.includes('@'))$('v-em').value=q;else if(q){const p=q.split(' ');$('v-pr').value=p.shift();$('v-nm').value=p.join(' ')}$('v-cli').value='';vRendre();$('v-pr').focus()}
+window.vChanger=function(){V.cli=null;$('v-cli-sel').innerHTML='';vRendre();$('v-cli').focus()}
+window.vCherProd=function(){
+  const q=nrm($('v-prod').value).trim(),box=$('v-prod-sug')
+  if(q.length<2){box.innerHTML='';return}
+  if(!V.cat){box.innerHTML='<div><button disabled>Chargement du stock…</button></div>';return}
+  const mots=q.split(/\s+/),r=V.cat.filter(p=>!V.lignes.some(l=>l.id===p.id)&&mots.every(m=>nrm(p.nom+' '+p.detail).includes(m))).slice(0,10)
+  box.innerHTML=`<div>${r.length?r.map(p=>`<button onclick="vAjout('${esc(p.id)}')"><span>${esc(p.nom)}<small>${esc(p.detail)} · ${p.st>=9?'en stock':p.st+' en stock'}${p.achat!=null?' · achat '+eur(p.achat):''}</small></span><b>${eur(p.prix)}</b></button>`).join(''):'<button disabled>Aucun produit en stock pour cette recherche.</button>'}</div>`
+}
+window.vAjout=function(id){const p=V.cat.find(x=>x.id===id);V.lignes.push({id:p.id,nom:p.nom,detail:p.detail,q:1,prix:p.prix,boutique:p.prix,achat:p.achat,st:p.st});$('v-prod').value='';$('v-prod-sug').innerHTML='';vRendre()}
+window.vLibre=function(){V.lignes.push({id:'',nom:'',detail:'',q:1,prix:'',libre:true});vRendre();const i=document.querySelectorAll('.v-l .v-nom');if(i.length)i[i.length-1].focus()}
+window.vMaj=function(i,k,v){const l=V.lignes[i];if(k==='q')l.q=Math.max(1,Math.min(Number(v)||1,l.libre?20:l.st));else if(k==='prix')l.prix=v===''?'':Math.max(0,Number(String(v).replace(',','.'))||0);else l[k]=v;vTotal();vValider()}
+window.vCoutant=function(i){const l=V.lignes[i];l.prix=l.achat;vRendre()}
+window.vSuppr=function(i){V.lignes.splice(i,1);vRendre()}
+window.vMode=function(m){V.mode=m;document.querySelectorAll('#v-mode button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));vValider()}
+function vRendre(){
+  $('v-lignes').innerHTML=V.lignes.map((l,i)=>`<div class="v-l"><div>${l.libre?`<input class="v-nom" placeholder="Description (ex. Coque d'occasion)" value="${esc(l.nom)}" oninput="vMaj(${i},'nom',this.value)">`:`<b>${esc(l.nom)}</b><small>${esc(l.detail)}${l.boutique!=null?' · boutique '+eur(l.boutique):''}${l.achat!=null?` · achat ${eur(l.achat)} · <a onclick="vCoutant(${i})">prix coûtant</a>`:''}</small>`}</div>
+    <input type="number" min="1" value="${l.q}" aria-label="Quantité" oninput="vMaj(${i},'q',this.value)"><input type="number" min="0" step="0.01" value="${l.prix}" placeholder="Prix" aria-label="Prix unitaire" oninput="vMaj(${i},'prix',this.value)"><button class="x" aria-label="Retirer" onclick="vSuppr(${i})">×</button></div>`).join('')
+  vTotal();vValider()
+}
+function vTotal(){
+  const t=V.lignes.reduce((s,l)=>s+(Number(l.prix)||0)*l.q,0),a=V.lignes.reduce((s,l)=>s+(l.achat||0)*l.q,0),connu=V.lignes.every(l=>l.libre||l.achat!=null)
+  $('v-tot').innerHTML=V.lignes.length?`<div class="ln"><span>Total à encaisser</span><b>${eur(t)}</b></div>${V.lignes.some(l=>!l.libre)&&connu?`<div class="ln"><span>Marge brute${V.lignes.some(l=>l.libre)?' (hors lignes libres)':''}</span><span>${eur(t-a-V.lignes.filter(l=>l.libre).reduce((s,l)=>s+(Number(l.prix)||0)*l.q,0))}</span></div>`:''}`:''
+}
+function vValider(){
+  const cliOk=V.cli&&(V.cli==='nouveau'||V.cli.email)
+  const ok=cliOk&&V.lignes.length&&V.lignes.every(l=>l.prix!==''&&(!l.libre||String(l.nom).trim().length>1))&&V.mode
+  $('v-ok').disabled=!ok
+  const t=V.lignes.reduce((s,l)=>s+(Number(l.prix)||0)*l.q,0);$('v-ok').textContent=V.lignes.length?`Encaisser ${eur(t)} et envoyer la facture`:'Encaisser et envoyer la facture'
+}
+window.encaisser=async function(){
+  const b=$('v-ok');
+  const nouv=V.cli==='nouveau'
+  if(nouv&&(!$('v-pr').value.trim()&&!$('v-nm').value.trim()||!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test($('v-em').value.trim()))){toast('Indique le nom et une adresse e-mail valide du client','err');return}
+  const t=V.lignes.reduce((s,l)=>s+(Number(l.prix)||0)*l.q,0)
+  if(!confirm(`Encaisser ${eur(t)} (${$('v-mode').querySelector('.on').textContent}) ?\nLa facture sera émise et envoyée au client.`))return
+  b.disabled=true;b.textContent='Encaissement…'
+  try{
+    const r=await appel({action:'vente',mode:V.mode,note:$('v-note').value,
+      ...(nouv?{prenom:$('v-pr').value,nom:$('v-nm').value,email:$('v-em').value,telephone:$('v-tl').value}:{client_id:V.cli.id}),
+      lignes:V.lignes.map(l=>l.libre?{nom:l.nom,q:l.q,prix:l.prix}:{id:l.id,q:l.q,prix:l.prix})})
+    if(nouv)V.clients=null
+    fermer('moVente')
+    toast(r.mailOk?`Vente ${r.numero} encaissée · facture ${r.facture} envoyée au client`:`Vente ${r.numero} encaissée · facture ${r.facture} créée, mais l'e-mail n'est pas parti : envoie-la depuis Factures`,r.mailOk?'ok':'err')
+    await charger();kpis();sel=r.id;setFiltre('tous');rendreDetail()
+  }catch(e){toast(e.message,'err');vValider()}
+}
+
 document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.mo-ov.open').forEach(m=>m.classList.remove('open'))})
 document.querySelectorAll('.mo-ov').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('open')}))
 

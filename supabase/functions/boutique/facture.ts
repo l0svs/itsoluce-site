@@ -47,7 +47,7 @@ async function polices(pdf: Doc): Promise<{ r: Police; s: Police; b: Police; mon
 }
 
 export type Ent = Record<string, string>;
-export type Extra = { methode?: string; reconditionne?: boolean; commande?: string };
+export type Extra = { methode?: string; reconditionne?: boolean; commande?: string; place?: boolean };
 
 export async function factureErpPdf(f: Doc, ent: Ent, logo: Uint8Array | null, x: Extra = {}): Promise<Uint8Array> {
   const pdf = await PDFDocument.create();
@@ -112,7 +112,7 @@ export async function factureErpPdf(f: Doc, ent: Ent, logo: Uint8Array | null, x
     t("PAYÉE", bx + 12, by + 18, { t: 13, f: P.b, c: C.vert, rot: 4 });
   }
   t(`N° ${f.numero}`, PAD, y + 26 + 20, { t: 14, f: P.mono, c: C.bleu });
-  const mode = x.methode ? `paiement en ligne (${x.methode})` : "paiement en ligne";
+  const mode = x.place ? (x.methode || "paiement sur place") : x.methode ? `paiement en ligne (${x.methode})` : "paiement en ligne";
   t(`Date d'émission : `, droite - larg(dateLongue(f.date_emission), P.s, 12) / K, y + 34, { t: 12, c: C.g5, d: true });
   t(dateLongue(f.date_emission), droite, y + 34, { t: 12, f: P.s, d: true });
   if (f.statut === "payee") t(`Réglée par ${mode}${f.date_paiement ? ` le ${dateLongue(f.date_paiement)}` : ""}`, droite, y + 52, { t: 12, c: C.vert, d: true });
@@ -196,7 +196,7 @@ export async function factureErpPdf(f: Doc, ent: Ent, logo: Uint8Array | null, x
   t("Vous pouvez vous y opposer à tout moment, gratuitement, en écrivant à contact@itsoluce.be.", PAD, yp, { t: 10.5, c: C.g8 });
   yp += 12; ligne(PAD, yp, droite, 1, hex("#dddddd"), true);
   yp += 10 + 8.5;
-  t("CONDITIONS DE VENTE EN LIGNE", PAD, yp, { t: 8.5, f: P.b, c: C.g8 });
+  t(x.place ? "CONDITIONS DE VENTE" : "CONDITIONS DE VENTE EN LIGNE", PAD, yp, { t: 8.5, f: P.b, c: C.g8 });
   yp += 4;
   for (const s of lc) { yp += 10.8; t(s, PAD, yp, { t: 7.2, c: C.g9 }); }
   yp += 10 + 14;
