@@ -241,7 +241,7 @@ function nav(act){
   <a class="nav-logo" href="index.html"><img src="${LOGO}" alt="IT Soluce"></a>
   <div class="nav-r"><a href="index.html#contact">Contact</a><a href="index.html#about">À propos</a><button class="nav-cart" onclick="ouvrirPanier()" aria-label="Panier">${I.cart}<i></i></button>
   <button class="nav-esp" onclick="go(S.user?'#/compte':'#/connexion')">${S.user?esc(S.user.prenom||'Mon espace'):'Espace client'}</button>
-  <button class="nav-burger" onclick="menuMob(true)" aria-label="Menu">${I.burger}</button></div></div></header>${/^#\/(p|a|panier|commande|merci|retractation)/.test(location.hash)||/^#\/compte\/[a-z]+\//.test(location.hash)?`<button class="retour-h" onclick="history.length>1?history.back():go('#/')" aria-label="Retour"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>Retour</button>`:''}`;
+  <button class="nav-burger" onclick="menuMob(true)" aria-label="Menu">${I.burger}</button></div></div></header>${/^#\/(panier|commande|merci|retractation)/.test(location.hash)||/^#\/compte\/[a-z]+\//.test(location.hash)?`<button class="retour-h" onclick="history.length>1?history.back():go('#/')" aria-label="Retour"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>Retour</button>`:''}`;
 }
 window.S=S;
 function pied(){return `<footer class="pied"><div class="wr"><b>IT Soluce</b> · Chaussée d’Hondzocht 164, 1480 Tubize · +32 474 05 66 59 · contact@itsoluce.be · N° d’entreprise BE 1027.026.003<br>Prix finals · TVA non applicable, article 56bis du Code de la TVA (régime de la franchise)
@@ -257,7 +257,7 @@ function vBoutique(){
   if(!CAT_OK)return chargement();
   const nbC=AC.filter(a=>a.cat==='coques').length;
   const p0=PH.find(p=>p.id==='ap-iphone-16-pro')||PH[0],c0=AC.find(a=>a.cat==='coques'&&a.pho==='Photo de l’article'),h0=AC.find(a=>a.cat==='chargeurs'),k0=AC.find(a=>a.cat==='cables');
-  const cats=[['phones',CATN.phones,'Neufs et reconditionnés',im('img/b/ray-phone.png')],['coques',CATN.coques,nbC+' modèles de smartphones',im('img/b/ray-coque.png')],['chargeurs',CATN.chargeurs,'Charge rapide USB-C',im('img/b/ray-chargeur.png')],['cables',CATN.cables,'USB-C et Lightning',im('img/b/ray-cable.png')]];
+  const cats=[['phones',CATN.phones,'Neufs ou reconditionnés, garantis',im('img/b/ray-phone.png'),'Voir les modèles'],['coques',CATN.coques,'iPhone, Galaxy, Pixel et bien d’autres',im('img/b/ray-coque.png'),'Trouver la mienne'],['chargeurs',CATN.chargeurs,'Charge rapide USB-C',im('img/b/ray-chargeur.png'),'Découvrir'],['cables',CATN.cables,'USB-C et Lightning',im('img/b/ray-cable.png'),'Découvrir']];
   const q=norm(F.q),cq=F.cat==='coques',ph=F.cat==='tout'||F.cat==='phones';
   const mPh=[...new Set(PH.map(p=>p.m))],mCq=['Apple','Samsung','Google','Xiaomi','Oppo','OnePlus','Huawei','Honor'].filter(m=>AC.some(a=>a.cat==='coques'&&a.marque===m));
   const marques=['Toutes'].concat(cq?mCq:mPh);
@@ -284,15 +284,15 @@ function vBoutique(){
   return nav('b')+`<main class="page"><div class="wr">
   <section class="sh"><h1>Boutique</h1><p>Des smartphones <b>neufs</b> et <b>reconditionnés</b>, contrôlés à l’atelier de Tubize avant l’envoi, et les accessoires qui vont avec.</p>
   <div class="engs"><span>${I.shield} Garantie 1 an sur le reconditionné, 2 ans sur le neuf</span><span>${I.bat} Batterie 80 % minimum sur le reconditionné</span><span>${I.truck} Livraison offerte dès ${eur0(GRAT)}</span><span>${I.back} 14 jours pour changer d’avis</span></div></section>
-  <div class="rayons r4">${cats.map(c=>`<button class="ray ${F.cat===c[0]?'on':''}" onclick="filtre('cat','${F.cat===c[0]?'tout':c[0]}')"><b>${c[1]}</b><small>${c[2]}</small><div class="vis">${c[3]}</div></button>`).join('')}</div>
+  <div class="rayons r4">${cats.map(c=>`<button class="ray ${F.cat===c[0]?'on':''}" onclick="filtre('cat','${F.cat===c[0]?'tout':c[0]}')"><b>${c[1]}</b><small>${c[2]}</small><span class="go">${c[4]} ${I.chev}</span><div class="vis">${c[3]}</div></button>`).join('')}</div>
   <div class="outils">
     <div class="rch">${I.search}<input id="rch" type="search" value="${esc(F.q)}" placeholder="${cq?'Votre modèle : iPhone 13, Galaxy A55…':'Rechercher un modèle'}" oninput="chercher(this.value)" aria-label="Rechercher"></div>
-    ${F.cat==='chargeurs'||F.cat==='cables'?'':`<div class="seg">${marques.map(m=>`<button class="${F.marque===m?'on':''}" onclick="filtre('marque','${m}')">${m==='Toutes'?'Toutes les marques':m}</button>`).join('')}</div>`}
-    ${ph?`<div class="seg">${[['tous','Neuf et reconditionné'],['neuf','Neuf'],['reco','Reconditionné']].map(e=>`<button class="${F.etat===e[0]?'on':''}" onclick="filtre('etat','${e[0]}')">${e[1]}</button>`).join('')}</div>`:''}
-    <select aria-label="Trier" onchange="filtre('tri',this.value)"><option value="pop" ${F.tri==='pop'?'selected':''}>Les plus demandés</option><option value="asc" ${F.tri==='asc'?'selected':''}>Prix croissant</option><option value="desc" ${F.tri==='desc'?'selected':''}>Prix décroissant</option></select>
-    <div class="nb">${total} produit${total>1?'s':''}${F.cat!=='tout'?' · <a href="javascript:filtre(\'cat\',\'tout\')">tout afficher</a>':''}</div>
+    ${ph?`<div class="segc" role="tablist">${[['tous','Tous'],['neuf','Neuf'],['reco','Reconditionné']].map(e=>`<button role="tab" aria-selected="${F.etat===e[0]}" class="${F.etat===e[0]?'on':''}" onclick="filtre('etat','${e[0]}')">${e[1]}</button>`).join('')}</div>`:''}
+    ${F.cat==='chargeurs'||F.cat==='cables'?'':`<div class="chips">${marques.map(m=>`<button class="${F.marque===m?'on':''}" onclick="filtre('marque','${m}')">${m==='Toutes'?'Toutes':m}</button>`).join('')}</div>`}
+    <div class="bar"><div class="nb"><b>${total}</b> ${F.cat==='coques'?'coque'+(total>1?'s':''):'produit'+(total>1?'s':'')}${F.cat!=='tout'?` <a class="raz" href="javascript:filtre('cat','tout')">Tout voir ✕</a>`:''}</div>
+    <label class="tri"><span>Trier</span><select aria-label="Trier" onchange="filtre('tri',this.value)"><option value="pop" ${F.tri==='pop'?'selected':''}>Les plus demandés</option><option value="asc" ${F.tri==='asc'?'selected':''}>Prix croissant</option><option value="desc" ${F.tri==='desc'?'selected':''}>Prix décroissant</option></select></label></div>
   </div>
-  <div id="res">${total?`<div class="grille">${vus.map(carte).join('')}</div>${total>vus.length?`<div class="plus"><button class="btn g" onclick="F.lim+=24;rendre(true)">Afficher plus · ${total-vus.length} restants</button></div>`:''}`:`<div class="vide">Aucun produit pour cette recherche.${cq?'<br>Votre modèle n’y est pas ? Écrivez-moi : je vérifie s’il existe une coque transparente pour lui.':''}</div>`}</div>
+  <div id="res">${total?`<div class="grille">${vus.map(carte).join('')}</div>${total>vus.length?`<div class="plus"><p>${vus.length} sur ${total} affichées</p><div class="jauge"><i style="width:${Math.round(vus.length/total*100)}%"></i></div><button onclick="F.lim+=24;rendre(true)">Voir ${Math.min(24,total-vus.length)} coques de plus</button></div>`:''}`:`<div class="vide">Aucun produit pour cette recherche.${cq?'<br>Votre modèle n’y est pas ? Écrivez-moi : je vérifie s’il existe une coque transparente pour lui.':''}</div>`}</div>
   </div></main>`;
 }
 window.F=F;
@@ -319,7 +319,7 @@ function vPhone(id){
   const minE=et=>Math.min(...p.of.filter(x=>x.etat===et).map(x=>x.prix)),minC=cp=>Math.min(...oe.filter(x=>x.cap===cp).map(x=>x.prix));
   const eq=(cle,img,titre,sous,prix)=>`<label class="eq ${P[cle]?'on':''}"><input type="checkbox" ${P[cle]?'checked':''} onchange="setP('${cle}',this.checked)"><div class="im">${img}</div><span><b>${titre}</b><small>${sous}</small></span><em>+ ${eur(prix)}</em></label>`;
   return nav('b')+`<main class="page"><div class="wr">
-  <div class="fil"><a href="#/">Boutique</a>›<a href="javascript:filtre('cat','phones')">${CATN.phones}</a>›<span>${esc(p.n)}</span></div>
+  <nav class="fil" aria-label="Fil d’Ariane"><button class="fr" onclick="history.length>1?history.back():go('#/')" aria-label="Retour">${I.chev}</button><a href="#/">Boutique</a><i>/</i><a href="javascript:filtre('cat','phones')">${CATN.phones}</a><i>/</i><span>${esc(p.n)}</span></nav>
   <div class="fp">
    <div class="gal"><div class="big">${im(p.img)}</div><span class="pho">${p.ill?'Illustration du modèle, non contractuelle':'Photo du modèle · couleur non contractuelle'}${neuf?'':' · l’appareil livré est en grade A'}</span></div>
    <div class="fi">
@@ -369,7 +369,7 @@ function vAcc(id){
   if(!a)return nav('b')+`<main class="page"><div class="wr"><div class="merci"><h1>Cet accessoire n’est plus disponible</h1><div class="acts"><button class="btn" onclick="go('#/')">Voir la boutique</button></div></div></div></main>`;
   const ph=PH.filter(p=>p.coque===a.id||p.ch===a.id);
   return nav('b')+`<main class="page"><div class="wr">
-  <div class="fil"><a href="#/">Boutique</a>›<a href="javascript:filtre('cat','${esc(a.cat)}')">${CATN[a.cat]||''}</a>›<span>${esc(a.cat==='coques'?a.pour:a.n)}</span></div>
+  <nav class="fil" aria-label="Fil d’Ariane"><button class="fr" onclick="history.length>1?history.back():go('#/')" aria-label="Retour">${I.chev}</button><a href="#/">Boutique</a><i>/</i><a href="javascript:filtre('cat','${esc(a.cat)}')">${CATN[a.cat]||''}</a><i>/</i><span>${esc(a.cat==='coques'?a.pour:a.n)}</span></nav>
   <div class="fp"><div class="gal"><div class="big ac">${im(a.img)}</div><span class="pho">${esc(a.pho||'Photo fournisseur')}${a.pho==='Photo d’illustration'?' · coque transparente de la même marque':''}</span></div>
    <div class="fi"><div class="mk">${esc(a.mk)}</div><h1>${a.cat==='coques'?'Coque transparente pour '+esc(a.pour):esc(a.n)}</h1><div class="sous">${a.cat==='coques'?'TPU souple · transparente':'Pour '+esc(a.pour)}</div>
     <div class="prix"><b>${eur(a.p)}</b><small>Prix final</small></div>
