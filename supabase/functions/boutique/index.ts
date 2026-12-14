@@ -690,7 +690,7 @@ async function etiquetteRelire(req: Request, c: Record<string, unknown>) {
 /** Webhook Sendcloud (signé HMAC-SHA256 avec la clé secrète) : colis livré ou retiré au point relais. */
 const SC_LIVRE = new Set([11, 93]);
 async function webhookSendcloud(corps: string, signature: string) {
-  const cle = await crypto.subtle.importKey("raw", new TextEncoder().encode(Deno.env.get("SENDCLOUD_SECRET_KEY") || ""), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const cle = await crypto.subtle.importKey("raw", new TextEncoder().encode((Deno.env.get("SENDCLOUD_SECRET_KEY") || "") + "Wh!"), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
   const h = [...new Uint8Array(await crypto.subtle.sign("HMAC", cle, new TextEncoder().encode(corps)))].map((b) => b.toString(16).padStart(2, "0")).join("");
   if (!egaliteConstante(h, signature.trim().toLowerCase())) throw new ErreurClient("Signature invalide", 401);
   const j = JSON.parse(corps);
