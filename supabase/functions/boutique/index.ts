@@ -348,7 +348,7 @@ const MODELES: Record<string, [string, string]> = {
   preparee: ["Votre commande {numero} est prête", "Votre commande est préparée et contrôlée.\nElle sera remise à bpost au plus tard demain."],
   expediee: ["Votre commande {numero} est en route", "Votre commande {numero} vient d’être remise à bpost.\nNuméro de colis : {colis}."],
   livree: ["Votre commande {numero} est livrée", "Votre commande {numero} a été livrée.\nLa garantie démarre aujourd’hui.\nVous disposez de 14 jours pour changer d’avis.\nUne question ? Répondez simplement à cet e-mail."],
-  rdv: ["Votre rendez-vous est confirmé", "Votre rendez-vous de remise en main propre est confirmé le {date_rdv}.\nPensez à garder votre ancien appareil chargé et à connaître ses codes."],
+  rdv: ["Votre rendez-vous est confirmé", "Votre rendez-vous de remise en main propre est confirmé le {date_rdv}.\nLe jour du rendez-vous, prévoyez votre ancien appareil chargé, son code de déverrouillage et le mot de passe de votre compte Apple ou Google."],
   remise: ["Merci pour votre confiance", "Merci pour votre confiance.\nLa garantie démarre aujourd’hui.\nVous disposez de 14 jours pour changer d’avis."],
   retractation: ["Votre demande de rétractation est reçue", "Votre demande de rétractation pour la commande {numero} est bien reçue.\nRenvoyez le produit dans son état d’origine, les frais de renvoi restent à votre charge.\nJe vous rembourse dès réception du colis."],
   vente: ["Votre facture {facture} — IT Soluce", "Merci pour votre achat, le paiement de {montant} est bien reçu.\nVotre facture {facture} est jointe à cet e-mail en PDF.\nLa garantie démarre aujourd’hui."],
@@ -469,7 +469,7 @@ async function mailConfirmation(cmd: any, fac: any, pieces: Piece[], espace = ""
     par(...m.lignes) +
     tableauLignes(cmd.lignes || [], cmd.port, cmd.livraison, cmd.total) +
     (main
-      ? par("Je vous appelle dans les 24 heures pour fixer le rendez-vous de remise en main propre et de transfert de vos données.", `Adresse indiquée : ${esc(adr)}.`)
+      ? par("Je vous contacte par téléphone sous 24 heures pour convenir du rendez-vous de remise en main propre et de transfert de vos données.", `Adresse indiquée : ${esc(adr)}.`)
       : cmd.livraison === "pt"
       ? par("Point relais bpost choisi :", `<b>${esc(cmd.point_nom)}</b>`, esc(cmd.point_adresse || ""), "Vous recevrez le numéro de colis bpost par e-mail, puis un avis de bpost dès que le colis vous attend.")
       : par("Adresse de livraison :", `<b>${esc(adr)}</b>`, "Vous recevrez le numéro de colis bpost par e-mail.")) +
