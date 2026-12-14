@@ -325,6 +325,7 @@ const MODELES: Record<string, [string, string]> = {
   remise: ["Merci pour votre confiance", "Merci pour votre confiance.\nLa garantie démarre aujourd’hui.\nVous disposez de 14 jours pour changer d’avis."],
   retractation: ["Votre demande de rétractation est reçue", "Votre demande de rétractation pour la commande {numero} est bien reçue.\nRenvoyez le produit dans son état d’origine, les frais de renvoi restent à votre charge.\nJe vous rembourse dès réception du colis."],
   vente: ["Votre facture {facture} — IT Soluce", "Merci pour votre achat, le paiement de {montant} est bien reçu.\nVotre facture {facture} est jointe à cet e-mail en PDF.\nLa garantie démarre aujourd’hui."],
+  annulation: ["Votre commande {numero} est annulée", "Votre commande {numero} est bien annulée.\nLe remboursement de {montant} est lancé sur votre moyen de paiement.\nIl apparaît en général sur votre compte sous quelques jours ouvrables."],
   remboursement: ["Votre remboursement est en cours", "Le remboursement de {montant} est en cours sur votre moyen de paiement.\nIl apparaît en général sur votre compte sous quelques jours ouvrables."],
 };
 async function modele(cle: string, v: Record<string, string>): Promise<{ objet: string; lignes: string[] }> {
@@ -358,7 +359,7 @@ async function journalMail(cmd: any, type: string) {
 // deno-lint-ignore no-explicit-any
 async function mailEtape(cmd: any, cle: string) {
   const m = await modele(cle, varsCmd(cmd));
-  const sansSuivi = cle === "remboursement";
+  const sansSuivi = cle === "remboursement" || cle === "annulation";
   await mail(cmd.email, m.objet, par(`Bonjour ${esc(cmd.prenom)},`) + par(...m.lignes) +
     (sansSuivi ? "" : bouton(lienSuivi(cmd), cle === "expediee" ? "Suivre mon colis" : "Suivre ma commande")));
   await journalMail(cmd, cle);
@@ -740,6 +741,43 @@ async function retractation(req: Request, c: Record<string, unknown>) {
   return { ok: true, quand: h, numero };
 }
 
+// ═══ Annulation par le client (espace client), tant que le colis n'est pas parti ═══
+// Remboursement intégral automatique via Mollie ; la commande passe « annulée » (le stock se libère tout seul).
+const ANNULABLE = ["payee", "preparee", "rdv"];
+async function annulation(req: Request, c: Record<string, unknown>) {
+  const u = await utilisateur(req);
+  if (!u || !u.confirme) throw new ErreurClient("Connectez-vous à votre espace client pour annuler une commande.", 401);
+  const numero = txt(c.numero, 12).toUpperCase();
+  if (!/^BTQ-\d{4,}$/.test(numero)) throw new ErreurClient("Numéro de commande invalide.");
+  const cmd = (await rest(`boutique_commandes?numero=eq.${encodeURIComponent(numero)}&select=*`))[0];
+  if (!cmd || String(cmd.email).toLowerCase() !== u.email) throw new ErreurClient("Commande introuvable.", 404);
+  if (cmd.livraison === "place") throw new ErreurClient("Un achat fait sur place ne s’annule pas en ligne : contactez-moi.");
+  if (!ANNULABLE.includes(cmd.statut)) throw new ErreurClient(cmd.statut === "annulee" ? "Cette commande est déjà annulée." : "Le colis est déjà parti : utilisez le droit de rétractation.");
+  if (!cmd.mollie_payment_id) throw new ErreurClient("Paiement introuvable : contactez-moi à contact@itsoluce.be.");
+  const montant = Math.round(Number(cmd.total) * 100) / 100;
+  // Verrou : on passe d'abord la commande en « annulée » seulement si son statut n'a pas bougé (double clic, expédition en même temps).
+  const maint = new Date().toISOString();
+  const r = await rest(`boutique_commandes?id=eq.${cmd.id}&statut=eq.${cmd.statut}`, { method: "PATCH", headers: { Prefer: "return=representation" },
+    body: JSON.stringify({ statut: "annulee", rembourse_le: maint, updated_at: maint }) });
+  if (!r.length) throw new ErreurClient("La commande vient de changer de statut : rechargez la page.", 409);
+  try {
+    await mollie(`payments/${cmd.mollie_payment_id}/refunds`, { method: "POST",
+      body: JSON.stringify({ amount: { currency: "EUR", value: montant.toFixed(2) }, description: `Annulation commande ${cmd.numero}` }) });
+  } catch (e) {
+    // Remboursement refusé : on remet la commande dans son état et on prévient.
+    await rest(`boutique_commandes?id=eq.${cmd.id}`, { method: "PATCH", body: JSON.stringify({ statut: cmd.statut, rembourse_le: null, erreur: "Annulation client : remboursement Mollie refusé", updated_at: new Date().toISOString() }) }).catch(() => {});
+    console.error("annulation mollie", e instanceof Error ? e.message : e);
+    throw new ErreurClient("Le remboursement n’a pas pu être lancé. Votre commande n’est pas annulée : contactez-moi à contact@itsoluce.be.", 502);
+  }
+  const apres = { ...r[0], mails: cmd.mails };
+  try { await mailEtape(apres, "annulation"); } catch (e) { console.error("mail annulation", e instanceof Error ? e.message : e); }
+  await mail(EXPEDITEUR, `Commande ${cmd.numero} annulée par le client — ${cmd.prenom} ${cmd.nom}`,
+    par(`Le client a annulé la commande <b>${esc(cmd.numero)}</b> depuis son espace client (statut avant : ${esc(cmd.statut)}).`,
+      `Remboursement Mollie de ${esc(eur(montant))} lancé automatiquement.`) +
+    petit("Si des articles avaient déjà été commandés chez le fournisseur, ils restent en stock chez toi.", "Pense à établir la note de crédit dans Factures.")).catch(() => {});
+  return { ok: true, numero: cmd.numero, montant };
+}
+
 // ═══ Comptes de l'espace client ═══════════════════════════
 async function inscrireCompte(c: Record<string, unknown>, depuisCommande = false) {
   const email = txt(c.email, 160).toLowerCase();
@@ -881,6 +919,7 @@ Deno.serve(async (req) => {
       case "commande": return json(await commande(req, c));
       case "statut": return json(await statut(c));
       case "retractation": return json(await retractation(req, c));
+      case "annulation": return json(await annulation(req, c));
       case "inscription": return json(await inscrireCompte(c));
       case "mdp_oubli": return json(await mdpOubli(c));
       case "lien": return json(await lienConnexion(c));

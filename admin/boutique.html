@@ -977,7 +977,7 @@ const dF=x=>x?new Date(x).toLocaleDateString('fr-BE',{day:'2-digit',month:'2-dig
 const dH=x=>x?new Date(x).toLocaleString('fr-BE',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):''
 const SITE='https://itsoluce.be', FN=SB+'/functions/v1/boutique'
 const ST={cree:['Paiement en attente','g'],echouee:['Paiement échoué','g'],annulee:['Annulée','g'],payee:['À préparer','w'],preparee:['À expédier','b'],rdv:['RDV fixé','b'],expediee:['Expédiée','b'],livree:['Livrée','ok'],retract:['Rétractation demandée','d'],remboursee:['Remboursée','g']}
-const NOM_MAIL={confirmation:'Confirmation de commande et facture',preparee:'Commande préparée',expediee:'Colis expédié, avec le lien de suivi',livree:'Colis livré',rdv:'Rendez-vous confirmé',remise:'Remise effectuée',retractation:'Rétractation bien reçue',remboursement:'Remboursement effectué'}
+const NOM_MAIL={confirmation:'Confirmation de commande et facture',preparee:'Commande préparée',expediee:'Colis expédié, avec le lien de suivi',livree:'Colis livré',rdv:'Rendez-vous confirmé',remise:'Remise effectuée',retractation:'Rétractation bien reçue',annulation:'Annulation par le client, remboursée',remboursement:'Remboursement effectué'}
 const MAILS_DEF={
  confirmation:['Votre commande {numero} est confirmée','Merci pour votre commande, le paiement de {montant} est bien reçu.\nVotre facture {facture} est jointe à cet e-mail en PDF.\nJe prépare votre commande et je la contrôle une dernière fois avant l’envoi.\nElle part sous 2 à 3 jours ouvrables.'],
  preparee:['Votre commande {numero} est prête','Votre commande est préparée et contrôlée.\nElle sera remise à bpost au plus tard demain.'],
@@ -986,6 +986,7 @@ const MAILS_DEF={
  rdv:['Votre rendez-vous est confirmé','Votre rendez-vous de remise en main propre est confirmé le {date_rdv}.\nPensez à garder votre ancien appareil chargé et à connaître ses codes.'],
  remise:['Merci pour votre confiance','Merci pour votre confiance.\nLa garantie démarre aujourd’hui.\nVous disposez de 14 jours pour changer d’avis.'],
  retractation:['Votre demande de rétractation est reçue','Votre demande de rétractation pour la commande {numero} est bien reçue.\nRenvoyez le produit dans son état d’origine, les frais de renvoi restent à votre charge.\nJe vous rembourse dès réception du colis.'],
+ annulation:['Votre commande {numero} est annulée','Votre commande {numero} est bien annulée.\nLe remboursement de {montant} est lancé sur votre moyen de paiement.\nIl apparaît en général sur votre compte sous quelques jours ouvrables.'],
  remboursement:['Votre remboursement est en cours','Le remboursement de {montant} est en cours sur votre moyen de paiement.\nIl apparaît en général sur votre compte sous quelques jours ouvrables.']}
 let MAILS=JSON.parse(JSON.stringify(MAILS_DEF)), ENT={}
 let C=[], F='traiter', sel=null, cur=null

@@ -1614,6 +1614,7 @@ const MAIL_MODELES_BTQ_DEFAUT={
  remise:{nom:'Remise effectuée (main propre)',objet:'Merci pour votre confiance',corps:'Merci pour votre confiance.\nLa garantie démarre aujourd’hui.\nVous disposez de 14 jours pour changer d’avis.'},
  retractation:{nom:'Rétractation bien reçue',objet:'Votre demande de rétractation est reçue',corps:'Votre demande de rétractation pour la commande {numero} est bien reçue.\nRenvoyez le produit dans son état d’origine, les frais de renvoi restent à votre charge.\nJe vous rembourse dès réception du colis.'},
  vente:{nom:'Vente sur place (facture et espace client)',objet:'Votre facture {facture} — IT Soluce',corps:'Merci pour votre achat, le paiement de {montant} est bien reçu.\nVotre facture {facture} est jointe à cet e-mail en PDF.\nLa garantie démarre aujourd’hui.'},
+ annulation:{nom:'Annulation par le client',objet:'Votre commande {numero} est annulée',corps:'Votre commande {numero} est bien annulée.\nLe remboursement de {montant} est lancé sur votre moyen de paiement.\nIl apparaît en général sur votre compte sous quelques jours ouvrables.'},
  remboursement:{nom:'Remboursement effectué',objet:'Votre remboursement est en cours',corps:'Le remboursement de {montant} est en cours sur votre moyen de paiement.\nIl apparaît en général sur votre compte sous quelques jours ouvrables.'}}
 function lireMailBtq(){let o=null;try{o=JSON.parse(document.getElementById('s-mail-btq').value||'null')}catch(e){}
   const d=MAIL_MODELES_BTQ_DEFAUT,r={};for(const k of Object.keys(d))r[k]={...d[k],...((o&&o[k])||{}),nom:d[k].nom};return r}
