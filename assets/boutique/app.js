@@ -82,6 +82,7 @@ const etatsDe=p=>[...new Set(p.of.map(o=>o.etat))];
 const etatTxt=p=>{const e=etatsDe(p);return e.length>1?'neuf ou reconditionné':e[0]==='neuf'?'neuf':'reconditionné'};
 let PH=[],AC=[],PROT=19.95,GRAT=400,DELAI='Expédié sous 2 à 3 jours ouvrables',CAT_OK=false,CAT_ERR=false;
 let LIVACC=7.95;
+const BP='<img src="/img/transport/bpost.svg" alt="bpost" class="bp" width="48" height="28">';
 const LIVR={
  dom:{n:'Livraison via bpost',d:'En Belgique · numéro de suivi par e-mail',p:8.65},
  main:{n:'Remise en main propre et transfert de vos données',d:'Je vous apporte le smartphone et je transfère vos données depuis l’ancien appareil · Brabant wallon, Charleroi, Namur, Bruxelles',p:85,tel:true}
@@ -284,7 +285,7 @@ function vBoutique(){
   const pub=F.cat==='tout'&&!q&&F.marque==='Toutes'&&F.etat==='tous'?`<button class="pub" onclick="filtre('cat','coques')"><div class="vis">${c0?im(c0.img):''}</div><div><b>Coques de protection</b><span>Pour ${nbC} modèles de smartphones · ${eur(19.95)}</span></div><em>Trouver la mienne ${I.chev}</em></button>`:'';
   return nav('b')+`<main class="page"><div class="wr">
   <section class="sh"><h1>Boutique</h1><p>Des smartphones <b>neufs</b> et <b>reconditionnés</b>, contrôlés à l’atelier de Tubize avant l’envoi, et les accessoires qui vont avec.</p>
-  <div class="engs"><span>${I.shield} Garantie 1 an sur le reconditionné, 2 ans sur le neuf</span><span>${I.bat} Batterie 80 % minimum sur le reconditionné</span><span>${I.truck} Livraison offerte dès ${eur0(GRAT)}</span><span>${I.back} 14 jours pour changer d’avis</span></div></section>
+  <div class="engs"><span>${I.shield} Garantie 1 an sur le reconditionné, 2 ans sur le neuf</span><span>${I.bat} Batterie 80 % minimum sur le reconditionné</span><span>${BP} Livraison offerte dès ${eur0(GRAT)}</span><span>${I.back} 14 jours pour changer d’avis</span></div></section>
   <div class="rayons r4">${cats.map(c=>`<button class="ray ${F.cat===c[0]?'on':''}" onclick="filtre('cat','${F.cat===c[0]?'tout':c[0]}')"><b>${c[1]}</b><small>${c[2]}</small><span class="go">${c[4]} ${I.chev}</span><div class="vis">${c[3]}</div></button>`).join('')}</div>
   <div class="outils">
     <div class="rch">${I.search}<input id="rch" type="search" value="${esc(F.q)}" placeholder="${cq?'Votre modèle : iPhone 13, Galaxy A55…':'Rechercher un modèle'}" oninput="chercher(this.value)" aria-label="Rechercher"></div>
@@ -391,7 +392,7 @@ function vAcc(id){
     <div class="dispo"><i></i>Disponible · ${esc(DELAI)}</div>
     <p class="pitch">${esc(a.d)}</p>
     <div class="cta"><button class="btn l" onclick="ajoutAcc('${esc(a.id)}')">Ajouter au panier · ${eur(a.p)}</button></div>
-    <div class="rassure"><div>${I.shield}<p><b>Garantie ${GAR.neuf}</b><span>Produit neuf · garantie légale de conformité.</span></p></div><div>${I.truck}<p><b>Livraison via bpost</b><span>${eur(LIVACC)}, offerte dès ${eur0(GRAT)} d’achat.</span></p></div></div>
+    <div class="rassure"><div>${I.shield}<p><b>Garantie ${GAR.neuf}</b><span>Produit neuf · garantie légale de conformité.</span></p></div><div>${BP}<p><b>Livraison via bpost</b><span>${eur(LIVACC)}, offerte dès ${eur0(GRAT)} d’achat.</span></p></div></div>
    </div></div></div></main>`;
 }
 window.ajoutAcc=function(id){const a=acc(id);if(a&&ajouter(ligneAcc(a)))ouvrirPanier()};
@@ -428,7 +429,7 @@ function vCommande(){
   if(C.livr==='main')adr+=`<div class="alerte i" style="margin-top:12px">${I.info}<span>Je vous appelle dans les 24 heures pour fixer le rendez-vous.<br>Pensez à garder votre ancien appareil chargé et à connaître ses codes.</span></div>`;
   const serv=[hyd?'la protection d’écran soit posée':'',C.livr==='main'?'le transfert de mes données soit réalisé':''].filter(Boolean);
   const corps=`<div class="bloc"><b>1. Vos coordonnées</b>${coord}</div>
-   <div class="bloc"><b>2. Livraison</b>${modes().map(([k,l])=>`<label class="mode ${C.livr===k?'on':''}"><input type="radio" name="lv" ${C.livr===k?'checked':''} onchange="lireC();C.err={};C.livr='${k}';rendre(true)"><span><b>${l.n}</b><small>${l.d}</small></span><em>${txtLivr(k,s)}</em></label>`).join('')}${adr}</div>
+   <div class="bloc"><b>2. Livraison</b>${modes().map(([k,l])=>`<label class="mode ${C.livr===k?'on':''}"><input type="radio" name="lv" ${C.livr===k?'checked':''} onchange="lireC();C.err={};C.livr='${k}';rendre(true)"><span>${k==='dom'?BP:''}<b>${l.n}</b><small>${l.d}</small></span><em>${txtLivr(k,s)}</em></label>`).join('')}${adr}</div>
    <div class="bloc"><b>3. Paiement</b><p style="font-size:14px;color:var(--t2)">Vous êtes redirigé vers la page de paiement sécurisée de Mollie : Bancontact, carte bancaire, Apple Pay, Google Pay ou Belfius.</p>
     <label class="coche"><input type="checkbox" id="c-cgv" ${C.cgv?'checked':''} onchange="C.cgv=this.checked;if(C.err.cgv){delete C.err.cgv;lireC();rendre(true)}"><span>J’accepte les <a href="javascript:legal('cgv')">conditions générales de vente</a>, dont la garantie légale d’un an sur les smartphones reconditionnés (biens d’occasion) et de deux ans sur les produits neufs.<br>J’ai lu la <a href="javascript:legal('confidentialite')">politique de confidentialité</a>.</span></label>${e.cgv?'<div class="f"><span class="msg" style="margin-top:6px">Merci d’accepter les conditions pour continuer.</span></div>':''}
     ${serv.length?`<label class="coche"><input type="checkbox" id="c-ser" ${C.ser?'checked':''} onchange="C.ser=this.checked;if(C.err.ser){delete C.err.ser;lireC();rendre(true)}"><span>Je demande que ${serv.join(' et ')} avant la fin du délai de rétractation, et je reconnais qu’une fois réalisé${serv.length>1?'s, ces services ne sont plus remboursables':', ce service n’est plus remboursable'}.</span></label>${e.ser?'<div class="f"><span class="msg" style="margin-top:6px">Nécessaire pour réaliser ce service.</span></div>':''}`:''}
