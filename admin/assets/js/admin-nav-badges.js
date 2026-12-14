@@ -4,6 +4,7 @@
  *  - Réparations : dossiers ouverts (ni rendus, ni annulés, ni non réparables)
  *  - Stock       : pièces en rupture ou sous le seuil d'alerte
  *  - Messages    : mails non lus dans « Reçus »
+ *  - Boutique    : commandes payées à préparer ou expédier, et rétractations
  * Une pastille à 0 est masquée. Les pages Demandes, Réparations, Stock,
  * Messages et le Dashboard mettent aussi la leur à jour après chaque
  * modification, avec les mêmes règles.
@@ -74,6 +75,9 @@
         sb.from('mails').select('id', { count: 'exact', head: true })
           .eq('dossier', 'INBOX').eq('lu', false)
           .then(function (res) { if (!res.error) afficher('nb-mail', res.count || 0); });
+        sb.from('boutique_commandes').select('id', { count: 'exact', head: true })
+          .in('statut', ['payee', 'preparee', 'retract'])
+          .then(function (res) { if (!res.error) afficher('nb-btq', res.count || 0); });
       });
     });
   }

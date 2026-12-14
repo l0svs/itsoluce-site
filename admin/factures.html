@@ -648,6 +648,7 @@ setTimeout(function(){var v=document.getElementById('voile-nav');if(v)v.remove()
     <a href="/admin/factures.html" class="hnl active">Factures</a>
     <a href="/admin/clients.html" class="hnl">Clients</a>
     <a href="/admin/packs.html" class="hnl">Packs</a>
+    <a href="/admin/boutique.html" class="hnl">Boutique<span class="nc" id="nb-btq" style="display:none"></span></a>
     <a href="/admin/planning.html" class="hnl">Planning</a>
     <a href="/admin/messages.html" class="hnl">Mails<span class="nc" id="nb-mail" style="display:none"></span></a>
     <a href="/admin/stock.html" class="hnl">Stock<span class="nc" id="nb-alert" style="display:none"></span></a>
@@ -667,6 +668,7 @@ setTimeout(function(){var v=document.getElementById('voile-nav');if(v)v.remove()
       <div class="nl-group">Relation client</div>
       <a href="/admin/clients.html" class="nl"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>Clients</a>
       <a href="/admin/packs.html" class="nl"><svg viewBox="0 0 24 24"><path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z"/></svg>Packs</a>
+      <a href="/admin/boutique.html" class="nl"><svg viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>Boutique<span class="nc" id="nb-btq" style="display:none"></span></a>
       <a href="/admin/planning.html" class="nl"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>Planning</a>
       <a href="/admin/messages.html" class="nl"><svg viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>Mails<span class="nc" id="nb-mail" style="display:none"></span></a>
       <div class="nl-group">Atelier</div>
@@ -952,6 +954,7 @@ setTimeout(function(){var v=document.getElementById('voile-nav');if(v)v.remove()
       <div class="fg"><label for="em-cc">En copie <span style="font-weight:400;color:var(--muted,#6b7a8a)">(facultatif)</span></label><input type="text" id="em-cc" inputmode="email" autocomplete="off" placeholder="autre@exemple.be, plusieurs adresses séparées par une virgule"/></div>
       <div class="fg"><label for="em-subject">Objet</label><input type="text" id="em-subject"/></div>
       <div class="fg"><label for="em-body">Message</label><textarea id="em-body" rows="9"></textarea></div>
+      <div id="em-espace" style="display:none;font-size:12.5px;color:var(--t2);margin:-4px 0 10px;line-height:1.5">Un bouton « Accéder à mon espace client » est ajouté sous le message (lien personnel valable 30 jours ; à la première connexion, le client choisit son mot de passe).</div>
       <div class="email-attach">Pièce jointe : <span id="em-pdfname"></span> · la signature IT Soluce est ajoutée automatiquement à l'envoi.</div>
     </div>
     <div class="email-foot">
@@ -2925,6 +2928,7 @@ async function ouvrirModaleEmail({html,pdfName,sujet,message,type}){
     document.getElementById('em-subject').value=sujet
     document.getElementById('em-body').value=alaLigne(message)
     document.getElementById('em-pdfname').textContent=pdfName
+    document.getElementById('em-espace').style.display=type==='facture'?'block':'none'
     document.getElementById('emailOverlay').style.display='flex'
   }catch(e){showToast('Erreur de préparation : '+(e.message||e),'err')}
   btns.forEach(b=>{b.disabled=false})
@@ -3027,8 +3031,20 @@ window.confirmerEnvoiEmail=async function(){
     const sig=signatureHTML('complete')
     // Pas d'encart « avis Google » dans la facture : la demande d'avis part
     // dans un mail dédié, juste après l'envoi de la facture payée.
-    const html=corps+sig
     const {data:{session}}=await sb.auth.getSession()
+    // Facture : lien personnel vers l'espace client (valable 30 jours ; à la
+    // première connexion, le client choisit son mot de passe).
+    let espace=''
+    if(type==='facture'){
+      try{
+        const r=await fetch(SB+'/functions/v1/boutique',{method:'POST',headers:{'Content-Type':'application/json',apikey:SK,Authorization:'Bearer '+session.access_token},
+          body:JSON.stringify({action:'invitation',email:to,client_id:f.client_id||null})})
+        const j=await r.json().catch(()=>({}))
+        if(r.ok&&j.html)espace=j.html
+        else setTimeout(()=>showToast("Lien vers l'espace client non ajouté : "+(j.error||'erreur'),'err'),3600)
+      }catch(e){setTimeout(()=>showToast("Lien vers l'espace client non ajouté",'err'),3600)}
+    }
+    const html=corps+espace+sig
     const envoi=await envoyerMailERP({SB,jeton:session.access_token,to,cc,subject,html,pdfBase64,pdfName,repli:'send-invoice'})
     if(envoi.avertissement)setTimeout(()=>showToast(envoi.avertissement,'err'),3600)
     if(type==='acompte'){
@@ -3244,7 +3260,7 @@ document.addEventListener('click',function(e){
 <script src="/admin/assets/js/admin-palette.js?v=20261116"></script>
 <script src="/admin/assets/js/controle-emission.js?v=20261128"></script>
 <script src="/admin/assets/js/libelle-piece.js?v=20261116"></script>
-<script src="/admin/assets/js/admin-nav-badges.js?v=20261212"></script>
+<script src="/admin/assets/js/admin-nav-badges.js?v=20261214"></script>
 <script src="/admin/assets/js/dossier-fil.js?v=20261124"></script>
 <script src="/admin/assets/js/relances.js?v=20261130"></script>
 <script src="/admin/assets/js/protection.js?v=20261206"></script>
