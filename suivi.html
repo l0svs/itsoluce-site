@@ -1,0 +1,58 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Suivi de commande – IT Soluce</title><meta name="robots" content="noindex"><link rel="icon" href="favicon_io/favicon.ico"><link href="assets/fonts/inter.css" rel="stylesheet">
+<script src="assets/js/attente.js"></script>
+<style>
+:root{--b:#0055cc;--t1:#1d1d1f;--t2:#6e6e73;--ln:#e5e5ea;--bg:#f5f5f7}
+*{box-sizing:border-box;margin:0;padding:0}html,body{background:#fff;overscroll-behavior-y:none}
+body{font-family:Inter,system-ui,sans-serif;color:var(--t1);-webkit-font-smoothing:antialiased}
+header{height:60px;display:flex;align-items:center;justify-content:center;border-bottom:1px solid var(--ln)}header img{height:30px}
+main{max-width:640px;margin:0 auto;padding:32px 16px 60px}
+h1{font-size:28px;letter-spacing:-.5px}.lead{color:var(--t2);margin:6px 0 22px;font-size:15px;line-height:1.5}
+.cd{border:1px solid var(--ln);border-radius:20px;padding:22px;margin-bottom:14px;animation:ouvre .45s cubic-bezier(.22,.61,.36,1) both}
+.cd:nth-child(2){animation-delay:.06s}.cd:nth-child(3){animation-delay:.12s}
+@keyframes ouvre{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.cd b.t{display:block;font-size:16px;margin-bottom:14px}
+.tl{list-style:none;position:relative}.tl li{position:relative;padding:0 0 20px 32px;font-size:14.5px}.tl li:last-child{padding-bottom:0}
+.tl li:before{content:"";position:absolute;left:7px;top:18px;bottom:-2px;width:2px;background:var(--ln)}.tl li:last-child:before{display:none}
+.tl li i{position:absolute;left:0;top:2px;width:16px;height:16px;border-radius:50%;border:2px solid var(--ln);background:#fff}
+.tl li.ok i{background:var(--b);border-color:var(--b)}.tl li.ok:before{background:var(--b)}.tl li.cur i{box-shadow:0 0 0 5px rgba(0,85,204,.15)}
+.tl small{display:block;color:var(--t2);font-size:13px;margin-top:2px}.tl li:not(.ok) b{color:var(--t2);font-weight:500}
+.colis{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;background:var(--bg);border-radius:12px;padding:12px 14px;margin-top:16px;font-size:14px}.colis a{color:var(--b);text-decoration:none;font-weight:500}
+.l{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--ln);font-size:14.5px}.l:last-child{border:0}.l small{display:block;color:var(--t2);font-size:13px}
+.tot{display:flex;justify-content:space-between;font-weight:600;font-size:16px;padding-top:12px}
+.btn{display:inline-flex;align-items:center;justify-content:center;height:46px;padding:0 20px;border-radius:99px;background:var(--b);color:#fff;text-decoration:none;font-weight:500;font-size:15px;transition:transform .15s}.btn:active{transform:scale(.97)}
+.btn.g{background:var(--bg);color:var(--t1)}.acts{display:flex;gap:10px;flex-wrap:wrap}
+.note{font-size:13px;color:var(--t2);line-height:1.5;margin-top:14px}
+</style></head><body>
+<header><a href="index.html"><img src="img/logo-full.png" alt="IT Soluce"></a></header>
+<main id="m"></main>
+<script>
+const SB='https://esltsiutcjcwdbhkkvms.supabase.co',SK='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVzbHRzaXV0Y2pjd2RiaGtrdm1zIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODE3NjM2OTEsImV4cCI6MjA5NzMzOTY5MX0.Sl2cdnqEr7VSBeq1wwMBpfQW9yBB0IG9RkOiZi9GXvo',FN=SB+'/functions/v1/boutique';
+const eur=v=>new Intl.NumberFormat('fr-BE',{style:'currency',currency:'EUR'}).format(Number(v)||0);
+const d=x=>x?new Date(x).toLocaleDateString('fr-BE',{day:'2-digit',month:'2-digit',year:'numeric'}):'';
+const dh=x=>x?new Date(x).toLocaleString('fr-BE',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'';
+const esc=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const M=document.getElementById('m');
+const [id,k]=location.hash.slice(1).split('.');
+const appel=b=>fetch(FN,{method:'POST',headers:{'Content-Type':'application/json',apikey:SK,Authorization:'Bearer '+SK},body:JSON.stringify(Object.assign({id,k},b))}).then(async r=>{const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'Commande introuvable.');return j});
+function erreur(m){M.innerHTML=`<h1>Suivi de commande</h1><p class="lead">${esc(m)}<br>Vérifiez le lien reçu par e-mail, ou contactez-moi au +32 474 05 66 59.</p><div class="acts"><a class="btn g" href="index.html#contact">Me contacter</a></div>`}
+window.facture=async function(b){b.disabled=true;const w=window.open('','_blank');try{const j=await appel({action:'facture'});const o=Uint8Array.from(atob(j.pdf),c=>c.charCodeAt(0)),u=URL.createObjectURL(new Blob([o],{type:'application/pdf'}));if(w)w.location.href=u;else location.href=u}catch(e){if(w)w.close();alert(e.message)}b.disabled=false};
+async function charger(){
+  if(!/^[0-9a-f-]{36}$/.test(id||'')||!/^[0-9a-f]{64}$/.test(k||''))return erreur('Ce lien de suivi n’est pas valide.');
+  let c;try{c=await appel({action:'statut'})}catch(e){return erreur(e.message)}
+  const main=c.livraison==='main';
+  if(['cree','echouee','annulee'].includes(c.statut)){M.innerHTML=`<h1>Commande ${esc(c.numero)}</h1><p class="lead">${c.statut==='cree'?'Le paiement n’est pas encore confirmé.<br>Cette page se met à jour dès qu’il l’est.':'Cette commande n’a pas été payée.<br>Aucun montant n’a été prélevé.'}</p><div class="acts"><a class="btn" href="boutique.html">Retour à la boutique</a></div>`;if(c.statut==='cree')setTimeout(charger,5000);return}
+  const et=main?[['Paiement reçu',c.paye_le],['Commande préparée et contrôlée',c.preparee_le],['Rendez-vous fixé',c.rdv_le,dh(c.rdv_le)],['Remis en main propre',c.livree_le]]
+              :[['Paiement reçu',c.paye_le],['Commande préparée et contrôlée',c.preparee_le||c.expediee_le],['Colis remis à bpost',c.expediee_le],['Livré',c.livree_le]];
+  let i=-1;et.forEach((e,n)=>{if(e[1])i=n});
+  const fin=c.statut==='retract'?`<div class="colis"><span>Rétractation reçue le ${d(c.retract_le)}.<br>Je vous rembourse dès réception du produit.</span></div>`:c.statut==='remboursee'?`<div class="colis"><span>Remboursement effectué le ${d(c.rembourse_le)}.</span></div>`:'';
+  M.innerHTML=`<h1>Commande ${esc(c.numero)}</h1><p class="lead">Suivi de votre commande, mis à jour à chaque étape.<br>Vous recevez aussi un e-mail à chaque étape.</p>
+<div class="cd"><b class="t">Où en est ma commande ?</b><ul class="tl">${et.map((e,n)=>`<li class="${n<=i?'ok':''} ${n===i?'cur':''}"><i></i><b>${e[0]}</b>${n<=i&&e[1]?`<small>${e[2]||d(e[1])}</small>`:''}</li>`).join('')}</ul>
+${c.suivi?`<div class="colis"><span>Colis bpost n° <b>${esc(c.suivi)}</b></span><a href="https://track.bpost.cloud/btr/web/#/search?itemCode=${encodeURIComponent(c.suivi)}&lang=fr" target="_blank" rel="noopener">Suivre chez bpost</a></div>`:''}${fin}</div>
+<div class="cd"><b class="t">Articles</b>${(c.lignes||[]).map(l=>`<div class="l"><span>${esc(l.nom)}${l.q>1?' × '+l.q:''}<small>${esc(l.detail||'')}</small></span><span>${l.type==='inclus'?'Inclus':eur(l.prix*l.q)}</span></div>`).join('')}
+<div class="l"><span>${main?'Remise en main propre et transfert':'Livraison via bpost'}<small>${esc(c.adresse||'')}</small></span><span>${eur(c.port)}</span></div><div class="tot"><span>Total payé</span><span>${eur(c.total)}</span></div></div>
+<div class="cd"><b class="t">Documents et aide</b><div class="acts">${c.facture?'<button class="btn" style="border:0;cursor:pointer;font:inherit" onclick="facture(this)">Facture PDF</button>':''}<a class="btn g" href="index.html#contact">Une question ?</a></div>
+<p class="note">Ce lien est personnel et n’expire pas : gardez l’e-mail.${c.compte?'<br>Vous retrouvez aussi cette commande dans votre <a href="espace.html" style="color:var(--b)">espace client</a>.':''}</p></div>`;
+}
+charger();
+</script></body></html>
