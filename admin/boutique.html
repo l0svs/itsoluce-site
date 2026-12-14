@@ -645,6 +645,7 @@ body{font-size:14px;}
 .st-chips button:hover{color:var(--t1)}
 .st-chips button.on{background:var(--bg2,#fff);color:var(--t1);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.12)}
 .st-chips button b{font-weight:500;margin-left:6px;font-size:11.5px;color:var(--t3)}
+.st-cols{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0 2px}.st-cols button{border:1px solid var(--ln);background:var(--bg2);border-radius:99px;padding:3px 9px;font:inherit;font-size:11.5px;color:var(--t2);cursor:pointer}.st-cols button.on{border-color:var(--a);color:var(--a);font-weight:600}
 .st-plus{grid-column:1/-1;display:flex;flex-direction:column;align-items:center;gap:10px;padding:18px 0 6px}
 .st-plus small{font-size:12.5px;color:var(--t3)}
 .st-plus i{display:block;width:180px;height:4px;border-radius:4px;background:var(--bg3,#eef0f3);overflow:hidden}
@@ -780,7 +781,7 @@ setTimeout(function(){var v=document.getElementById('voile-nav');if(v)v.remove()
     <div id="pageBody" style="display:none;flex-direction:column;flex:1;overflow:hidden;">
       <div class="page-head">
         <div class="ph-left"><h1>Boutique</h1><p class="ph-resume" id="ph-resume">—</p></div>
-        <div class="ph-right"><button class="btn btn-primary" onclick="ouvrirVente()">Vente sur place</button><a class="btn btn-secondary" href="/admin/gestion.html#mails-boutique">Modifier les e-mails</a><a class="btn btn-secondary" href="https://itsoluce.be/boutique.html" target="_blank" rel="noopener">Voir la boutique en ligne</a></div>
+        <div class="ph-right"><button class="btn btn-primary" onclick="ouvrirVente()">Vente sur place</button></div>
       </div>
       <div class="pk-wrap">
         <div class="vtabs" id="vtabs"><button data-v="cmd" class="on" onclick="vue('cmd')">Commandes</button><button data-v="stock" onclick="vue('stock')">Stock à vendre<i id="st-nb"></i></button></div>
@@ -851,6 +852,7 @@ setTimeout(function(){var v=document.getElementById('voile-nav');if(v)v.remove()
     <div id="v-nouv" style="display:none"><div class="r2"><div class="fl"><label for="v-pr">Prénom</label><input id="v-pr"></div><div class="fl"><label for="v-nm">Nom</label><input id="v-nm"></div></div>
       <div class="r2"><div class="fl"><label for="v-em">E-mail</label><input id="v-em" type="email" placeholder="Obligatoire : facture et espace client"></div><div class="fl"><label for="v-tl">Téléphone</label><input id="v-tl" type="tel"></div></div></div>
     <div class="fl" style="margin-top:6px"><label for="v-prod">Produits en stock</label><input id="v-prod" placeholder="Rechercher : iPhone 15, coque S24, chargeur…" oninput="vCherProd()" autocomplete="off"><div class="v-sug" id="v-prod-sug"></div></div>
+    <div class="fl" style="margin-top:6px"><label for="v-presta">Prestations</label><select id="v-presta" onchange="vPresta(this)"><option value="">Ajouter une prestation…</option></select></div>
     <div id="v-lignes"></div>
     <button class="btn btn-secondary" style="margin:4px 0 12px" onclick="vLibre()">+ Ligne libre</button>
     <div class="fl"><label>Paiement reçu</label><div class="seg" id="v-mode"><button data-m="especes" onclick="vMode('especes')">Espèces</button><button data-m="carte" onclick="vMode('carte')">Carte</button><button data-m="virement" onclick="vMode('virement')">Virement / QR</button><button data-m="mixte" onclick="vMode('mixte')">Mixte</button></div></div>
@@ -1161,6 +1163,7 @@ window.ouvrirVente=async function(){
   document.querySelectorAll('#v-mode button').forEach(b=>b.classList.remove('on'))
   vRendre();ouvrir('moVente');setTimeout(()=>$('v-cli').focus(),50)
   try{
+    chargerPresta().catch(e=>toast('Prestations : '+e.message,'err'))
     const [cl,L]=await Promise.all([
       V.clients?{data:V.clients}:sb.from('clients').select('id,numero,nom,email,telephone,societe').is('supprime_le',null).order('nom').limit(5000),
       chargerStock()])
@@ -1191,6 +1194,8 @@ window.vue=async function(v){
   if(v==='stock'){stRendre();setTimeout(()=>$('st-q').focus(),50)}
 }
 window.stCat=function(c){SV.cat=c;SV.n=24;if(c!=='phones'&&c!=='tous')SV.etat='tous';stRendre()}
+const SVC={}
+window.stCol=function(k,j){SVC[k]=j;stRendre()}
 window.stPlus=function(){SV.n+=24;stRendre()}
 window.stRch=function(){SV.n=24;stRendre()}
 window.stEtat=function(e){SV.etat=e;SV.n=24;stRendre()}
@@ -1203,11 +1208,16 @@ window.stRendre=function(){
   const ph=SV.cat==='tous'||SV.cat==='phones'
   $('st-etat').innerHTML=ph?[['tous','Tous états'],['neuf','Neufs'],['reco','Reconditionnés<span class=lg> grade A</span>']].map(e=>`<button class="${SV.etat===e[0]?'on':''}" onclick="stEtat('${e[0]}')">${e[1]}</button>`).join(''):''
   const r=base.filter(p=>(SV.cat==='tous'||p.cat===SV.cat)&&(SV.etat==='tous'||p.etat===SV.etat))
-  $('st-grid').innerHTML=r.length?r.slice(0,SV.n).map((p,i)=>{const m=p.achat!=null?p.prix-p.achat:null
+  // Une carte par modèle + capacité + état : les couleurs se choisissent sur la carte.
+  const G=[],M={}
+  r.forEach(p=>{const pr=p.detail.split(' · ').filter(x=>!/^(Neuf|Reconditionné)$/.test(x)),col=p.tel&&pr.length>1?pr.pop():'',k=p.tel?[p.nom,pr.join(' · '),p.etat].join('|'):p.id
+    if(!M[k]){M[k]={k,base:p,sous:p.tel?pr.join(' · '):p.detail,v:[]};G.push(M[k])}M[k].v.push({p,col})})
+  $('st-grid').innerHTML=G.length?G.slice(0,SV.n).map((g,i)=>{const s=Math.min(SVC[g.k]||0,g.v.length-1),p=g.v[s].p,m=p.achat!=null?p.prix-p.achat:null
     return `<div class="st-c" style="animation-delay:${Math.min(i,20)*.02}s"><div class="st-im">${p.tel?`<span class="st-et ${p.etat==='neuf'?'n':'r'}">${p.etat==='neuf'?'Neuf':'Reco · Grade A'}</span>`:''}<span class="st-q ${p.st<=2?'bas':''}">${p.st>=9?'9+':p.st} en stock</span>${p.img?`<img src="${esc(imgU(p.img))}" alt="" loading="lazy">`:''}</div>
-    <div class="st-n">${esc(p.nom)}</div><div class="st-d">${esc(p.tel?p.detail.replace(/ · (Neuf|Reconditionné)/,''):p.detail)}</div>
+    <div class="st-n">${esc(p.nom)}</div><div class="st-d">${esc(g.sous)}</div>
+    ${g.v.length>1||g.v[0].col?`<div class="st-cols">${g.v.map((x,j)=>`<button class="${j===s?'on':''}" onclick="stCol('${esc(g.k).replace(/'/g,"\\'")}',${j})">${esc(x.col||'—')}</button>`).join('')}</div>`:''}
     <div class="st-p"><b>${eur(p.prix)}</b><small>${p.achat!=null?`achat ${eur(p.achat)}<br>marge <em>${eur(m)}</em>`:''}</small></div>
-    <button class="st-v" onclick="stVendre('${esc(p.id)}')">Vendre sur place</button></div>`}).join('')+(r.length>SV.n?`<div class="st-plus"><small>${SV.n} sur ${r.length} affichés</small><i><em style="width:${Math.round(SV.n/r.length*100)}%"></em></i><button onclick="stPlus()">Voir ${Math.min(24,r.length-SV.n)} produits de plus</button></div>`:''):'<div class="st-vide">Aucun produit en stock pour cette recherche.</div>'
+    <button class="st-v" onclick="stVendre('${esc(p.id)}')">Vendre sur place</button></div>`}).join('')+(G.length>SV.n?`<div class="st-plus"><small>${SV.n} sur ${G.length} affichés</small><i><em style="width:${Math.round(SV.n/G.length*100)}%"></em></i><button onclick="stPlus()">Voir ${Math.min(24,G.length-SV.n)} produits de plus</button></div>`:''):'<div class="st-vide">Aucun produit en stock pour cette recherche.</div>'
 }
 window.stVendre=async function(id){await ouvrirVente();if(V.cat&&V.cat.some(x=>x.id===id))vAjout(id);else toast('Produit plus disponible','err')}
 window.vCherCli=function(){
@@ -1231,14 +1241,37 @@ window.vCherProd=function(){
   box.innerHTML=`<div>${r.length?r.map(p=>`<button onclick="vAjout('${esc(p.id)}')"><span>${esc(p.nom)}<small>${esc(p.detail)} · ${p.st>=9?'en stock':p.st+' en stock'}${p.achat!=null?' · achat '+eur(p.achat):''}</small></span><b>${eur(p.prix)}</b></button>`).join(''):'<button disabled>Aucun produit en stock pour cette recherche.</button>'}</div>`
 }
 window.vAjout=function(id){const p=V.cat.find(x=>x.id===id);V.lignes.push({id:p.id,nom:p.nom,detail:p.detail,q:1,prix:p.prix,boutique:p.prix,achat:p.achat,st:p.st});$('v-prod').value='';$('v-prod-sug').innerHTML='';vRendre()}
+/* Prestations : les mêmes que dans Factures (table services) + protection d'écran.
+   Protection : 14,95 € s'il y a un autre article payant (smartphone, réparation…), sinon 19,95 € (réglages Gestion).
+   La facture émise retire le film du Stock (déclencheur serveur sur la ligne « Protection d'écran… »). */
+let PRESTA=null,REGP={}
+async function chargerPresta(){
+  if(PRESTA)return
+  const [{data:sv},{data:st}]=await Promise.all([sb.from('services').select('*').order('ordre',{ascending:true}),sb.from('settings').select('cle,valeur').in('cle',['protection_prix','protection_prix_reparation'])])
+  PRESTA=(sv||[]).filter(x=>x.actif!==false);(st||[]).forEach(r=>REGP[r.cle]=r.valeur)
+  const pp=PROT.prix(REGP)
+  $('v-presta').innerHTML='<option value="">Ajouter une prestation…</option>'+`<option value="__prot">Protection d'écran hydrogel posée — ${eur(pp.normal)} (${eur(pp.reparation)} avec un smartphone ou une réparation)</option>`+PRESTA.map(x=>`<option value="${esc(x.id)}">${esc(x.nom)} — ${x.prix==null?'sur devis':eur(x.prix)+esc(x.unite||'')}</option>`).join('')
+}
+window.vPresta=function(sel){
+  const v=sel.value;sel.value='';if(!v)return
+  if(v==='__prot'){V.lignes.push({id:'',nom:PROT.LIBELLE,detail:'',q:1,prix:PROT.prix(REGP).normal,libre:true,prot:true});vRendre();return}
+  const x=PRESTA.find(y=>String(y.id)===v);if(!x)return
+  V.lignes.push({id:'',nom:x.detail?`${x.nom} (${x.detail})`:x.nom,detail:'',q:1,prix:x.prix==null?'':Number(x.prix),libre:true});vRendre()
+}
+function vProt(){
+  const P=PROT.prix(REGP),autre=V.lignes.some(l=>!l.prot&&(Number(l.prix)||0)>0)
+  V.lignes.forEach(l=>{if(!l.prot)return;const v=Number(l.prix);if(Math.abs(v-P.normal)<.005||Math.abs(v-P.reparation)<.005){l.prix=autre?P.reparation:P.normal;l.nom=autre?PROT.LIBELLE+' – tarif avec réparation':PROT.LIBELLE}})
+}
 window.vLibre=function(){V.lignes.push({id:'',nom:'',detail:'',q:1,prix:'',libre:true});vRendre();const i=document.querySelectorAll('.v-l .v-nom');if(i.length)i[i.length-1].focus()}
 window.vMaj=function(i,k,v){const l=V.lignes[i];if(k==='q')l.q=Math.max(1,Math.min(Number(v)||1,l.libre?20:l.st));else if(k==='prix')l.prix=v===''?'':Math.max(0,Number(String(v).replace(',','.'))||0);else l[k]=v;vTotal();vValider()}
 window.vCoutant=function(i){const l=V.lignes[i];l.prix=l.achat;vRendre()}
 window.vSuppr=function(i){V.lignes.splice(i,1);vRendre()}
+window.vMajFin=function(){vRendre()}
 window.vMode=function(m){V.mode=m;document.querySelectorAll('#v-mode button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));vValider()}
 function vRendre(){
+  vProt()
   $('v-lignes').innerHTML=V.lignes.map((l,i)=>`<div class="v-l"><div>${l.libre?`<input class="v-nom" placeholder="Description (ex. Coque d'occasion)" value="${esc(l.nom)}" oninput="vMaj(${i},'nom',this.value)">`:`<b>${esc(l.nom)}</b><small>${esc(l.detail)}${l.boutique!=null?' · boutique '+eur(l.boutique):''}${l.achat!=null?` · achat ${eur(l.achat)} · <a onclick="vCoutant(${i})">prix coûtant</a>`:''}</small>`}</div>
-    <input type="number" min="1" value="${l.q}" aria-label="Quantité" oninput="vMaj(${i},'q',this.value)"><input type="number" min="0" step="0.01" value="${l.prix}" placeholder="Prix" aria-label="Prix unitaire" oninput="vMaj(${i},'prix',this.value)"><button class="x" aria-label="Retirer" onclick="vSuppr(${i})">×</button></div>`).join('')
+    <input type="number" min="1" value="${l.q}" aria-label="Quantité" oninput="vMaj(${i},'q',this.value)"><input type="number" min="0" step="0.01" value="${l.prix}" placeholder="Prix" aria-label="Prix unitaire" oninput="vMaj(${i},'prix',this.value)" onchange="vMajFin()"><button class="x" aria-label="Retirer" onclick="vSuppr(${i})">×</button></div>`).join('')
   vTotal();vValider()
 }
 function vTotal(){
@@ -1396,5 +1429,6 @@ document.addEventListener('click',function(e){
 <script src="/admin/assets/js/relances.js?v=20261130"></script>
 <script src="/admin/assets/js/admin-palette.js?v=20261116"></script>
 <script src="/admin/assets/js/admin-nav-badges.js?v=20261214"></script>
+<script src="/admin/assets/js/protection.js?v=20261206"></script>
 </body>
 </html>
