@@ -80,7 +80,8 @@ const GAR={reco:'1 an',neuf:'2 ans'};
 const CATN={phones:'Smartphones',coques:'Coques de protection',chargeurs:'Chargeurs',cables:'Câbles'};
 const etatsDe=p=>[...new Set(p.of.map(o=>o.etat))];
 const etatTxt=p=>{const e=etatsDe(p);return e.length>1?'neuf ou reconditionné':e[0]==='neuf'?'neuf':'reconditionné'};
-let PH=[],AC=[],PROT=19.95,GRAT=50,DELAI='Expédié sous 2 à 3 jours ouvrables',CAT_OK=false,CAT_ERR=false;
+let PH=[],AC=[],PROT=19.95,GRAT=400,DELAI='Expédié sous 2 à 3 jours ouvrables',CAT_OK=false,CAT_ERR=false;
+let LIVACC=7.95;
 const LIVR={
  dom:{n:'Livraison via bpost',d:'En Belgique · numéro de suivi par e-mail',p:8.65},
  main:{n:'Remise en main propre et transfert de vos données',d:'Je vous apporte le smartphone et je transfère vos données depuis l’ancien appareil · Brabant wallon, Charleroi, Namur, Bruxelles',p:85,tel:true}
@@ -89,7 +90,7 @@ async function chargerCatalogue(){
   const {data,error}=await sb.rpc('boutique_catalogue');
   if(error||!data){CAT_ERR=true;return}
   const par=data.parametres||{};
-  PROT=Number(par.protection)||PROT;LIVR.dom.p=Number(par.livraison_domicile)||LIVR.dom.p;LIVR.main.p=Number(par.remise_main)||LIVR.main.p;DELAI=par.delai||DELAI;if(par.livraison_gratuite_des!=null)GRAT=Number(par.livraison_gratuite_des)||0;
+  PROT=Number(par.protection)||PROT;LIVR.dom.p=Number(par.livraison_domicile)||LIVR.dom.p;LIVACC=Number(par.livraison_accessoires)||LIVACC;LIVR.main.p=Number(par.remise_main)||LIVR.main.p;DELAI=par.delai||DELAI;if(par.livraison_gratuite_des!=null)GRAT=Number(par.livraison_gratuite_des)||0;
   PH=(data.PH||[]).map(m=>Object.assign({},m,{of:(m.of||[]).filter(o=>o.st>0).map(o=>Object.assign({img:m.img},o,{prix:Number(o.prix)}))})).filter(m=>m.of.length);
   AC=(data.AC||[]).filter(a=>a.st>0).map(a=>Object.assign({},a,{p:Number(a.p)}));
   CAT_OK=true;
@@ -335,7 +336,7 @@ function vPhone(id){
   return nav('b')+`<main class="page"><div class="wr">
   <nav class="fil" aria-label="Fil d’Ariane"><button class="fr" onclick="history.length>1?history.back():go('#/')" aria-label="Retour">${I.chev}</button><a href="#/">Boutique</a><i>/</i><a href="javascript:filtre('cat','phones')">${CATN.phones}</a><i>/</i><span>${esc(p.n)}</span></nav>
   <div class="fp">
-   <div class="gal"><div class="big">${im(p.img)}</div><span class="pho">${p.ill?'Illustration du modèle, non contractuelle':'Photo du modèle · couleur non contractuelle'}${neuf?'':' · l’appareil livré est en grade A'}</span></div>
+   <div class="gal"><div class="big">${im(o.img||p.img)}</div><span class="pho">${o.img?'Photo du modèle en '+esc(o.col):p.ill?'Illustration du modèle, non contractuelle':'Photo du modèle · couleur non contractuelle'}${neuf?'':' · l’appareil livré est en grade A'}</span></div>
    <div class="fi">
     <div class="mk">${esc(p.m)} · ${neuf?'neuf':'reconditionné'}</div><h1>${esc(p.n)}</h1>
     <div class="sous">${o.cap} Go · ${e[0]} · ${esc(o.col)}</div>
@@ -390,14 +391,14 @@ function vAcc(id){
     <div class="dispo"><i></i>Disponible · ${esc(DELAI)}</div>
     <p class="pitch">${esc(a.d)}</p>
     <div class="cta"><button class="btn l" onclick="ajoutAcc('${esc(a.id)}')">Ajouter au panier · ${eur(a.p)}</button></div>
-    <div class="rassure"><div>${I.shield}<p><b>Garantie ${GAR.neuf}</b><span>Produit neuf · garantie légale de conformité.</span></p></div><div>${I.truck}<p><b>Livraison via bpost</b><span>${eur(LIVR.dom.p)}, offerte dès ${eur0(GRAT)} d’achat.</span></p></div></div>
+    <div class="rassure"><div>${I.shield}<p><b>Garantie ${GAR.neuf}</b><span>Produit neuf · garantie légale de conformité.</span></p></div><div>${I.truck}<p><b>Livraison via bpost</b><span>${eur(LIVACC)}, offerte dès ${eur0(GRAT)} d’achat.</span></p></div></div>
    </div></div></div></main>`;
 }
 window.ajoutAcc=function(id){const a=acc(id);if(a&&ajouter(ligneAcc(a)))ouvrirPanier()};
 
 /* ═════════ COMMANDE ═════════ */
 let C={livr:'dom',creer:true,err:{}};
-const prixLivr=(k,s)=>k==='dom'&&GRAT>0&&s>=GRAT?0:LIVR[k].p;
+const prixLivr=(k,s)=>k==='dom'?(GRAT>0&&s>=GRAT?0:aUnPhone()?LIVR.dom.p:LIVACC):LIVR[k].p;
 const txtLivr=(k,s)=>prixLivr(k,s)===0?'Offerte':eur(prixLivr(k,s));
 const resteGrat=s=>GRAT>0&&s<GRAT?`<div class="note" style="text-align:left;margin-top:6px">Plus que ${eur(GRAT-s)} pour la livraison offerte.</div>`:'';
 function modes(){return Object.entries(LIVR).filter(([k,l])=>!l.tel||aUnPhone())}
@@ -729,6 +730,18 @@ function garantieCmd(k,pu){
   return t.join('<br>');
 }
 /* rétractation possible : commande payée, pas encore reçue ou reçue depuis 14 jours au plus */
+const annulable=k=>['payee','preparee','rdv'].includes(k.statut)&&k.livraison!=='place';
+window.annulerCmd=async function(num,btn){
+  if(!confirm(`Annuler la commande ${num} ?\nVous êtes remboursé intégralement et automatiquement, sur le moyen de paiement utilisé.`))return
+  btn.disabled=true
+  try{
+    const {data:{session}}=await sb.auth.getSession();
+    const r=await fetch(FN,{method:'POST',headers:{'Content-Type':'application/json',apikey:SK,Authorization:'Bearer '+(session?session.access_token:SK)},body:JSON.stringify({action:'annulation',numero:num})});
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok)throw new Error(j.error||'Erreur technique. Écrivez-moi à contact@itsoluce.be.');
+    toast(`Commande annulée · remboursement de ${eur(j.montant)} lancé`);if(S.user)await chargerEspace();rendre();
+  }catch(x){btn.disabled=false;toast(x.message)}
+};
 const retractable=k=>['payee','preparee','expediee','rdv'].includes(k.statut)||(k.statut==='livree'&&(!k.livree_le||(Date.now()-new Date(k.livree_le).getTime())<=15*864e5));
 const packActif=()=>S.d&&(S.d.packs||[]).find(p=>p.statut==='actif'&&!(p.etat&&p.etat.expire));
 function vCompte(tab,sub,q){
@@ -765,7 +778,8 @@ function vCompte(tab,sub,q){
      ${k.livraison==='place'?`<div class="cd"><div class="cd-t"><b>Achat sur place</b></div><p style="font-size:14px">Remis en main propre et payé sur place le ${dFr(jourDe(k.paye_le||k.date))}.</p></div>`:''}<div class="cd" ${k.livraison==='place'?'hidden':''}><div class="cd-t"><b>${re?'Rendez-vous':'Livraison'}</b></div><p style="font-size:14px">${esc(k.adresse)}${re?'<br><span style="color:var(--t2)">Remise du smartphone et transfert de vos données sur place.</span>':''}</p></div>
      <div class="cd"><div class="cd-t"><b>Documents et aide</b></div><ul class="lst">${k.facture_id?`<li><button class="ligne" onclick="voirFacture(${Number(k.facture_id)})"><div class="ic g">${I.doc}</div><div class="c"><b>Facture</b><small>Télécharger le PDF</small></div><span class="chev">${I.chev}</span></button></li>`:''}
       <li><button class="ligne" onclick="go('#/compte/demandes?cmd=${esc(k.numero)}')"><div class="ic g">${I.chat}</div><div class="c"><b>Signaler un problème</b><small>Sur un appareil reçu, ou pour demander une réparation</small></div><span class="chev">${I.chev}</span></button></li>
-      ${retractable(k)?`<li><button class="ligne" onclick="go('#/retractation?cmd=${esc(k.numero)}')"><div class="ic g">${I.back}</div><div class="c"><b>Droit de rétractation</b><small>14 jours après la réception</small></div><span class="chev">${I.chev}</span></button></li>`:''}
+      ${annulable(k)?`<li><button class="ligne" onclick="annulerCmd('${esc(k.numero)}',this)"><div class="ic g">${I.x}</div><div class="c"><b>Annuler ma commande</b><small>Possible tant que le colis n’est pas parti · remboursement automatique</small></div><span class="chev">${I.chev}</span></button></li>`:''}
+      ${retractable(k)&&!annulable(k)?`<li><button class="ligne" onclick="go('#/retractation?cmd=${esc(k.numero)}')"><div class="ic g">${I.back}</div><div class="c"><b>Droit de rétractation</b><small>14 jours après la réception</small></div><span class="chev">${I.chev}</span></button></li>`:''}
       <li><div class="ligne"><div class="ic g">${I.shield}</div><div class="c"><b>Garantie</b><small>${garantieCmd(k,pu)}</small></div></div></li></ul></div></div>`;}
   }else if(tab==='commandes'){
     c=`<h1>Commandes</h1><p class="lead">${mc.length} commande${mc.length>1?'s':''} sur la boutique.</p><div class="cd" style="margin-top:20px">${mc.length?`<table class="tbl-c"><thead><tr><th>Commande</th><th class="hm">Date</th><th>Articles</th><th>Statut</th><th class="r">Total</th></tr></thead><tbody>
