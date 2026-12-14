@@ -211,7 +211,7 @@ svg{display:block}
 .etp span{display:flex;align-items:center;gap:6px}
 .etp span:not(:last-child):after{content:"";width:22px;height:1px;background:var(--ln)}
 .etp span.on{color:var(--t1);font-weight:500}
-.etp span.f{color:var(--ok)}
+.etp span.fait{color:var(--ok)}
 .bloc{border:1px solid var(--ln2);border-radius:18px;padding:20px;margin-bottom:14px}
 .bloc>b{display:flex;justify-content:space-between;align-items:center;font-size:16px;font-weight:600;margin-bottom:14px}
 .bloc>b a,.bloc>b button{font-size:13px;font-weight:500;border:none;background:none;color:var(--a)}
@@ -240,7 +240,7 @@ svg{display:block}
 .mode em{margin-left:auto;font-style:normal;font-weight:600;font-size:14px;white-space:nowrap}
 .cpt{display:flex;align-items:center;gap:10px;background:var(--bg);border-radius:14px;padding:12px 14px;font-size:14px;margin-bottom:14px}
 .cpt .av{width:34px;height:34px;border-radius:50%;background:var(--a);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:13px;flex-shrink:0}
-.cpt div{flex:1;min-width:0}.cpt small{display:block;color:var(--t2);font-size:12.5px}
+.cpt>div:not(.av){flex:1;min-width:0}.cpt small{display:block;color:var(--t2);font-size:12.5px}
 .cpt button{border:none;background:none;color:var(--a);font-size:13px;font-weight:500}
 .coche{display:flex;gap:10px;font-size:13.5px;color:#3a3a3c;align-items:flex-start;margin-top:12px;cursor:pointer}
 .coche input{accent-color:var(--a);width:17px;height:17px;margin-top:2px;flex-shrink:0}
