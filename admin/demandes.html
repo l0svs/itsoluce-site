@@ -193,6 +193,10 @@ body{font-size:14px;}
   .page-head{padding:20px 16px 0;}
   .tools{padding:12px 16px 0;}
   .zone{padding:14px 16px 24px;}
+  /* Mobile : toute la page défile (plus de zone de défilement coincée sous les filtres) */
+  html,body{height:auto !important;overflow:visible !important;}
+  .layout,.content,#pageBody{overflow:visible !important;}
+  .zone{overflow:visible !important;flex:none !important;padding-bottom:calc(90px + env(safe-area-inset-bottom)) !important;}
   .fiche{padding:15px 16px 16px;}
   .fiche-h .quand{margin-left:0; flex-basis:100%;}
   .fiche-grid{grid-template-columns:1fr 1fr;}

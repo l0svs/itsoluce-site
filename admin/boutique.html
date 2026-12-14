@@ -629,8 +629,49 @@ body{font-size:14px;}
 .calc b.m{font-size:20px}
 @media(max-width:1100px){.pk-kpis{grid-template-columns:repeat(3,1fr)}.pk-cols{grid-template-columns:1fr}}
 @media(max-width:640px){.pk-wrap{padding:0 14px 90px}.pk-kpis{grid-template-columns:repeat(2,1fr)}.pk-dg{grid-template-columns:repeat(2,1fr)}.r3,.fcards{grid-template-columns:1fr}}
+/* ── Onglets et stock à vendre ── */
+.vtabs{display:inline-flex;background:var(--bg3,#eef0f3);border-radius:12px;padding:3px;gap:2px;margin:14px 0 0}
+.vtabs button{border:0;background:transparent;border-radius:9px;padding:8px 16px;font:inherit;font-size:13.5px;font-weight:600;color:var(--t3);cursor:pointer;transition:all .2s}
+.vtabs button.on{background:var(--bg2,#fff);color:var(--t1);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.vtabs button i{font-style:normal;font-weight:500;margin-left:6px;font-size:12px;color:var(--t3)}
+.st-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:16px 0 14px}
+.st-rch{flex:1;min-width:240px;display:flex;align-items:center;gap:8px;background:var(--bg2);border:1px solid var(--ln);border-radius:12px;padding:0 14px}
+.st-rch input{border:0;outline:0;background:transparent;flex:1;padding:11px 0;font:inherit;font-size:14px;color:var(--t1)}
+.st-filt{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
+.st-chips{display:flex;gap:2px;background:var(--bg3,#eef0f3);border-radius:11px;padding:3px;max-width:100%;overflow-x:auto;scrollbar-width:none;flex-wrap:nowrap}
+.st-chips::-webkit-scrollbar{display:none}
+.st-chips:empty{display:none}
+.st-chips button{flex:none;border:0;background:transparent;border-radius:8px;padding:7px 13px;font:inherit;font-size:13px;font-weight:500;color:var(--t2);cursor:pointer;white-space:nowrap;transition:background .2s,color .2s,box-shadow .2s}
+.st-chips button:hover{color:var(--t1)}
+.st-chips button.on{background:var(--bg2,#fff);color:var(--t1);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.st-chips button b{font-weight:500;margin-left:6px;font-size:11.5px;color:var(--t3)}
+.st-plus{grid-column:1/-1;display:flex;flex-direction:column;align-items:center;gap:10px;padding:18px 0 6px}
+.st-plus small{font-size:12.5px;color:var(--t3)}
+.st-plus i{display:block;width:180px;height:4px;border-radius:4px;background:var(--bg3,#eef0f3);overflow:hidden}
+.st-plus i em{display:block;height:100%;background:var(--a);border-radius:4px}
+.st-plus button{border:1px solid var(--ln);background:var(--bg2);color:var(--t1);border-radius:99px;padding:10px 22px;font:inherit;font-size:13.5px;font-weight:600;cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+.st-plus button:hover{border-color:var(--a);color:var(--a)}
+@media(max-width:640px){.st-filt{flex-direction:column;align-items:stretch}.st-chips{flex-wrap:wrap}.st-chips button{flex:1 1 auto;padding:8px 10px}.st-chips .lg{display:none}}
+.st-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;padding-bottom:30px}
+.st-c{background:var(--bg2);border:1px solid var(--ln);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:8px;transition:transform .15s,box-shadow .15s;animation:stIn .35s both}
+.st-c:hover{transform:translateY(-2px);box-shadow:0 8px 22px -12px rgba(0,0,0,.25)}
+@keyframes stIn{from{opacity:0;transform:translateY(8px)}}
+.st-im{height:140px;padding-top:22px;border-radius:12px;background:#f5f5f7;display:grid;place-items:center;position:relative;overflow:hidden}
+.st-im img{max-height:104px;max-width:85%;object-fit:contain;mix-blend-mode:multiply}
+.st-et{position:absolute;z-index:2;top:8px;left:8px;box-shadow:0 1px 3px rgba(0,0,0,.1);font-size:11px;font-weight:600;padding:3px 8px;border-radius:99px;background:#fff}
+.st-et.n{color:#0a7a3d}.st-et.r{color:#0052cc}
+.st-q{position:absolute;z-index:2;top:8px;right:8px;font-size:11px;font-weight:600;padding:3px 8px;border-radius:99px;background:#1d1d1f;color:#fff}
+.st-q.bas{background:#b25e09}
+.st-n{font-size:14px;font-weight:600;color:var(--t1);line-height:1.3}
+.st-d{font-size:12px;color:var(--t3);line-height:1.35;min-height:16px}
+.st-p{display:flex;align-items:baseline;justify-content:space-between;gap:6px;margin-top:auto}
+.st-p b{font-size:18px;color:var(--t1)}
+.st-p small{font-size:11.5px;color:var(--t3);text-align:right}
+.st-p small em{font-style:normal;color:#1a8a52;font-weight:600}
+.st-v{border:0;border-radius:10px;background:var(--a);color:#fff;font:inherit;font-size:13px;font-weight:600;padding:9px;cursor:pointer;transition:filter .15s}
+.st-v:hover{filter:brightness(1.1)}
+.st-vide{padding:40px;text-align:center;color:var(--t3)}
 </style>
-
 <style id="voile-nav">.hnav,.sidebar{visibility:hidden}</style>
 <script>
 /* Les liens de navigation sont écrits dans le HTML, mais les pages
@@ -742,6 +783,13 @@ setTimeout(function(){var v=document.getElementById('voile-nav');if(v)v.remove()
         <div class="ph-right"><button class="btn btn-primary" onclick="ouvrirVente()">Vente sur place</button><a class="btn btn-secondary" href="/admin/gestion.html#mails-boutique">Modifier les e-mails</a><a class="btn btn-secondary" href="https://itsoluce.be/boutique.html" target="_blank" rel="noopener">Voir la boutique en ligne</a></div>
       </div>
       <div class="pk-wrap">
+        <div class="vtabs" id="vtabs"><button data-v="cmd" class="on" onclick="vue('cmd')">Commandes</button><button data-v="stock" onclick="vue('stock')">Stock à vendre<i id="st-nb"></i></button></div>
+        <div id="vStock" style="display:none">
+          <div class="st-bar"><div class="st-rch"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#86868b" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="st-q" placeholder="Rechercher : iPhone 15, Galaxy A55, chargeur 25W, câble Lightning…" oninput="stRch()"></div></div>
+          <div class="st-filt"><div class="st-chips" id="st-cat"></div><div class="st-chips" id="st-etat"></div></div>
+          <div class="st-grid" id="st-grid" style="margin-top:16px"><div class="st-vide">Chargement du stock…</div></div>
+        </div>
+        <div id="vCmd">
         <div class="pk-kpis" id="kpis"></div>
         <div class="pk-cols">
           <div class="pk-box">
@@ -758,6 +806,7 @@ setTimeout(function(){var v=document.getElementById('voile-nav');if(v)v.remove()
             <div id="liste"></div>
           </div>
           <div class="pk-box" id="detail"><div class="pk-vide">Sélectionne une commande pour voir son suivi.</div></div>
+        </div>
         </div>
       </div>
     </div>
@@ -1112,22 +1161,55 @@ window.ouvrirVente=async function(){
   document.querySelectorAll('#v-mode button').forEach(b=>b.classList.remove('on'))
   vRendre();ouvrir('moVente');setTimeout(()=>$('v-cli').focus(),50)
   try{
-    const [cl,cat,bp]=await Promise.all([
+    const [cl,L]=await Promise.all([
       V.clients?{data:V.clients}:sb.from('clients').select('id,numero,nom,email,telephone,societe').is('supprime_le',null).order('nom').limit(5000),
-      sb.rpc('boutique_catalogue'),
-      sb.from('boutique_produits').select('id,utopya_sku,foneday_id').eq('actif',true)])
-    V.clients=cl.data||[]
+      chargerStock()])
+    V.clients=cl.data||[];V.cat=L
+  }catch(e){toast('Chargement impossible : '+e.message,'err')}
+}
+/* Stock vendable : catalogue de la boutique (stock fournisseurs en temps réel) + prix d'achat. */
+async function chargerStock(){
+    const [cat,bp]=await Promise.all([sb.rpc('boutique_catalogue'),sb.from('boutique_produits').select('id,utopya_sku,foneday_id').eq('actif',true)])
     const bpm=Object.fromEntries((bp.data||[]).map(x=>[x.id,x]))
     const us=[...new Set((bp.data||[]).map(x=>x.utopya_sku).filter(Boolean))],fs=[...new Set((bp.data||[]).map(x=>x.foneday_id).filter(Boolean))]
     const [u,f]=await Promise.all([us.length?sb.from('utopya_offres').select('sku,prix').in('sku',us):{data:[]},fs.length?sb.from('foneday_produits').select('id,sku,prix_achat').in('id',fs):{data:[]}])
     const um=Object.fromEntries((u.data||[]).map(x=>[x.sku,Number(x.prix)])),fm=Object.fromEntries((f.data||[]).map(x=>[x.id,Number(x.prix_achat)]))
     const ach=id=>{const b=bpm[id]||{};return b.utopya_sku?um[b.utopya_sku]??null:b.foneday_id?fm[b.foneday_id]??null:null}
     const d=cat.data||{},L=[]
-    for(const m of d.PH||[])for(const o of m.of||[])if(o.st>0)L.push({id:o.pid,nom:m.n,detail:[o.cap?o.cap+' Go':'',o.etat==='reco'?'Reconditionné':'Neuf',o.col].filter(Boolean).join(' · '),prix:Number(o.prix),st:o.st,achat:ach(o.pid),tel:true})
-    for(const a of d.AC||[])if(a.st>0)L.push({id:a.id,nom:a.n,detail:a.pour||'',prix:Number(a.p),st:a.st,achat:ach(a.id)})
-    V.cat=L
-  }catch(e){toast('Chargement impossible : '+e.message,'err')}
+    for(const m of d.PH||[])for(const o of m.of||[])if(o.st>0)L.push({id:o.pid,nom:m.n,detail:[o.cap?o.cap+' Go':'',o.etat==='reco'?'Reconditionné':'Neuf',o.col].filter(Boolean).join(' · '),prix:Number(o.prix),st:o.st,achat:ach(o.pid),tel:true,cat:'phones',etat:o.etat,marque:m.m,img:o.img||m.img})
+    for(const a of d.AC||[])if(a.st>0)L.push({id:a.id,nom:a.cat==='coques'?'Coque de protection':a.n,detail:a.pour||'',prix:Number(a.p),st:a.st,achat:ach(a.id),cat:a.cat,marque:a.marque||a.mk||'',img:a.img})
+    return L
 }
+/* ═══ Onglet « Stock à vendre » ═══ */
+const SV={cat:'tous',etat:'tous',L:null,n:24}
+const SVCATS=[['tous','Tout'],['phones','Smartphones'],['coques','Coques<span class=lg> de protection</span>'],['chargeurs','Chargeurs'],['cables','Câbles']]
+const imgU=u=>!u?'':/^https?:/.test(u)?u:'https://itsoluce.be'+(u[0]==='/'?'':'/')+u
+window.vue=async function(v){
+  document.querySelectorAll('#vtabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===v))
+  $('vCmd').style.display=v==='cmd'?'':'none';$('vStock').style.display=v==='stock'?'':'none'
+  if(v==='stock'&&!SV.L){try{SV.L=await chargerStock()}catch(e){$('st-grid').innerHTML='<div class="st-vide">Chargement impossible : '+esc(e.message)+'</div>';return}}
+  if(v==='stock'){stRendre();setTimeout(()=>$('st-q').focus(),50)}
+}
+window.stCat=function(c){SV.cat=c;SV.n=24;if(c!=='phones'&&c!=='tous')SV.etat='tous';stRendre()}
+window.stPlus=function(){SV.n+=24;stRendre()}
+window.stRch=function(){SV.n=24;stRendre()}
+window.stEtat=function(e){SV.etat=e;SV.n=24;stRendre()}
+window.stRendre=function(){
+  if(!SV.L)return
+  const q=nrm($('st-q').value).trim().split(/\s+/).filter(Boolean)
+  const base=SV.L.filter(p=>q.every(m=>nrm(p.nom+' '+p.detail+' '+p.marque).includes(m)))
+  $('st-nb').textContent=SV.L.length
+  $('st-cat').innerHTML=SVCATS.map(c=>`<button class="${SV.cat===c[0]?'on':''}" onclick="stCat('${c[0]}')">${c[1]}<b>${c[0]==='tous'?base.length:base.filter(p=>p.cat===c[0]).length}</b></button>`).join('')
+  const ph=SV.cat==='tous'||SV.cat==='phones'
+  $('st-etat').innerHTML=ph?[['tous','Tous états'],['neuf','Neufs'],['reco','Reconditionnés<span class=lg> grade A</span>']].map(e=>`<button class="${SV.etat===e[0]?'on':''}" onclick="stEtat('${e[0]}')">${e[1]}</button>`).join(''):''
+  const r=base.filter(p=>(SV.cat==='tous'||p.cat===SV.cat)&&(SV.etat==='tous'||p.etat===SV.etat))
+  $('st-grid').innerHTML=r.length?r.slice(0,SV.n).map((p,i)=>{const m=p.achat!=null?p.prix-p.achat:null
+    return `<div class="st-c" style="animation-delay:${Math.min(i,20)*.02}s"><div class="st-im">${p.tel?`<span class="st-et ${p.etat==='neuf'?'n':'r'}">${p.etat==='neuf'?'Neuf':'Reco · Grade A'}</span>`:''}<span class="st-q ${p.st<=2?'bas':''}">${p.st>=9?'9+':p.st} en stock</span>${p.img?`<img src="${esc(imgU(p.img))}" alt="" loading="lazy">`:''}</div>
+    <div class="st-n">${esc(p.nom)}</div><div class="st-d">${esc(p.tel?p.detail.replace(/ · (Neuf|Reconditionné)/,''):p.detail)}</div>
+    <div class="st-p"><b>${eur(p.prix)}</b><small>${p.achat!=null?`achat ${eur(p.achat)}<br>marge <em>${eur(m)}</em>`:''}</small></div>
+    <button class="st-v" onclick="stVendre('${esc(p.id)}')">Vendre sur place</button></div>`}).join('')+(r.length>SV.n?`<div class="st-plus"><small>${SV.n} sur ${r.length} affichés</small><i><em style="width:${Math.round(SV.n/r.length*100)}%"></em></i><button onclick="stPlus()">Voir ${Math.min(24,r.length-SV.n)} produits de plus</button></div>`:''):'<div class="st-vide">Aucun produit en stock pour cette recherche.</div>'
+}
+window.stVendre=async function(id){await ouvrirVente();if(V.cat&&V.cat.some(x=>x.id===id))vAjout(id);else toast('Produit plus disponible','err')}
 window.vCherCli=function(){
   const q=nrm($('v-cli').value).trim(),box=$('v-cli-sug')
   if(q.length<2||!V.clients){box.innerHTML=q.length>=2?'<div><button disabled>Chargement…</button></div>':'';return}
