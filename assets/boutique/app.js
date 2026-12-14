@@ -201,8 +201,9 @@ function majNav(bump){
   if(!i)return;i.textContent=n;i.classList.toggle('v',n>0);
   if(bump){const b=document.querySelector('.nav-cart');b.classList.remove('bump');void b.offsetWidth;b.classList.add('bump')}
 }
-window.ouvrirPanier=function(){rendrePanier();$('#tiroir').classList.add('on');$('#voile').classList.add('on')};
-window.fermer=function(){$('#tiroir').classList.remove('on');$('#voile').classList.remove('on')};
+window.ouvrirPanier=function(){rendrePanier();$('#tiroir').classList.add('on');document.documentElement.classList.add('fige');$('#voile').classList.add('on')};
+window.fermer=function(){$('#tiroir').classList.remove('on');document.documentElement.classList.remove('fige');$('#voile').classList.remove('on')};
+addEventListener('hashchange',()=>{if(!$('#tiroir')?.classList.contains('on'))document.documentElement.classList.remove('fige')});
 function recos(){
   const out=[];
   S.panier.filter(l=>l.tel).forEach(l=>{const p=PH.find(x=>x.id===l.tel);if(!p)return;[p.ch,p.coque].forEach(id=>{const a=acc(id);if(a&&!S.panier.some(x=>x.key===id)&&!out.some(x=>x.id===id))out.push(a)})});
