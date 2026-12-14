@@ -80,7 +80,7 @@ const GAR={reco:'1 an',neuf:'2 ans'};
 const CATN={phones:'Smartphones',coques:'Coques de protection',chargeurs:'Chargeurs',cables:'Câbles'};
 const etatsDe=p=>[...new Set(p.of.map(o=>o.etat))];
 const etatTxt=p=>{const e=etatsDe(p);return e.length>1?'neuf ou reconditionné':e[0]==='neuf'?'neuf':'reconditionné'};
-let PH=[],AC=[],PROT=19.95,GRAT=400,DELAI='Expédié sous 2 à 3 jours ouvrables',CAT_OK=false,CAT_ERR=false;
+let PH=[],AC=[],PROT=19.95,GRAT=50,DELAI='Expédié sous 2 à 3 jours ouvrables',CAT_OK=false,CAT_ERR=false;
 let LIVACC=7.95;
 const BP='<img src="/img/transport/bpost.svg" alt="bpost" class="bp" width="48" height="28">';
 const LIVR={
@@ -285,7 +285,7 @@ function vBoutique(){
   const pub=F.cat==='tout'&&!q&&F.marque==='Toutes'&&F.etat==='tous'?`<button class="pub" onclick="filtre('cat','coques')"><div class="vis">${c0?im(c0.img):''}</div><div><b>Coques de protection</b><span>Pour ${nbC} modèles de smartphones · ${eur(19.95)}</span></div><em>Trouver la mienne ${I.chev}</em></button>`:'';
   return nav('b')+`<main class="page"><div class="wr">
   <section class="sh"><h1>Boutique</h1><p>Des smartphones <b>neufs</b> et <b>reconditionnés</b>, contrôlés à l’atelier de Tubize avant l’envoi, et les accessoires qui vont avec.</p>
-  <div class="engs"><span>${I.shield} Garantie 1 an sur le reconditionné, 2 ans sur le neuf</span><span>${I.bat} Batterie 80 % minimum sur le reconditionné</span><span>${BP} Livraison offerte dès ${eur0(GRAT)}</span><span>${I.back} 14 jours pour changer d’avis</span></div></section>
+  <div class="engs"><span>${I.shield} Garantie 1 an sur le reconditionné, 2 ans sur le neuf</span><span>${I.bat} Batterie 80 % minimum sur le reconditionné</span><span>${I.truck} Livraison offerte dès ${eur0(GRAT)}</span><span>${I.back} 14 jours pour changer d’avis</span></div></section>
   <div class="rayons r4">${cats.map(c=>`<button class="ray ${F.cat===c[0]?'on':''}" onclick="filtre('cat','${F.cat===c[0]?'tout':c[0]}')"><b>${c[1]}</b><small>${c[2]}</small><span class="go">${c[4]} ${I.chev}</span><div class="vis">${c[3]}</div></button>`).join('')}</div>
   <div class="outils">
     <div class="rch">${I.search}<input id="rch" type="search" value="${esc(F.q)}" placeholder="${cq?'Votre modèle : iPhone 13, Galaxy A55…':'Rechercher un modèle'}" oninput="chercher(this.value)" aria-label="Rechercher"></div>
@@ -392,7 +392,7 @@ function vAcc(id){
     <div class="dispo"><i></i>Disponible · ${esc(DELAI)}</div>
     <p class="pitch">${esc(a.d)}</p>
     <div class="cta"><button class="btn l" onclick="ajoutAcc('${esc(a.id)}')">Ajouter au panier · ${eur(a.p)}</button></div>
-    <div class="rassure"><div>${I.shield}<p><b>Garantie ${GAR.neuf}</b><span>Produit neuf · garantie légale de conformité.</span></p></div><div>${BP}<p><b>Livraison via bpost</b><span>${eur(LIVACC)}, offerte dès ${eur0(GRAT)} d’achat.</span></p></div></div>
+    <div class="rassure"><div>${I.shield}<p><b>Garantie ${GAR.neuf}</b><span>Produit neuf · garantie légale de conformité.</span></p></div><div>${I.truck}<p><b>Livraison via bpost</b><span>${eur(LIVACC)}, offerte dès ${eur0(GRAT)} d’achat.</span></p></div></div>
    </div></div></div></main>`;
 }
 window.ajoutAcc=function(id){const a=acc(id);if(a&&ajouter(ligneAcc(a)))ouvrirPanier()};
