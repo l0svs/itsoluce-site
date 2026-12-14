@@ -348,7 +348,7 @@ const MODELES: Record<string, [string, string]> = {
   preparee: ["Votre commande {numero} est prête", "Votre commande est préparée et contrôlée.\nElle sera remise à bpost au plus tard demain."],
   expediee: ["Votre commande {numero} est en route", "Votre commande {numero} vient d’être remise à bpost.\nNuméro de colis : {colis}."],
   livree: ["Votre commande {numero} est livrée", "Votre commande {numero} a été livrée.\nLa garantie démarre aujourd’hui.\nVous disposez de 14 jours pour changer d’avis.\nUne question ? Répondez simplement à cet e-mail."],
-  rdv: ["Votre rendez-vous est confirmé", "Votre rendez-vous de remise en main propre est confirmé le {date_rdv}.\nLe jour du rendez-vous, prévoyez votre ancien appareil chargé, son code de déverrouillage et le mot de passe de votre compte Apple ou Google."],
+  rdv: ["Votre rendez-vous est confirmé", "Votre rendez-vous de remise en main propre est confirmé le {date_rdv}.\nLe jour du rendez-vous, prévoyez votre ancien appareil chargé et son code de déverrouillage."],
   remise: ["Merci pour votre confiance", "Merci pour votre confiance.\nLa garantie démarre aujourd’hui.\nVous disposez de 14 jours pour changer d’avis."],
   retractation: ["Votre demande de rétractation est reçue", "Votre demande de rétractation pour la commande {numero} est bien reçue.\nRenvoyez le produit dans son état d’origine, les frais de renvoi restent à votre charge.\nJe vous rembourse dès réception du colis."],
   vente: ["Votre facture {facture} — IT Soluce", "Merci pour votre achat, le paiement de {montant} est bien reçu.\nVotre facture {facture} est jointe à cet e-mail en PDF.\nLa garantie démarre aujourd’hui."],
