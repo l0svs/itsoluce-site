@@ -856,7 +856,9 @@ setTimeout(function(){var v=document.getElementById('voile-nav');if(v)v.remove()
   <div class="mo-b">
     <div class="fl"><label for="v-cli">Client</label><input id="v-cli" placeholder="Rechercher : nom, e-mail, téléphone, n° client…" oninput="vCherCli()" autocomplete="off"><div class="v-sug" id="v-cli-sug"></div></div>
     <div id="v-cli-sel"></div>
-    <div id="v-nouv" style="display:none"><div class="r2"><div class="fl"><label for="v-pr">Prénom</label><input id="v-pr"></div><div class="fl"><label for="v-nm">Nom</label><input id="v-nm"></div></div>
+    <div id="v-nouv" style="display:none"><div class="fl"><div class="seg" id="v-type"><button type="button" data-t="particulier" class="on" onclick="vType('particulier')">Particulier</button><button type="button" data-t="entreprise" onclick="vType('entreprise')">Entreprise</button></div></div>
+      <div id="v-pro" style="display:none"><div class="r2"><div class="fl"><label for="v-so">Société</label><input id="v-so" maxlength="120"></div><div class="fl"><label for="v-tva">N° de TVA</label><input id="v-tva" maxlength="20" placeholder="BE0123.456.789"></div></div>
+      <div class="fl"><label for="v-ad">Adresse de la société</label><input id="v-ad" maxlength="200" placeholder="Rue et numéro, code postal et commune"></div></div><div class="r2"><div class="fl"><label for="v-pr">Prénom</label><input id="v-pr"></div><div class="fl"><label for="v-nm">Nom</label><input id="v-nm"></div></div>
       <div class="r2"><div class="fl"><label for="v-em">E-mail</label><input id="v-em" type="email" placeholder="Obligatoire : facture et espace client"></div><div class="fl"><label for="v-tl">Téléphone</label><input id="v-tl" type="tel"></div></div></div>
     <div class="fl" style="margin-top:6px"><label for="v-prod">Produits en stock</label><input id="v-prod" placeholder="Rechercher : iPhone 15, coque S24, chargeur…" oninput="vCherProd()" autocomplete="off"><div class="v-sug" id="v-prod-sug"></div></div>
     <div class="fl" style="margin-top:6px"><label for="v-presta">Prestations</label><select id="v-presta" onchange="vPresta(this)"><option value="">Ajouter une prestation…</option></select></div>
@@ -1095,7 +1097,7 @@ function rendreDetail(){
   <div class="pk-d">${etapes(c)}${actions(c,L)}</div>
   ${c.statut==='retract'?`<div class="pk-alert">Rétractation demandée le ${dF(c.retract_le)}.<br>${c.retract_details&&c.retract_details.tout===false?'Articles : '+esc(c.retract_details.articles)+'<br>':''}Le client renvoie le colis à ses frais.<br>Rembourse dès réception, au plus tard 14 jours après la demande.</div>`:''}
   ${c.erreur?`<div class="pk-alert">À vérifier : ${esc(c.erreur)}</div>`:''}
-  <div class="b-sec"><h3>Client</h3><div class="b-cli"><div><small>Nom</small>${esc(c.prenom+' '+c.nom)}</div><div><small>Dossier client</small>${cl?`<a href="/admin/clients.html?q=${encodeURIComponent(cl.numero||'')}" style="color:var(--a)">${esc(cl.numero||cl.nom)}</a>`:'<span class="pk-sub">Créé au paiement</span>'}</div>
+  <div class="b-sec"><h3>Client</h3><div class="b-cli"><div><small>Nom</small>${esc(c.prenom+' '+c.nom)}</div>${c.societe?`<div><small>Entreprise</small>${esc(c.societe)}</div><div><small>N° de TVA</small>${esc(c.tva||'')}</div>`:''}<div><small>Dossier client</small>${cl?`<a href="/admin/clients.html?q=${encodeURIComponent(cl.numero||'')}" style="color:var(--a)">${esc(cl.numero||cl.nom)}</a>`:'<span class="pk-sub">Créé au paiement</span>'}</div>
    <div><small>E-mail</small><a href="mailto:${esc(c.email)}" style="color:var(--a)">${esc(c.email)}</a></div><div><small>Téléphone</small><a href="tel:${esc(String(c.telephone||'').replace(/[^0-9+]/g,''))}" style="color:var(--a)">${esc(c.telephone)}</a></div>
    ${c.livraison==='pt'?`<div><small>Point relais bpost</small>${esc(c.point_nom||'')}<br><span class="pk-sub">${esc(c.point_adresse||'')}</span></div>`:''}<div><small>${c.livraison==='place'?'Vente':c.livraison==='main'?'Adresse':c.livraison==='pt'?'Adresse de facturation':'Adresse de livraison'}</small>${c.livraison==='place'?'Sur place · '+esc({especes:'espèces',carte:'carte',virement:'virement / QR',mixte:'mixte'}[c.methode]||c.methode||''):esc(c.rue+', '+c.cp+' '+c.ville)}</div><div><small>Espace client</small>${c.user_id?'Oui':'Commande sans compte'}</div></div></div>
   <div class="b-sec"><h3>Articles et approvisionnement</h3>${fon.length>1?`<button class="btn btn-primary" style="margin-bottom:10px;padding:6px 12px;font-size:12px" onclick="panierFoneday([${fon.map(l=>l.i).join(',')}],this)">Ajouter les ${fon.length} articles Foneday au panier</button>`:''}<table class="b-art">${L.map(l=>`<tr><td>${esc(l.nom)}${l.q>1?' × '+l.q:''}<div class="pk-sub">${esc(l.detail||'')}${l.four==='Foneday'?` · Foneday SKU <b style="color:var(--t1)">${esc(l.sku||'?')}</b> · achat ${eur(l.achat)}`:l.four?` · Utopya réf. ${esc(l.ref)} · achat ${eur(l.achat)}`:''}</div>${l.four==='Foneday'&&l.appro==='commander'&&l.sku?`<div style="margin-top:6px"><button class="btn btn-primary" style="padding:4px 10px;font-size:11.5px" onclick="panierFoneday([${l.i}],this)">Ajouter au panier Foneday</button></div>`:''}${l.appro==='stock'?'':`<div class="b-src">${[['commander','À commander'],['commande','Commandé'],['recu','Reçu']].map(a=>`<button class="${l.appro===a[0]?'on':''}" onclick="appro(${l.i},'${a[0]}')">${a[1]}</button>`).join('')}</div>`}</td><td class="r">${l.type==='inclus'?'Inclus':eur(Number(l.prix)*l.q)}</td></tr>`).join('')}
@@ -1186,14 +1188,14 @@ let V={cli:null,lignes:[],mode:'',clients:null,cat:null}
 const nrm=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
 window.ouvrirVente=async function(){
   V={cli:null,lignes:[],mode:'',clients:V.clients,cat:null}
-  ;['v-cli','v-prod','v-note','v-pr','v-nm','v-em','v-tl'].forEach(i=>$(i).value='')
+  ;['v-cli','v-prod','v-note','v-pr','v-nm','v-em','v-tl','v-so','v-tva','v-ad'].forEach(i=>$(i).value='');vType('particulier')
   $('v-cli-sug').innerHTML='';$('v-prod-sug').innerHTML='';$('v-cli-sel').innerHTML='';$('v-nouv').style.display='none'
   document.querySelectorAll('#v-mode button').forEach(b=>b.classList.remove('on'))
   vRendre();ouvrir('moVente');setTimeout(()=>$('v-cli').focus(),50)
   try{
     chargerPresta().catch(e=>toast('Prestations : '+e.message,'err'))
     const [cl,L]=await Promise.all([
-      V.clients?{data:V.clients}:sb.from('clients').select('id,numero,nom,email,telephone,societe').is('supprime_le',null).order('nom').limit(5000),
+      V.clients?{data:V.clients}:sb.from('clients').select('id,numero,nom,email,telephone,societe,tva,adresse').is('supprime_le',null).order('nom').limit(5000),
       chargerStock()])
     V.clients=cl.data||[];V.cat=L
   }catch(e){toast('Chargement impossible : '+e.message,'err')}
@@ -1256,9 +1258,10 @@ window.vCherCli=function(){
 }
 window.vChoisirCli=function(id){
   const c=V.clients.find(x=>x.id===id);V.cli=c;$('v-cli-sug').innerHTML='';$('v-cli').value='';$('v-nouv').style.display='none'
-  $('v-cli-sel').innerHTML=`<div class="v-cli"><span><b>${esc(c.nom)}</b><small style="display:block;color:var(--t3)">${esc(c.email||'')}${c.telephone?' · '+esc(c.telephone):''}</small>${c.email?'':'<small style="display:block;color:var(--d,#c0392b)">Ajoute une adresse e-mail à ce client avant de vendre (facture et espace client).</small>'}</span><a style="color:var(--a);cursor:pointer" onclick="vChanger()">Changer</a></div>`
+  $('v-cli-sel').innerHTML=`<div class="v-cli"><span><b>${esc(c.nom)}${c.societe?' · '+esc(c.societe):''}</b>${c.tva?`<small style="display:block;color:var(--t3)">TVA ${esc(c.tva)}${c.adresse?'':' · ajoute l’adresse dans sa fiche client (obligatoire sur la facture)'}</small>`:''}<small style="display:block;color:var(--t3)">${esc(c.email||'')}${c.telephone?' · '+esc(c.telephone):''}</small>${c.email?'':'<small style="display:block;color:var(--d,#c0392b)">Ajoute une adresse e-mail à ce client avant de vendre (facture et espace client).</small>'}</span><a style="color:var(--a);cursor:pointer" onclick="vChanger()">Changer</a></div>`
   vRendre()
 }
+window.vType=function(t){V.pro=t==='entreprise';document.querySelectorAll('#v-type button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));$('v-pro').style.display=V.pro?'':'none'}
 window.vNouveau=function(){V.cli='nouveau';$('v-cli-sug').innerHTML='';$('v-cli-sel').innerHTML='';$('v-nouv').style.display='';const q=$('v-cli').value.trim();if(q.includes('@'))$('v-em').value=q;else if(q){const p=q.split(' ');$('v-pr').value=p.shift();$('v-nm').value=p.join(' ')}$('v-cli').value='';vRendre();$('v-pr').focus()}
 window.vChanger=function(){V.cli=null;$('v-cli-sel').innerHTML='';vRendre();$('v-cli').focus()}
 window.vCherProd=function(){
@@ -1343,17 +1346,23 @@ function vValider(){
 window.encaisser=async function(){
   const b=$('v-ok');
   const nouv=V.cli==='nouveau'
-  if(nouv&&(!$('v-pr').value.trim()&&!$('v-nm').value.trim()||!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test($('v-em').value.trim()))){toast('Indique le nom et une adresse e-mail valide du client','err');return}
+  if(nouv&&(!$('v-pr').value.trim()&&!$('v-nm').value.trim()&&!(V.pro&&$('v-so').value.trim())||!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test($('v-em').value.trim()))){toast('Indique le nom et une adresse e-mail valide du client','err');return}
+  const tvaB=$('v-tva').value.replace(/[^A-Za-z0-9]/g,'').toUpperCase(),tvaV=/^[01]\d{9}$/.test(tvaB)?'BE'+tvaB:tvaB
+  if(nouv&&V.pro){
+    if(!$('v-so').value.trim())return toast('Indique le nom de la société','err')
+    if(!/^[A-Z]{2}[0-9A-Z]{8,12}$/.test(tvaV)||(tvaV.startsWith('BE')&&!/^BE[01]\d{9}$/.test(tvaV)))return toast('Numéro de TVA invalide (ex. : BE0123.456.789)','err')
+    if($('v-ad').value.trim().length<8)return toast('Indique l’adresse complète de la société : elle est obligatoire sur la facture','err')
+  }
   const t=V.lignes.reduce((s,l)=>s+(Number(l.prix)||0)*l.q,0)
   if(!confirm(`Encaisser ${eur(t)} (${$('v-mode').querySelector('.on').textContent}) ?\nLa facture sera émise et envoyée au client.`))return
   b.disabled=true;b.textContent='Encaissement…'
   try{
     const r=await appel({action:'vente',mode:V.mode,note:$('v-note').value,
-      ...(nouv?{prenom:$('v-pr').value,nom:$('v-nm').value,email:$('v-em').value,telephone:$('v-tl').value}:{client_id:V.cli.id}),
+      ...(nouv?{prenom:$('v-pr').value,nom:$('v-nm').value,email:$('v-em').value,telephone:$('v-tl').value,...(V.pro?{societe:$('v-so').value,tva:tvaV,adresse:$('v-ad').value}:{})}:{client_id:V.cli.id}),
       lignes:V.lignes.map(l=>l.libre?{nom:l.nom,q:l.q,prix:l.prix}:{id:l.id,q:l.q,prix:l.prix})})
     if(nouv)V.clients=null
     fermer('moVente')
-    toast(r.mailOk?`Vente ${r.numero} encaissée · facture ${r.facture} envoyée au client`:`Vente ${r.numero} encaissée · facture ${r.facture} créée, mais l'e-mail n'est pas parti : envoie-la depuis Factures`,r.mailOk?'ok':'err')
+    toast(r.mailOk?`Vente ${r.numero} encaissée · facture ${r.facture} envoyée au client${r.peppol?' · '+r.peppol:''}`:`Vente ${r.numero} encaissée · facture ${r.facture} créée, mais l'e-mail n'est pas parti : envoie-la depuis Factures`,r.mailOk?'ok':'err')
     await charger();kpis();sel=r.id;setFiltre('tous');rendreDetail()
   }catch(e){toast(e.message,'err');vValider()}
 }
