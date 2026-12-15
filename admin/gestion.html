@@ -343,6 +343,15 @@ body{font-size:14px;}
 .lit-txt{min-height:300px !important; font-size:13px !important;}
 .lit-preuve{font-size:12px; color:var(--t2); background:var(--bg3); border-radius:10px; padding:10px 12px; margin:12px 0 4px; line-height:1.6; word-break:break-all;}
 .lit-aide{font-size:12px; color:var(--t3); margin-top:4px; line-height:1.45;}
+.lit-tests{display:grid; grid-template-columns:1fr 1fr; gap:6px 12px; margin-top:2px;}
+.lit-tests label{display:flex; align-items:center; gap:8px; font-size:13px; color:var(--t1); cursor:pointer; margin:0; font-weight:400;}
+.lit-tests input{width:16px; height:16px; margin:0; flex-shrink:0; accent-color:var(--a);}
+.lit-photos{display:grid; grid-template-columns:repeat(auto-fill,minmax(88px,1fr)); gap:8px; margin-top:4px;}
+.lit-ph{position:relative; aspect-ratio:1; border-radius:10px; overflow:hidden; background:var(--bg3);}
+.lit-ph img{width:100%; height:100%; object-fit:cover; display:block; cursor:zoom-in;}
+.lit-ph button{position:absolute; top:4px; right:4px; width:22px; height:22px; border-radius:50%; border:0; background:rgba(0,0,0,.6); color:#fff; font-size:14px; line-height:22px; padding:0; cursor:pointer;}
+.lit-ph-add{display:flex; align-items:center; justify-content:center; aspect-ratio:1; border-radius:10px; border:1.5px dashed var(--ln); color:var(--t2); font-size:12px; text-align:center; cursor:pointer; padding:6px;}
+@media(max-width:600px){.lit-tests{grid-template-columns:1fr;}}
 .lit-sug{margin-top:6px; background:var(--bg3); border-radius:10px; overflow:hidden;}
 .lit-sug button{display:block; width:100%; text-align:left; border:0; background:none; padding:8px 12px; font:inherit; font-size:12.5px; color:var(--t1); cursor:pointer; border-bottom:1px solid var(--ln);}
 .lit-sug button:last-child{border-bottom:0;}
@@ -3067,6 +3076,7 @@ window.regenererAgenda=async function(){
    signe exactement ce qu'il a lu. La signature ne s'écrit que depuis le lien du client. */
 let _lit=[],_selLit=null,_fLit='',_litRep=[],_litEnt={},_litBrouillon=null
 const LIT_STATUT={brouillon:['Brouillon','t-of'],envoye:['À signer','t-wn'],signe:['Signé','t-ok'],clos:['Clôturé','t-of'],annule:['Annulé','t-of']}
+const LIT_TESTS=['Allumage et démarrage','Écran et tactile','Appels (micro et écouteur)','Haut-parleur','Caméras avant et arrière','Face ID ou Touch ID','Charge','Wi-Fi et Bluetooth','Réseau mobile','Boutons et vibreur']
 const LIT_SOLUTION={remplacement:'Remplacement de l’appareil',remboursement:'Remboursement',geste:'Geste commercial',autre:'Autre solution'}
 async function loadLitiges(){
   const [rL,rR,rE]=await Promise.all([
@@ -3130,6 +3140,14 @@ function texteAccord(L){
     if(Number(L.montant)>0)s.push(`Valeur : ${litEur(L.montant)}.`)
   }
   p.push(s.join('\n'))
+  const tests=(L.tests||[]).filter(Boolean)
+  if(L.solution!=='remboursement'&&(tests.length||L.batterie_pct!=null)){
+    const t=[`Avant la signature, ${L.solution==='remplacement'?'l’appareil de remplacement':'l’appareil'} a été testé devant le client.`]
+    if(tests.length)t.push('Points testés et fonctionnels :\n'+tests.map(x=>'- '+x).join('\n'))
+    if(L.batterie_pct!=null)t.push(`État de la batterie : ${L.batterie_pct} %.`)
+    t.push('Le client a pu constater lui-même ce bon fonctionnement.')
+    p.push(t.join('\n'))
+  }
   p.push('Cet accord règle définitivement le litige lié à cet appareil.\nLe client renonce à toute autre réclamation à ce sujet envers IT Soluce.')
   p.push('Accord signé en ligne : la signature électronique du client, avec sa date et son heure, vaut acceptation de cet accord.')
   return p.join('\n\n')
@@ -3141,6 +3159,7 @@ function litLire(){
   Object.assign(L,{client_nom:v('l-nom').trim(),client_email:v('l-email').trim().toLowerCase(),client_telephone:v('l-tel').trim(),
     appareil:v('l-app').trim(),incident:v('l-inc'),solution:v('l-sol')||'remplacement',appareil_remplacement:v('l-rempl').trim(),
     montant:n('l-mt'),ancien_appareil:v('l-anc')||null,remis:v('l-remis')==='oui'})
+  if(document.getElementById('l-tests')){L.tests=[...document.querySelectorAll('#l-tests input:checked')].map(x=>x.value);const b=n('l-bat');L.batterie_pct=b==null||!(b>=0&&b<=100)?null:Math.round(b)}
   if(L._manuel&&document.getElementById('l-txt'))L.texte=v('l-txt')
   return L
 }
@@ -3200,9 +3219,14 @@ function dessinerDetailLit(){
     ${sol!=='remplacement'?`<div class="fg"><label for="l-mt">${sol==='remboursement'?'Montant remboursé (€) *':'Valeur (€), facultatif'}</label><input type="number" id="l-mt" ${dis} min="0" step="0.01" value="${L.montant!=null?escHtml(String(L.montant)):''}" oninput="litMaj()"/></div>`:''}
     ${sol==='remplacement'||sol==='remboursement'?`<div class="duo"><div class="fg" style="flex:1"><label for="l-anc">Appareil endommagé</label>${sel('l-anc',[['client','Rendu au client'],['itsoluce','Gardé par IT Soluce'],['','Ne pas le mentionner']],L.ancien_appareil||'','litMaj()')}</div>
       <div class="fg" style="flex:1"><label for="l-remis">${sol==='remplacement'?'Appareil déjà remis ?':'Déjà remboursé ?'}</label>${sel('l-remis',[['oui','Oui, au moment de signer'],['non','Non, plus tard']],L.remis?'oui':'non','litMaj()')}</div></div>`:''}
+    ${sol!=='remboursement'?`<div class="fg"><label>Tests faits devant le client</label><div class="lit-tests" id="l-tests">${LIT_TESTS.map(t=>`<label><input type="checkbox" value="${escHtml(t)}" ${dis} ${(L.tests||[]).includes(t)?'checked':''} onchange="litMaj()"/>${escHtml(t)}</label>`).join('')}</div>
+      ${edit?`<div class="lit-aide"><a href="javascript:litTousTests()" style="color:var(--a)">Tout cocher</a></div>`:''}</div>
+    <div class="fg"><label for="l-bat">État de la batterie (%)</label><input type="number" id="l-bat" ${dis} min="0" max="100" step="1" value="${L.batterie_pct!=null?escHtml(String(L.batterie_pct)):''}" oninput="litMaj()" placeholder="Réglages › Batterie › État de la batterie"/></div>`:''}
+    ${L.statut!=='annule'?`<div class="fg"><label>Photos de preuve (jamais montrées au client)</label><div class="lit-photos" id="l-photos">${(L.photos||[]).map((ph,i)=>`<div class="lit-ph"><img data-chemin="${escHtml(ph.chemin)}" alt="${escHtml(ph.nom||'Photo')}" onclick="litVoirPhoto(${i})"/>${edit?`<button type="button" title="Retirer" onclick="litRetirerPhoto(${i})">×</button>`:''}</div>`).join('')}<label class="lit-ph-add">+ Ajouter<br>des photos<input type="file" accept="image/*" multiple hidden onchange="litAjouterPhotos(this)"/></label></div>
+      <div class="lit-aide">Exemple : l’écran Réglages › Batterie, l’appareil allumé, l’état extérieur.<br>Chaque photo est horodatée et gardée avec son empreinte SHA-256.${edit?'':'<br>Après l’envoi, tu peux en ajouter mais plus en retirer.'}</div></div>`:''}
     <div class="fg"><label for="l-txt">Texte de l’accord (ce que le client signe)</label><textarea id="l-txt" class="lit-txt" ${dis} oninput="litTexteManuel()">${escHtml(edit&&!L._manuel?texteAccord(L):(L.texte||texteAccord(L)))}</textarea>
       ${edit?`<div class="lit-aide">Tu peux le retoucher.<br><a href="javascript:litRegenerer()" style="color:var(--a)">Régénérer depuis les champs</a></div>`:'<div class="lit-aide">Verrouillé : c’est le texte envoyé au client.</div>'}</div>
-    ${L.statut==='brouillon'||L.statut==='envoye'?`<div class="fg"><label for="l-msg">Message du mail au client</label><textarea id="l-msg" class="lit-txt" style="min-height:0;height:150px" oninput="litCourant()._msg=this.value">${escHtml(L._msg??litMessageDefaut(L))}</textarea>
+    ${L.statut==='brouillon'||L.statut==='envoye'?`<div class="fg"><label for="l-msg">Message du mail au client</label><textarea id="l-msg" class="lit-txt" style="min-height:0;height:150px" oninput="litMsg(this.value)">${escHtml(L._msg??litMessageDefaut(L))}</textarea>
       <div class="lit-aide">Le récapitulatif, le texte de l’accord et le bouton de signature sont ajoutés en dessous.<br><a href="javascript:litMessageReset()" style="color:var(--a)">Remettre le message par défaut</a></div></div>`:''}
     <div class="detail-s" style="margin-top:14px;font-weight:600;color:var(--t2)">Interne (jamais montré au client)</div>
     <div class="duo"><div class="fg" style="flex:1"><label for="l-cout">Coût pour toi (€)</label><input type="number" id="l-cout" min="0" step="0.01" value="${L.cout!=null?escHtml(String(L.cout)):''}"/></div>
@@ -3216,6 +3240,7 @@ function dessinerDetailLit(){
       ${L.statut==='signe'?`<button class="btn btn-secondary" onclick="copierLienLitige()">Voir l’accord</button><button class="btn btn-primary" onclick="statutLitige('clos')">Clôturer le litige</button>`:''}
       ${L.statut!=='brouillon'&&L.statut!=='annule'?`<button class="btn btn-secondary" onclick="enregistrerLitige()">Enregistrer l’interne</button>`:''}
     </div>`
+  litChargerPhotos()
 }
 function litValider(L){
   if(!L.client_nom||L.client_nom.length<2)return 'Indique le nom du client'
@@ -3235,7 +3260,8 @@ window.enregistrerLitige=async function(silencieux){
     if(!L.client_nom){showToast('Indique le nom du client','err');return null}
     data={...interne,client_id:L.client_id||null,reparation_id:L.reparation_id||null,client_nom:L.client_nom,client_email:L.client_email||null,client_telephone:L.client_telephone||null,
       appareil:L.appareil||null,incident:(L.incident||'').trim()||null,solution:L.solution,appareil_remplacement:L.appareil_remplacement||null,
-      montant:L.montant,ancien_appareil:L.solution==='remplacement'||L.solution==='remboursement'?(L.ancien_appareil||null):null,remis:!!L.remis,texte:t}
+      montant:L.montant,ancien_appareil:L.solution==='remplacement'||L.solution==='remboursement'?(L.ancien_appareil||null):null,remis:!!L.remis,texte:t,
+      tests:L.solution!=='remboursement'?(L.tests||[]):[],batterie_pct:L.solution!=='remboursement'?(L.batterie_pct??null):null}
   }
   const q=_selLit==='__neuf'?sb.from('litiges').insert(data).select().single():sb.from('litiges').update(data).eq('id',L.id).select().single()
   const {data:row,error}=await q
@@ -3244,6 +3270,44 @@ window.enregistrerLitige=async function(silencieux){
   _selLit=row.id;_litBrouillon=null
   if(!silencieux)showToast(`Litige ${row.numero} enregistré`,'ok')
   renderLitiges();return row
+}
+window.litMsg=function(v){const L=litCourant();if(L)L._msg=v}
+window.litTousTests=function(){document.querySelectorAll('#l-tests input').forEach(x=>x.checked=true);litMaj()}
+async function litChargerPhotos(){
+  const imgs=[...document.querySelectorAll('#l-photos img[data-chemin]')];if(!imgs.length)return
+  const {data}=await sb.storage.from('litiges').createSignedUrls(imgs.map(i=>i.dataset.chemin),3600)
+  ;(data||[]).forEach((d,k)=>{if(d&&d.signedUrl&&imgs[k])imgs[k].src=d.signedUrl})
+}
+window.litVoirPhoto=function(i){const im=document.querySelectorAll('#l-photos img')[i];if(im&&im.src)window.open(im.src,'_blank','noopener')}
+window.litAjouterPhotos=async function(inp){
+  const fichiers=[...inp.files];inp.value='';if(!fichiers.length)return
+  let L=litCourant();if(!L)return
+  if(_selLit==='__neuf'||L.statut==='brouillon'){const r=await enregistrerLitige(true);if(!r)return;L=litCourant()}
+  const ajout=[]
+  for(const f of fichiers){
+    if(!/^image\//.test(f.type)){showToast(f.name+' : ce n’est pas une image','err');continue}
+    if(f.size>15*1024*1024){showToast(f.name+' : 15 Mo maximum','err');continue}
+    const buf=await f.arrayBuffer()
+    const sha=[...new Uint8Array(await crypto.subtle.digest('SHA-256',buf))].map(b=>b.toString(16).padStart(2,'0')).join('')
+    const ext=(f.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,5)||'jpg'
+    const chemin=`${L.id}/${Date.now()}-${sha.slice(0,12)}.${ext}`
+    const {error}=await sb.storage.from('litiges').upload(chemin,new Blob([buf],{type:f.type}),{contentType:f.type,upsert:false})
+    if(error){showToast('Envoi de '+f.name+' impossible : '+error.message,'err');continue}
+    ajout.push({chemin,nom:f.name,sha256:sha,taille:f.size,ajoute_le:new Date().toISOString()})
+  }
+  if(!ajout.length)return
+  const {data:row,error}=await sb.from('litiges').update({photos:[...(L.photos||[]),...ajout]}).eq('id',L.id).select().single()
+  if(error){showToast('Erreur : '+error.message,'err');return}
+  const i=_lit.findIndex(x=>x.id===row.id);if(i>=0)_lit[i]=row
+  showToast(ajout.length>1?ajout.length+' photos ajoutées':'Photo ajoutée','ok');renderLitiges()
+}
+window.litRetirerPhoto=async function(i){
+  const L=litCourant();if(!L||L.statut!=='brouillon')return
+  if(!confirm('Retirer cette photo du litige ?'))return
+  const photos=(L.photos||[]).filter((_,k)=>k!==i)
+  const {data:row,error}=await sb.from('litiges').update({photos}).eq('id',L.id).select().single()
+  if(error){showToast('Erreur : '+error.message,'err');return}
+  const j=_lit.findIndex(x=>x.id===row.id);if(j>=0)_lit[j]=row;renderLitiges()
 }
 window.litMessageDefaut=function(L){const p=String(L.client_nom||'').trim().split(/\s+/)[0]||''
   return `${p?'Bonjour '+p+',':'Madame, Monsieur,'}\n\nSuite à notre échange, vous trouverez ci-dessous l’accord de règlement relatif à votre appareil.\nCe document reprend la solution convenue entre vous et IT Soluce.`}
