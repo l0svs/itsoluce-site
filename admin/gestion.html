@@ -339,6 +339,15 @@ body{font-size:14px;}
 .dline:last-of-type{border-bottom:none;}
 .dline span{color:var(--t2); flex-shrink:0;}
 .dline b{font-weight:500; text-align:right; word-break:break-word;}
+.lit-split{grid-template-columns:minmax(0,1fr) 440px;}
+.lit-txt{min-height:300px !important; font-size:13px !important;}
+.lit-preuve{font-size:12px; color:var(--t2); background:var(--bg3); border-radius:10px; padding:10px 12px; margin:12px 0 4px; line-height:1.6; word-break:break-all;}
+.lit-aide{font-size:12px; color:var(--t3); margin-top:4px; line-height:1.45;}
+.lit-sug{margin-top:6px; background:var(--bg3); border-radius:10px; overflow:hidden;}
+.lit-sug button{display:block; width:100%; text-align:left; border:0; background:none; padding:8px 12px; font:inherit; font-size:12.5px; color:var(--t1); cursor:pointer; border-bottom:1px solid var(--ln);}
+.lit-sug button:last-child{border-bottom:0;}
+.lit-sug button:hover{background:var(--ad);}
+.lit-sug em{display:block; font-style:normal; color:var(--t3); font-size:11.5px;}
 .detail-vide{padding:40px 12px; text-align:center; font-size:13px; color:var(--t3); line-height:1.6;}
 
 .toggle-l{display:flex; align-items:center; justify-content:space-between; gap:12px; padding:12px 0; border-bottom:1px solid var(--ln); font-size:13.5px; color:var(--t1);}
@@ -746,6 +755,7 @@ setTimeout(function(){var v=document.getElementById('voile-nav');if(v)v.remove()
         <button class="sn-item" data-sec="fournisseurs" onclick="showSec(this)"><svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>Fournisseurs<span class="cnt" id="cnt-fournisseurs"></span></button>
         <button class="sn-item" data-sec="commandes" onclick="showSec(this)"><svg viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>Commandes<span class="cnt" id="cnt-commandes"></span></button>
         <button class="sn-item" data-sec="garanties" onclick="showSec(this)"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>Garanties<span class="cnt" id="cnt-garanties"></span></button>
+        <button class="sn-item" data-sec="litiges" onclick="showSec(this)"><svg viewBox="0 0 24 24"><path d="M12 3v18M5 7h14M5 7l-3 7a3 3 0 0 0 6 0zM19 7l-3 7a3 3 0 0 0 6 0zM8 21h8"/></svg>Litiges<span class="cnt" id="cnt-litiges"></span></button>
 
         <div class="sn-group">Site vitrine</div>
         <button class="sn-item" data-sec="absence" onclick="showSec(this)"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>Absence<span class="cnt" id="cnt-absence"></span></button>
@@ -867,6 +877,28 @@ setTimeout(function(){var v=document.getElementById('voile-nav');if(v)v.remove()
             <div class="split">
               <div class="liste" id="liste-gar"></div>
               <div class="detail" id="detail-gar"></div>
+            </div>
+          </section>
+
+          <!-- ── LITIGES (accord de règlement signé en ligne) ── -->
+          <section class="sec large" id="sec-litiges">
+            <h1 class="sec-title">Litiges</h1>
+            <p class="sec-desc">Un appareil abîmé pendant une intervention, un remboursement, un geste commercial : prépare l'accord, envoie-le au client, il le signe en ligne.<br>
+              Le client et toi recevez la confirmation par e-mail, avec le texte signé et la preuve (date, nom, adresse IP, empreinte du texte).</p>
+            <div class="sec-bar">
+              <div class="srch-wrap"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <input type="search" id="q-lit" placeholder="Rechercher un client, un appareil, un n°…" oninput="renderLitiges()"/></div>
+              <div class="segf" id="seg-lit">
+                <button class="on" data-v="" onclick="filtreLit(this)">Tous</button>
+                <button data-v="ouverts" onclick="filtreLit(this)">En cours</button>
+                <button data-v="signe" onclick="filtreLit(this)">Signés</button>
+                <button data-v="clos" onclick="filtreLit(this)">Clôturés</button>
+              </div>
+              <button class="btn btn-primary" onclick="nouveauLitige()">Nouveau litige</button>
+            </div>
+            <div class="split lit-split">
+              <div class="liste" id="liste-lit"></div>
+              <div class="detail" id="detail-lit"></div>
             </div>
           </section>
 
@@ -2051,6 +2083,7 @@ window.chargerSection=async function(id){
     else if(id==='fournisseurs')await loadFournisseurs()
     else if(id==='commandes')await loadCommandes()
     else if(id==='garanties')await loadGaranties()
+    else if(id==='litiges')await loadLitiges()
     else if(id==='integrations')await loadAgenda()
     else if(id==='absence')majAbsence()
   }catch(err){
@@ -3025,6 +3058,230 @@ window.regenererAgenda=async function(){
   const {data,error}=await sb.rpc('agenda_jeton_lire',{p_regenerer:true})
   if(error){showToast('Erreur : '+error.message,'err');return}
   afficherAgenda(data);showToast('Nouveau lien généré','ok')
+}
+
+
+/* ══════════ LITIGES ══════════
+   Accord de règlement préparé ici, envoyé au client (fonction litige), signé en
+   ligne sur litige.html. Une fois envoyé, le texte est verrouillé en base : le client
+   signe exactement ce qu'il a lu. La signature ne s'écrit que depuis le lien du client. */
+let _lit=[],_selLit=null,_fLit='',_litRep=[],_litEnt={},_litBrouillon=null
+const LIT_STATUT={brouillon:['Brouillon','t-of'],envoye:['À signer','t-wn'],signe:['Signé','t-ok'],clos:['Clôturé','t-of'],annule:['Annulé','t-of']}
+const LIT_SOLUTION={remplacement:'Remplacement de l’appareil',remboursement:'Remboursement',geste:'Geste commercial',autre:'Autre solution'}
+async function loadLitiges(){
+  const [rL,rR,rE]=await Promise.all([
+    sb.from('litiges').select('*').order('created_at',{ascending:false}).limit(1000),
+    sb.from('reparations').select('id,numero,client_id,client_nom,client_email,client_telephone,appareil,modele,statut,panne_description').is('supprime_le',null).order('created_at',{ascending:false}).limit(3000),
+    sb.from('settings').select('cle,valeur').in('cle',['entreprise_nom','entreprise_adresse','entreprise_bce'])
+  ])
+  if(rL.error)throw rL.error
+  _lit=rL.data||[];_litRep=rR.data||[]
+  _litEnt=Object.fromEntries((rE.data||[]).map(x=>[x.cle,String(x.valeur||'').trim()]))
+  renderLitiges()
+}
+window.filtreLit=function(btn){_fLit=btn.dataset.v;btn.parentNode.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===btn));renderLitiges()}
+window.renderLitiges=function(){
+  const q=norm(document.getElementById('q-lit').value.trim())
+  majCompteur('litiges',_lit.filter(l=>l.statut==='envoye').length||'',_lit.some(l=>l.statut==='envoye'))
+  let l=_lit.slice()
+  if(_fLit==='ouverts')l=l.filter(x=>['brouillon','envoye'].includes(x.statut))
+  if(_fLit==='signe')l=l.filter(x=>x.statut==='signe')
+  if(_fLit==='clos')l=l.filter(x=>['clos','annule'].includes(x.statut))
+  if(q)l=l.filter(x=>norm([x.numero,x.client_nom,x.appareil,x.client_email].join(' ')).includes(q))
+  const box=document.getElementById('liste-lit')
+  box.innerHTML=l.length?l.map(x=>{const [lib,cls]=LIT_STATUT[x.statut]||[x.statut,'t-of'];return `<div class="lrow ${x.statut==='annule'?'off':''} ${String(x.id)===String(_selLit)?'sel':''}" onclick="voirLitige('${escJsAttr(x.id)}')">
+      <div class="lrow-n"><b>${escHtml(x.client_nom||'—')}</b><em>${escHtml(x.numero)} · ${escHtml(x.appareil||LIT_SOLUTION[x.solution]||'')}</em></div>
+      <span class="tag ${cls}">${lib}</span></div>`}).join('')
+    :`<div class="vide-l"><h4>Aucun litige${q||_fLit?' ne correspond':''}</h4><p>${_lit.length?'Change de filtre ou vide la recherche.':'Crée un litige quand un appareil est abîmé ou qu’un geste est dû au client.'}</p><button class="btn btn-primary" style="display:inline-flex;" onclick="nouveauLitige()">Nouveau litige</button></div>`
+  dessinerDetailLit()
+}
+window.voirLitige=function(id){_selLit=String(_selLit)===String(id)?null:id;_litBrouillon=null;renderLitiges()}
+window.nouveauLitige=function(){
+  _selLit='__neuf'
+  _litBrouillon={client_nom:'',client_email:'',client_telephone:'',client_id:null,reparation_id:null,appareil:'',incident:'',solution:'remplacement',appareil_remplacement:'',montant:null,ancien_appareil:'client',remis:true,cout:null,cout_paye_par:'pro',fournisseur:'',note_interne:'',statut:'brouillon',_manuel:false}
+  renderLitiges()
+  setTimeout(()=>{const e=document.getElementById('l-rep');if(e)e.focus()},50)
+}
+const litCourant=()=>_selLit==='__neuf'?_litBrouillon:(_litBrouillon&&String(_litBrouillon.id)===String(_selLit)?_litBrouillon:null)||_lit.find(x=>String(x.id)===String(_selLit))
+const litEur=n=>Number(n||0).toLocaleString('fr-BE',{minimumFractionDigits:2,maximumFractionDigits:2})+' €'
+/** Texte de l'accord, généré à partir des champs : une phrase par ligne. */
+function texteAccord(L){
+  const ent=_litEnt,rep=_litRep.find(r=>String(r.id)===String(L.reparation_id))
+  const qui=[ent.entreprise_nom||'IT Soluce',ent.entreprise_adresse,ent.entreprise_bce?'n° d’entreprise '+ent.entreprise_bce:''].filter(Boolean).join(', ')
+  const app=(L.appareil||'').trim()||'l’appareil du client'
+  const p=[]
+  p.push(`Accord de règlement entre ${qui}, et ${L.client_nom||'[nom du client]'}.`)
+  p.push([rep&&rep.numero?`Dossier de réparation : ${rep.numero}.`:'',`Appareil concerné : ${app}.`].filter(Boolean).join('\n'))
+  p.push((L.incident||'').trim()||`Lors de l’intervention d’IT Soluce, ${app} a été endommagé.`)
+  const s=[]
+  if(L.solution==='remplacement'){
+    s.push(`IT Soluce remet gratuitement au client un appareil de remplacement : ${(L.appareil_remplacement||'').trim()||'[appareil de remplacement]'}.`)
+    s.push('Aucun frais n’est facturé au client, ni pour l’intervention, ni pour cet appareil.')
+    if(L.ancien_appareil==='client')s.push('L’appareil endommagé reste la propriété du client et lui est rendu.')
+    if(L.ancien_appareil==='itsoluce')s.push('Le client cède l’appareil endommagé à IT Soluce.')
+    s.push(L.remis?'Le client confirme avoir reçu l’appareil de remplacement en bon état de fonctionnement.':'IT Soluce s’engage à remettre l’appareil de remplacement au client dans les meilleurs délais.')
+  }else if(L.solution==='remboursement'){
+    s.push(`IT Soluce rembourse au client la somme de ${litEur(L.montant)}.`)
+    if(L.ancien_appareil==='client')s.push('L’appareil endommagé reste la propriété du client et lui est rendu.')
+    if(L.ancien_appareil==='itsoluce')s.push('Le client cède l’appareil endommagé à IT Soluce.')
+    s.push(L.remis?'Le client confirme avoir reçu ce remboursement.':'IT Soluce s’engage à effectuer ce remboursement dans les meilleurs délais.')
+  }else{
+    s.push(`IT Soluce accorde au client ${L.solution==='geste'?'le geste commercial suivant':'la solution suivante'} : ${(L.appareil_remplacement||'').trim()||'[à préciser]'}.`)
+    if(Number(L.montant)>0)s.push(`Valeur : ${litEur(L.montant)}.`)
+  }
+  p.push(s.join('\n'))
+  p.push('Cet accord règle définitivement le litige lié à cet appareil.\nLe client renonce à toute autre réclamation à ce sujet envers IT Soluce.')
+  p.push('Accord signé en ligne : la signature électronique du client, avec sa date et son heure, vaut acceptation de cet accord.')
+  return p.join('\n\n')
+}
+function litLire(){
+  const L=litCourant();if(!L||L.statut!=='brouillon')return L
+  const v=id=>{const e=document.getElementById(id);return e?e.value:''}
+  const n=id=>{const t=v(id).trim().replace(',','.');return t===''?null:Number(t)}
+  Object.assign(L,{client_nom:v('l-nom').trim(),client_email:v('l-email').trim().toLowerCase(),client_telephone:v('l-tel').trim(),
+    appareil:v('l-app').trim(),incident:v('l-inc'),solution:v('l-sol')||'remplacement',appareil_remplacement:v('l-rempl').trim(),
+    montant:n('l-mt'),ancien_appareil:v('l-anc')||null,remis:v('l-remis')==='oui'})
+  if(L._manuel&&document.getElementById('l-txt'))L.texte=v('l-txt')
+  return L
+}
+function litLireInterne(L){
+  const v=id=>{const e=document.getElementById(id);return e?e.value:''}
+  const c=v('l-cout').trim().replace(',','.')
+  return {cout:c===''?null:Number(c),cout_paye_par:v('l-paye')||null,fournisseur:v('l-four').trim()||null,note_interne:v('l-note').trim()||null}
+}
+/* Un champ a changé : le texte suit, sauf si tu l'as retouché à la main. */
+window.litMaj=function(redessiner){
+  const L=litLire();if(!L)return
+  _litBrouillon=L
+  if(!L._manuel){const t=document.getElementById('l-txt');if(t)t.value=texteAccord(L)}
+  if(redessiner)dessinerDetailLit()
+}
+window.litTexteManuel=function(){const L=litCourant();if(L){L._manuel=true;_litBrouillon=L}}
+window.litRegenerer=function(){const L=litLire();if(!L)return;L._manuel=false;_litBrouillon=L;document.getElementById('l-txt').value=texteAccord(L);showToast('Texte régénéré','ok')}
+window.litChercherRep=function(q){
+  const box=document.getElementById('l-rep-sug');q=norm(q.trim())
+  if(q.length<2){box.innerHTML='';return}
+  const r=_litRep.filter(x=>norm([x.numero,x.client_nom,x.modele,x.appareil,x.client_email].join(' ')).includes(q)).slice(0,8)
+  box.innerHTML=r.length?`<div class="lit-sug">${r.map(x=>`<button type="button" onclick="litChoisirRep(${Number(x.id)})">${escHtml(x.numero||'')} · ${escHtml(x.client_nom||'')}<em>${escHtml(x.modele||x.appareil||'')}${x.statut?' · '+escHtml(x.statut):''}</em></button>`).join('')}</div>`:'<div class="lit-aide">Aucune réparation ne correspond.</div>'
+}
+window.litChoisirRep=function(id){
+  const L=litLire(),x=_litRep.find(r=>Number(r.id)===id);if(!L||!x)return
+  Object.assign(L,{reparation_id:x.id,client_id:x.client_id||null,client_nom:x.client_nom||L.client_nom,client_email:(x.client_email||L.client_email||'').toLowerCase(),client_telephone:x.client_telephone||L.client_telephone,appareil:x.modele||x.appareil||L.appareil})
+  _litBrouillon=L;dessinerDetailLit()
+}
+window.litRetirerRep=function(){const L=litLire();if(!L)return;L.reparation_id=null;_litBrouillon=L;dessinerDetailLit()}
+function dessinerDetailLit(){
+  const box=document.getElementById('detail-lit')
+  if(!_selLit){box.innerHTML='<div class="detail-vide">Choisis un litige pour voir son accord,<br>ou clique sur « Nouveau litige ».</div>';return}
+  const L=litCourant()
+  if(!L){_selLit=null;return dessinerDetailLit()}
+  // Brouillon déjà enregistré dont le texte a été retouché : on ne l'écrase pas.
+  if(L._manuel===undefined)L._manuel=!!(L.texte&&L.texte!==texteAccord(L))
+  const neuf=_selLit==='__neuf',edit=L.statut==='brouillon',[lib,cls]=LIT_STATUT[L.statut]||[L.statut,'t-of']
+  const rep=_litRep.find(r=>String(r.id)===String(L.reparation_id))
+  const lien=L.jeton?`https://itsoluce.be/litige.html?t=${L.jeton}`:''
+  const dt=d=>d?new Date(d).toLocaleString('fr-BE',{day:'2-digit',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'}):''
+  const sel=(id,opts,val,ch)=>`<select id="${id}" ${edit?'':'disabled'} onchange="${ch}">${opts.map(([k,t])=>`<option value="${k}" ${String(val??'')===k?'selected':''}>${escHtml(t)}</option>`).join('')}</select>`
+  const dis=edit?'':'disabled'
+  const sol=L.solution||'remplacement'
+  box.innerHTML=`
+    <div class="detail-h">${neuf?'Nouveau litige':escHtml(L.numero)+' · '+escHtml(L.client_nom)}</div>
+    <div class="detail-s">${neuf?'Remplis les champs : le texte de l’accord se rédige tout seul.':`<span class="tag ${cls}">${lib}</span>${L.envoye_le?' · envoyé le '+escHtml(dt(L.envoye_le)):''}`}</div>
+    ${L.signe_le?`<div class="lit-preuve"><b>Signé le ${escHtml(dt(L.signe_le))} par ${escHtml(L.signe_nom||'')}</b><br>Adresse IP : ${escHtml(L.signe_ip||'—')}<br>Navigateur : ${escHtml(L.signe_navigateur||'—')}<br>Empreinte du texte (SHA-256) : ${escHtml(L.texte_sha256||'—')}</div>`:''}
+    ${edit?`<div class="fg"><label for="l-rep">Réparation concernée</label>${rep?`<div class="dline" style="padding:4px 0;border:0"><b style="text-align:left">${escHtml(rep.numero||'')} · ${escHtml(rep.modele||rep.appareil||'')}</b><a href="javascript:litRetirerRep()" style="color:var(--a);font-size:12.5px">Retirer</a></div>`:`<input type="text" id="l-rep" placeholder="Rechercher : REP-…, client, appareil" oninput="litChercherRep(this.value)" autocomplete="off"/><div id="l-rep-sug"></div><div class="lit-aide">Remplit le client et l’appareil. Facultatif.</div>`}</div>`
+      :(rep?`<div class="dline"><span>Réparation</span><b>${escHtml(rep.numero||'')}</b></div>`:'')}
+    <div class="fg"><label for="l-nom">Client *</label><input type="text" id="l-nom" ${dis} value="${escHtml(L.client_nom||'')}" oninput="litMaj()" placeholder="Prénom Nom"/></div>
+    <div class="duo"><div class="fg" style="flex:1"><label for="l-email">E-mail *</label><input type="email" id="l-email" ${dis} value="${escHtml(L.client_email||'')}" oninput="litMaj()"/></div>
+      <div class="fg" style="flex:1"><label for="l-tel">Téléphone</label><input type="tel" id="l-tel" ${dis} value="${escHtml(L.client_telephone||'')}" oninput="litMaj()"/></div></div>
+    <div class="fg"><label for="l-app">Appareil concerné</label><input type="text" id="l-app" ${dis} value="${escHtml(L.appareil||'')}" oninput="litMaj()" placeholder="iPhone 15"/></div>
+    <div class="fg"><label for="l-inc">Ce qui s’est passé</label><textarea id="l-inc" ${dis} oninput="litMaj()" placeholder="Lors du remplacement de la batterie, l’appareil a été endommagé.">${escHtml(L.incident||'')}</textarea></div>
+    <div class="fg"><label for="l-sol">Solution</label>${sel('l-sol',Object.entries(LIT_SOLUTION),sol,'litMaj(true)')}</div>
+    ${sol!=='remboursement'?`<div class="fg"><label for="l-rempl">${sol==='remplacement'?'Appareil de remplacement *':'Détail de la solution *'}</label><input type="text" id="l-rempl" ${dis} value="${escHtml(L.appareil_remplacement||'')}" oninput="litMaj()" placeholder="${sol==='remplacement'?'iPhone 15 128 Go reconditionné':'Réparation suivante offerte'}"/></div>`:''}
+    ${sol!=='remplacement'?`<div class="fg"><label for="l-mt">${sol==='remboursement'?'Montant remboursé (€) *':'Valeur (€), facultatif'}</label><input type="number" id="l-mt" ${dis} min="0" step="0.01" value="${L.montant!=null?escHtml(String(L.montant)):''}" oninput="litMaj()"/></div>`:''}
+    ${sol==='remplacement'||sol==='remboursement'?`<div class="duo"><div class="fg" style="flex:1"><label for="l-anc">Appareil endommagé</label>${sel('l-anc',[['client','Rendu au client'],['itsoluce','Gardé par IT Soluce'],['','Ne pas le mentionner']],L.ancien_appareil||'','litMaj()')}</div>
+      <div class="fg" style="flex:1"><label for="l-remis">${sol==='remplacement'?'Appareil déjà remis ?':'Déjà remboursé ?'}</label>${sel('l-remis',[['oui','Oui, au moment de signer'],['non','Non, plus tard']],L.remis?'oui':'non','litMaj()')}</div></div>`:''}
+    <div class="fg"><label for="l-txt">Texte de l’accord (ce que le client signe)</label><textarea id="l-txt" class="lit-txt" ${dis} oninput="litTexteManuel()">${escHtml(edit&&!L._manuel?texteAccord(L):(L.texte||texteAccord(L)))}</textarea>
+      ${edit?`<div class="lit-aide">Tu peux le retoucher.<br><a href="javascript:litRegenerer()" style="color:var(--a)">Régénérer depuis les champs</a></div>`:'<div class="lit-aide">Verrouillé : c’est le texte envoyé au client.</div>'}</div>
+    ${L.statut==='brouillon'||L.statut==='envoye'?`<div class="fg"><label for="l-msg">Message du mail au client</label><textarea id="l-msg" class="lit-txt" style="min-height:0;height:150px" oninput="litCourant()._msg=this.value">${escHtml(L._msg??litMessageDefaut(L))}</textarea>
+      <div class="lit-aide">Le récapitulatif, le texte de l’accord et le bouton de signature sont ajoutés en dessous.<br><a href="javascript:litMessageReset()" style="color:var(--a)">Remettre le message par défaut</a></div></div>`:''}
+    <div class="detail-s" style="margin-top:14px;font-weight:600;color:var(--t2)">Interne (jamais montré au client)</div>
+    <div class="duo"><div class="fg" style="flex:1"><label for="l-cout">Coût pour toi (€)</label><input type="number" id="l-cout" min="0" step="0.01" value="${L.cout!=null?escHtml(String(L.cout)):''}"/></div>
+      <div class="fg" style="flex:1"><label for="l-paye">Payé avec</label><select id="l-paye">${[['pro','Compte professionnel'],['prive','Argent privé'],['','—']].map(([k,t])=>`<option value="${k}" ${String(L.cout_paye_par??'')===k?'selected':''}>${t}</option>`).join('')}</select></div></div>
+    <div class="fg"><label for="l-four">Fournisseur</label><input type="text" id="l-four" value="${escHtml(L.fournisseur||'')}" placeholder="Où tu as acheté l’appareil de remplacement"/></div>
+    <div class="fg"><label for="l-note">Note interne</label><textarea id="l-note">${escHtml(L.note_interne||'')}</textarea>
+      <div class="lit-aide">Pense à garder la facture d’achat au nom d’IT Soluce pour ton comptable.</div></div>
+    <div class="detail-f">
+      ${L.statut==='brouillon'?`${neuf?'':'<button class="btn btn-danger" onclick="supprimerLitige()">Supprimer</button>'}<button class="btn btn-secondary" onclick="enregistrerLitige()">Enregistrer</button><button class="btn btn-primary" onclick="envoyerLitige()">Envoyer pour signature</button>`:''}
+      ${L.statut==='envoye'?`<button class="btn btn-danger" onclick="statutLitige('annule')">Annuler l’accord</button><button class="btn btn-secondary" onclick="copierLienLitige()">Copier le lien</button><button class="btn btn-primary" onclick="envoyerLitige()">Renvoyer le lien</button>`:''}
+      ${L.statut==='signe'?`<button class="btn btn-secondary" onclick="copierLienLitige()">Voir l’accord</button><button class="btn btn-primary" onclick="statutLitige('clos')">Clôturer le litige</button>`:''}
+      ${L.statut!=='brouillon'&&L.statut!=='annule'?`<button class="btn btn-secondary" onclick="enregistrerLitige()">Enregistrer l’interne</button>`:''}
+    </div>`
+}
+function litValider(L){
+  if(!L.client_nom||L.client_nom.length<2)return 'Indique le nom du client'
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(L.client_email||''))return 'Indique une adresse e-mail valide : le client y reçoit le lien de signature'
+  if(L.solution!=='remboursement'&&!(L.appareil_remplacement||'').trim())return L.solution==='remplacement'?'Indique l’appareil de remplacement':'Précise la solution'
+  if(L.solution==='remboursement'&&!(Number(L.montant)>0))return 'Indique le montant remboursé'
+  return ''
+}
+window.enregistrerLitige=async function(silencieux){
+  const L=litCourant();if(!L)return null
+  const interne=litLireInterne(L)
+  if(interne.cout!=null&&!(interne.cout>=0)){showToast('Coût : montant invalide','err');return null}
+  let data=interne
+  if(L.statut==='brouillon'){
+    litLire()
+    const t=document.getElementById('l-txt').value.trim()
+    if(!L.client_nom){showToast('Indique le nom du client','err');return null}
+    data={...interne,client_id:L.client_id||null,reparation_id:L.reparation_id||null,client_nom:L.client_nom,client_email:L.client_email||null,client_telephone:L.client_telephone||null,
+      appareil:L.appareil||null,incident:(L.incident||'').trim()||null,solution:L.solution,appareil_remplacement:L.appareil_remplacement||null,
+      montant:L.montant,ancien_appareil:L.solution==='remplacement'||L.solution==='remboursement'?(L.ancien_appareil||null):null,remis:!!L.remis,texte:t}
+  }
+  const q=_selLit==='__neuf'?sb.from('litiges').insert(data).select().single():sb.from('litiges').update(data).eq('id',L.id).select().single()
+  const {data:row,error}=await q
+  if(error){showToast('Erreur : '+error.message,'err');return null}
+  const i=_lit.findIndex(x=>x.id===row.id);if(i>=0)_lit[i]=row;else _lit.unshift(row)
+  _selLit=row.id;_litBrouillon=null
+  if(!silencieux)showToast(`Litige ${row.numero} enregistré`,'ok')
+  renderLitiges();return row
+}
+window.litMessageDefaut=function(L){const p=String(L.client_nom||'').trim().split(/\s+/)[0]||''
+  return `${p?'Bonjour '+p+',':'Madame, Monsieur,'}\n\nSuite à notre échange, vous trouverez ci-dessous l’accord de règlement relatif à votre appareil.\nCe document reprend la solution convenue entre vous et IT Soluce.`}
+window.litMessageReset=function(){const L=litCourant();if(!L)return;L._msg=litMessageDefaut(L);const t=document.getElementById('l-msg');if(t)t.value=L._msg}
+window.envoyerLitige=async function(){
+  const L=litCourant();if(!L)return
+  if(L.statut==='brouillon'){
+    litLire();const err=litValider(L);if(err){showToast(err,'err');return}
+    if(!confirm(`Envoyer l’accord à ${L.client_email} pour signature ?\n\nUne fois envoyé, le texte ne peut plus être modifié.`))return
+    const row=await enregistrerLitige(true);if(!row)return
+  }else if(!confirm(`Renvoyer le lien de signature à ${L.client_email} ?`))return
+  const id=_selLit
+  const msg=(document.getElementById('l-msg')?.value??L._msg??'').trim()
+  const {data,error}=await sb.functions.invoke('litige',{body:{action:'envoyer',id:Number(id),message:msg}})
+  if(error||!data||!data.ok){let m=error?error.message:'Erreur';try{const j=await error.context.json();if(j.error)m=j.error}catch{};showToast('Envoi impossible : '+m,'err');await loadLitiges();return}
+  showToast('Accord envoyé au client pour signature','ok')
+  await loadLitiges();_selLit=id;renderLitiges()
+}
+window.statutLitige=async function(st){
+  const L=litCourant();if(!L)return
+  if(st==='annule'&&!confirm(`Annuler l’accord ${L.numero} ?\n\nLe lien de signature ne fonctionnera plus.`))return
+  if(st==='clos'&&!confirm(`Clôturer le litige ${L.numero} ?\n\nÀ faire quand l’appareil ou le remboursement a bien été remis au client.`))return
+  const {data,error}=await sb.from('litiges').update({statut:st,...(st==='clos'?{clos_le:new Date().toISOString(),remis:true}:{})}).eq('id',L.id).select().single()
+  if(error){showToast('Erreur : '+error.message,'err');return}
+  const i=_lit.findIndex(x=>x.id===data.id);if(i>=0)_lit[i]=data
+  showToast(st==='clos'?'Litige clôturé':'Accord annulé','ok');renderLitiges()
+}
+window.supprimerLitige=async function(){
+  const L=litCourant();if(!L||!confirm(`Supprimer le brouillon ${L.numero} ?`))return
+  const {error}=await sb.from('litiges').delete().eq('id',L.id)
+  if(error){showToast('Erreur : '+error.message,'err');return}
+  _lit=_lit.filter(x=>x.id!==L.id);_selLit=null;showToast('Brouillon supprimé','ok');renderLitiges()
+}
+window.copierLienLitige=async function(){
+  const L=litCourant();if(!L||!L.jeton)return
+  const u=`https://itsoluce.be/litige.html?t=${L.jeton}`
+  if(L.statut==='signe'){window.open(u,'_blank','noopener');return}
+  try{await navigator.clipboard.writeText(u);showToast('Lien copié : le client peut aussi signer sur ton téléphone ou ta tablette','ok')}catch{prompt('Lien de signature',u)}
 }
 
 /* ── Ouverture directe d'une section via l'ancre ─────────────── */
