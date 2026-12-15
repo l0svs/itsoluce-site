@@ -339,7 +339,9 @@ body{font-size:14px;}
 .dline:last-of-type{border-bottom:none;}
 .dline span{color:var(--t2); flex-shrink:0;}
 .dline b{font-weight:500; text-align:right; word-break:break-word;}
-.lit-split{grid-template-columns:minmax(0,1fr) 440px;}
+.lit-split{grid-template-columns:340px minmax(0,1fr);}
+.lit-split > .liste{position:sticky; top:72px;}
+.lit-split > .detail{position:static;}
 .lit-txt{min-height:300px !important; font-size:13px !important;}
 .lit-preuve{font-size:12px; color:var(--t2); background:var(--bg3); border-radius:10px; padding:10px 12px; margin:12px 0 4px; line-height:1.6; word-break:break-all;}
 .lit-aide{font-size:12px; color:var(--t3); margin-top:4px; line-height:1.45;}
@@ -380,6 +382,7 @@ body{font-size:14px;}
   .sec.large{max-width:100%;}
   .split{grid-template-columns:1fr;}
   .detail{position:static;}
+  .lit-split > .liste{position:static;}
 }
 
 @media(max-width:900px){
@@ -3126,6 +3129,7 @@ function texteAccord(L){
   const s=[]
   if(L.solution==='remplacement'){
     s.push(`IT Soluce remet gratuitement au client un appareil de remplacement : ${(L.appareil_remplacement||'').trim()||'[appareil de remplacement]'}.`)
+    if((L.numero_serie||'').trim())s.push(`Numéro de série ou IMEI de l’appareil remis : ${L.numero_serie.trim()}.`)
     s.push('Aucun frais n’est facturé au client, ni pour l’intervention, ni pour cet appareil.')
     if(L.ancien_appareil==='client')s.push('L’appareil endommagé reste la propriété du client et lui est rendu.')
     if(L.ancien_appareil==='itsoluce')s.push('Le client cède l’appareil endommagé à IT Soluce.')
@@ -3138,6 +3142,7 @@ function texteAccord(L){
   }else{
     s.push(`IT Soluce accorde au client ${L.solution==='geste'?'le geste commercial suivant':'la solution suivante'} : ${(L.appareil_remplacement||'').trim()||'[à préciser]'}.`)
     if(Number(L.montant)>0)s.push(`Valeur : ${litEur(L.montant)}.`)
+    if((L.numero_serie||'').trim())s.push(`Numéro de série ou IMEI de l’appareil : ${L.numero_serie.trim()}.`)
   }
   p.push(s.join('\n'))
   const tests=(L.tests||[]).filter(Boolean)
@@ -3157,7 +3162,7 @@ function litLire(){
   const v=id=>{const e=document.getElementById(id);return e?e.value:''}
   const n=id=>{const t=v(id).trim().replace(',','.');return t===''?null:Number(t)}
   Object.assign(L,{client_nom:v('l-nom').trim(),client_email:v('l-email').trim().toLowerCase(),client_telephone:v('l-tel').trim(),
-    appareil:v('l-app').trim(),incident:v('l-inc'),solution:v('l-sol')||'remplacement',appareil_remplacement:v('l-rempl').trim(),
+    appareil:v('l-app').trim(),incident:v('l-inc'),solution:v('l-sol')||'remplacement',appareil_remplacement:v('l-rempl').trim(),numero_serie:v('l-serie').trim().slice(0,60),
     montant:n('l-mt'),ancien_appareil:v('l-anc')||null,remis:v('l-remis')==='oui'})
   if(document.getElementById('l-tests')){L.tests=[...document.querySelectorAll('#l-tests input:checked')].map(x=>x.value);const b=n('l-bat');L.batterie_pct=b==null||!(b>=0&&b<=100)?null:Math.round(b)}
   if(L._manuel&&document.getElementById('l-txt'))L.texte=v('l-txt')
@@ -3216,6 +3221,7 @@ function dessinerDetailLit(){
     <div class="fg"><label for="l-inc">Ce qui s’est passé</label><textarea id="l-inc" ${dis} oninput="litMaj()" placeholder="Lors du remplacement de la batterie, l’appareil a été endommagé.">${escHtml(L.incident||'')}</textarea></div>
     <div class="fg"><label for="l-sol">Solution</label>${sel('l-sol',Object.entries(LIT_SOLUTION),sol,'litMaj(true)')}</div>
     ${sol!=='remboursement'?`<div class="fg"><label for="l-rempl">${sol==='remplacement'?'Appareil de remplacement *':'Détail de la solution *'}</label><input type="text" id="l-rempl" ${dis} value="${escHtml(L.appareil_remplacement||'')}" oninput="litMaj()" placeholder="${sol==='remplacement'?'iPhone 15 128 Go reconditionné':'Réparation suivante offerte'}"/></div>`:''}
+    ${sol!=='remboursement'?`<div class="fg"><label for="l-serie">${sol==='remplacement'?'Numéro de série ou IMEI de l’appareil remis':'Numéro de série ou IMEI de l’appareil'}</label><input type="text" id="l-serie" ${dis} maxlength="60" autocomplete="off" autocapitalize="characters" spellcheck="false" value="${escHtml(L.numero_serie||'')}" oninput="litMaj()" placeholder="Réglages › Général › Informations"/></div>`:''}
     ${sol!=='remplacement'?`<div class="fg"><label for="l-mt">${sol==='remboursement'?'Montant remboursé (€) *':'Valeur (€), facultatif'}</label><input type="number" id="l-mt" ${dis} min="0" step="0.01" value="${L.montant!=null?escHtml(String(L.montant)):''}" oninput="litMaj()"/></div>`:''}
     ${sol==='remplacement'||sol==='remboursement'?`<div class="duo"><div class="fg" style="flex:1"><label for="l-anc">Appareil endommagé</label>${sel('l-anc',[['client','Rendu au client'],['itsoluce','Gardé par IT Soluce'],['','Ne pas le mentionner']],L.ancien_appareil||'','litMaj()')}</div>
       <div class="fg" style="flex:1"><label for="l-remis">${sol==='remplacement'?'Appareil déjà remis ?':'Déjà remboursé ?'}</label>${sel('l-remis',[['oui','Oui, au moment de signer'],['non','Non, plus tard']],L.remis?'oui':'non','litMaj()')}</div></div>`:''}
@@ -3259,7 +3265,7 @@ window.enregistrerLitige=async function(silencieux){
     const t=document.getElementById('l-txt').value.trim()
     if(!L.client_nom){showToast('Indique le nom du client','err');return null}
     data={...interne,client_id:L.client_id||null,reparation_id:L.reparation_id||null,client_nom:L.client_nom,client_email:L.client_email||null,client_telephone:L.client_telephone||null,
-      appareil:L.appareil||null,incident:(L.incident||'').trim()||null,solution:L.solution,appareil_remplacement:L.appareil_remplacement||null,
+      appareil:L.appareil||null,incident:(L.incident||'').trim()||null,solution:L.solution,appareil_remplacement:L.appareil_remplacement||null,numero_serie:L.solution!=='remboursement'?(L.numero_serie||null):null,
       montant:L.montant,ancien_appareil:L.solution==='remplacement'||L.solution==='remboursement'?(L.ancien_appareil||null):null,remis:!!L.remis,texte:t,
       tests:L.solution!=='remboursement'?(L.tests||[]):[],batterie_pct:L.solution!=='remboursement'?(L.batterie_pct??null):null}
   }
