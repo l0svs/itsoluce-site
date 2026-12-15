@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Accord de règlement — IT Soluce</title>
+<link href="/assets/fonts/inter.css?v=20261116" rel="stylesheet">
+<style>
+:root{--a:#0052CC;--a2:#e8f0fc;--t1:#12212e;--t2:#5a6b7b;--ln:#e3e8ee;--bg:#f5f7fa;--ok:#13795b;--okd:#e6f5ef;--warn:#9a5b00;--warnd:#fff4e0;}
+*{box-sizing:border-box;}
+body{margin:0;background:var(--bg);color:var(--t1);font-family:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;font-size:15px;line-height:1.55;}
+.wrap{max-width:640px;margin:0 auto;padding:20px 16px 40px;}
+header{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;}
+header img{height:34px;width:auto;display:block;}
+header span{font-size:12.5px;color:var(--t2);}
+.card{background:#fff;border:1px solid var(--ln);border-radius:16px;padding:20px;margin-bottom:14px;}
+h1{font-size:21px;margin:0 0 4px;font-weight:700;}
+.sub{color:var(--t2);font-size:13.5px;margin:0;}
+.etat{display:inline-block;font-size:12.5px;font-weight:600;padding:4px 10px;border-radius:999px;margin-top:10px;background:var(--a2);color:var(--a);}
+.etat.ok{background:var(--okd);color:var(--ok);}
+.texte p{margin:0 0 12px;}
+.texte p:last-child{margin-bottom:0;}
+label{display:block;font-size:13px;font-weight:600;margin:0 0 6px;}
+input[type=text]{width:100%;font:inherit;font-size:16px;padding:12px 14px;border:1px solid var(--ln);border-radius:10px;background:#fff;color:var(--t1);}
+input[type=text]:focus{outline:2px solid var(--a);outline-offset:1px;border-color:var(--a);}
+.chk{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;margin:14px 0 16px;cursor:pointer;}
+.chk input{width:20px;height:20px;margin:1px 0 0;flex:none;accent-color:var(--a);}
+.btn{display:block;width:100%;font:inherit;font-size:16px;font-weight:600;padding:14px;border-radius:12px;border:0;background:var(--a);color:#fff;cursor:pointer;}
+.btn:disabled{opacity:.55;cursor:default;}
+.err{color:#b42318;font-size:13.5px;margin-top:10px;display:none;}
+.aide{font-size:13.5px;color:var(--t2);text-align:center;}
+.aide a{color:var(--a);text-decoration:none;font-weight:500;}
+.confirm{text-align:center;}
+.confirm .rond{width:54px;height:54px;border-radius:50%;background:var(--okd);color:var(--ok);display:flex;align-items:center;justify-content:center;margin:0 auto 12px;font-size:28px;font-weight:700;}
+.preuve{font-size:12px;color:var(--t2);margin-top:12px;word-break:break-all;}
+.vide{text-align:center;color:var(--t2);padding:40px 20px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <img src="/img/logo-full.png" alt="IT Soluce">
+    <span>Réparations informatiques</span>
+  </header>
+  <main id="app"><div class="card vide">Chargement de l'accord…</div></main>
+  <p class="aide">Une question ? <a href="tel:+32474056659">+32 474 05 66 59</a> · <a href="mailto:contact@itsoluce.be">contact@itsoluce.be</a></p>
+</div>
+<script type="module">
+// Accord de règlement d'un litige : lecture par lien secret (litige_public),
+// signature (signer_litige : date, nom, adresse IP, navigateur, empreinte du texte),
+// puis confirmations par e-mail au client et à IT Soluce (fonction litige).
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
+const sb=createClient('https://esltsiutcjcwdbhkkvms.supabase.co','eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVzbHRzaXV0Y2pjd2RiaGtrdm1zIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODE3NjM2OTEsImV4cCI6MjA5NzMzOTY5MX0.Sl2cdnqEr7VSBeq1wwMBpfQW9yBB0IG9RkOiZi9GXvo',{auth:{persistSession:false,autoRefreshToken:false}})
+const app=document.getElementById('app')
+const jeton=new URLSearchParams(location.search).get('t')||''
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c])
+const date=d=>{if(!d)return '';const x=new Date(d);return isNaN(x)?'':x.toLocaleDateString('fr-BE',{day:'numeric',month:'long',year:'numeric'})}
+const heure=d=>{const x=new Date(d);return isNaN(x)?'':x.toLocaleTimeString('fr-BE',{hour:'2-digit',minute:'2-digit'})}
+const texteHTML=t=>String(t||'').trim().split(/\n{2,}/).map(p=>`<p>${esc(p).replace(/\n/g,'<br>')}</p>`).join('')
+let D=null
+
+function introuvable(){
+  document.title='Accord introuvable — IT Soluce'
+  app.innerHTML=`<div class="card vide"><b>Ce lien ne correspond à aucun accord.</b><br>Vérifiez que le lien du mail a été copié en entier, ou contactez-moi.</div>`
+}
+function rendu(){
+  const d=D
+  document.title=`Accord ${d.numero} — IT Soluce`
+  const signe=d.etat==='signe'
+  let h=`<div class="card"><h1>Accord de règlement ${esc(d.numero)}</h1>
+    <p class="sub">${esc(d.client_nom)}${d.envoye_le?` · envoyé le ${date(d.envoye_le)}`:''}</p>
+    <span class="etat ${signe?'ok':''}">${signe?'Signé':'À signer'}</span></div>
+    <div class="card texte">${texteHTML(d.texte)}</div>`
+  if(d.etat==='a_signer'){
+    h+=`<div class="card">
+      <label for="nom">Votre nom et prénom</label>
+      <input type="text" id="nom" data-nom autocomplete="name" maxlength="120" value="${esc(d.client_nom||'')}">
+      <label class="chk"><input type="checkbox" id="ok"> <span>J'ai lu cet accord et je l'accepte.<br>Ma signature électronique a la même valeur que ma signature manuscrite.</span></label>
+      <button class="btn" id="go" disabled>Signer l'accord</button>
+      <div class="err" id="err"></div></div>`
+  }else if(signe){
+    h+=`<div class="card confirm"><div class="rond">✓</div>
+      <b>Accord signé le ${date(d.signe_le)} à ${heure(d.signe_le)}${d.signe_nom?` par ${esc(d.signe_nom)}`:''}.</b>
+      <p class="sub" style="margin-top:6px;">Merci pour votre confiance.<br>Une confirmation avec le texte signé vous est envoyée par e-mail.</p>
+      ${d.texte_sha256?`<div class="preuve">Empreinte du texte (SHA-256) : ${esc(d.texte_sha256)}</div>`:''}</div>`
+  }
+  app.innerHTML=h
+  if(d.etat==='a_signer'){
+    const nom=document.getElementById('nom'),ok=document.getElementById('ok'),go=document.getElementById('go')
+    const maj=()=>{go.disabled=!(ok.checked&&nom.value.trim().length>=2)}
+    nom.addEventListener('input',maj);ok.addEventListener('change',maj)
+    go.addEventListener('click',signer)
+  }
+}
+async function signer(){
+  const go=document.getElementById('go'),err=document.getElementById('err')
+  go.disabled=true;go.textContent='Signature…';err.style.display='none'
+  const {data,error}=await sb.rpc('signer_litige',{p_jeton:jeton,p_nom:document.getElementById('nom').value.trim()})
+  if(error||!data){
+    err.textContent=(error&&error.message)||'Une erreur est survenue, réessayez ou contactez-moi.'
+    err.style.display='block';go.disabled=false;go.textContent="Signer l'accord";return
+  }
+  D=data;rendu();window.scrollTo({top:0,behavior:'smooth'})
+  // Confirmations par e-mail (une seule fois côté serveur ; un échec ne remet pas la signature en cause).
+  sb.functions.invoke('litige',{body:{action:'signe',jeton}}).catch(()=>{})
+}
+;(async()=>{
+  if(!/^[0-9a-f-]{36}$/i.test(jeton))return introuvable()
+  const {data,error}=await sb.rpc('litige_public',{p_jeton:jeton})
+  if(error||!data)return introuvable()
+  D=data;rendu()
+})()
+</script>
+<script src="/assets/js/nom-propre.js?v=20261122"></script>
+</body>
+</html>
