@@ -3,10 +3,14 @@
 //  action "demarrer" : se connecte au compte, lit les listes « Devices » (smartphones
 //                      et tablettes), met à jour utopya_offres et remplit la file des
 //                      fiches produit à relire. Ne démarre que si le dernier passage
-//                      date d'au moins 70 h (sauf { "forcer": true }).
+//                      date d'au moins 10 h (sauf { "forcer": true }) : un passage le matin,
+//                      un passage le soir.
 //  action "accessoires" : relit prix et stock des accessoires Utopya vendus en boutique.
 //  action "lot"      : relit les fiches produit de la file (stock par grade, garantie)
 //                      et clôt le passage quand la file est vide.
+//  action "photos"   : copie dans le stockage Supabase la galerie de la fiche Utopya
+//                      (face, dos, profils, dans la couleur exacte de l'offre) des
+//                      articles vendus en boutique → boutique_produits.galerie.
 // Identifiants : secrets UTOPYA_EMAIL et UTOPYA_PASSWORD (jamais dans le code).
 // Appelée par pg_cron avec l'en-tête x-sync-jeton.
 
@@ -21,7 +25,9 @@ const LOT = 20;                // fiches par appel
 const BUDGET_MS = 100_000;     // temps maximum de travail par appel
 const ESSAIS_MAX = 3;
 const COUVERTURE_MIN = 0.8;    // sous ce ratio, rien n'est retiré
-const INTERVALLE_H = 70;
+const INTERVALLE_H = 10;       // deux passages par jour (matin et soir)
+
+const ACC_AGE_H = 6;          // accessoires : relus s'ils datent de plus de 6 h (matin et soir)
 
 const pause = (ms: number) => new Promise((r) => setTimeout(r, ms));
 function egal(a: string, b: string): boolean {
@@ -279,7 +285,7 @@ async function accessoires(sb: SupabaseClient) {
   const { data: bp } = await sb.from("boutique_produits").select("utopya_sku").eq("type", "accessoire").eq("actif", true).not("utopya_sku", "is", null);
   const skus = [...new Set((bp ?? []).map((x) => x.utopya_sku as string))];
   if (!skus.length) return { rien: true };
-  const { data: cat } = await sb.from("utopya_catalogue").select("sku, url, prix, vu_le").in("sku", skus).lt("vu_le", new Date(Date.now() - 20 * 3600e3).toISOString()).order("vu_le", { ascending: true }).limit(8);
+  const { data: cat } = await sb.from("utopya_catalogue").select("sku, url, prix, vu_le").in("sku", skus).lt("vu_le", new Date(Date.now() - ACC_AGE_H * 3600e3).toISOString()).order("vu_le", { ascending: true }).limit(8);
   const s = new Session();
   await connecter(s);
   let ok = 0, err = 0;
@@ -299,6 +305,83 @@ async function accessoires(sb: SupabaseClient) {
   return { accessoires: ok, erreurs: err };
 }
 
+// ── Galeries photo des articles vendus (fiche Utopya → stockage Supabase) ──
+const PHOTOS_LOT = 5;          // articles par appel
+const PHOTOS_MAX = 6;          // images gardées par article
+const PHOTOS_AGE_J = 30;       // une galerie est recopiée au plus une fois par mois
+const IMG_MAX_OCTETS = 5_000_000;
+function galerie(html: string): string[] {
+  // grande image de la galerie : <img data-type="image" src="…/cache/<taille>/x/y/nom.jpg">
+  const base = [...html.matchAll(/<img[^>]*data-type="image"[^>]*>/g)]
+    .map((m) => decode((m[0].match(/\ssrc="([^"]+)"/) || [])[1] ?? ""))
+    .filter((u) => /^https:\/\/www\.utopya\.be\/media\/catalog\/product\//.test(u));
+  // version haute définition quand elle existe (même nom de fichier)
+  const hd = [...html.matchAll(/https:\/\/www\.utopya\.be\/media\/opti_image\/highres\/2x\/[^\s",']+/g)].map((m) => decode(m[0]));
+  const nom = (u: string) => u.split("?")[0].split("/").pop() ?? u;
+  const vus = new Set<string>(), out: string[] = [];
+  for (const u of base) {
+    const n = nom(u);
+    if (vus.has(n)) continue;
+    vus.add(n);
+    out.push(hd.find((h) => nom(h) === n) ?? u);
+  }
+  return out.slice(0, PHOTOS_MAX);
+}
+async function photos(sb: SupabaseClient) {
+  const t0 = Date.now();
+  const limite = new Date(Date.now() - PHOTOS_AGE_J * 86400e3).toISOString();
+  const { data: prod, error } = await sb.from("boutique_produits").select("id, type, utopya_sku")
+    .eq("actif", true).not("utopya_sku", "is", null).or(`galerie_le.is.null,galerie_le.lt.${limite}`)
+    .order("galerie_le", { ascending: true, nullsFirst: true }).limit(PHOTOS_LOT);
+  if (error) throw error;
+  if (!prod?.length) return { rien: true };
+  const skus = prod.map((p) => p.utopya_sku as string);
+  const [{ data: o }, { data: c }] = await Promise.all([
+    sb.from("utopya_offres").select("sku, url").in("sku", skus),
+    sb.from("utopya_catalogue").select("sku, url").in("sku", skus),
+  ]);
+  const urlDe = new Map<string, string>();
+  for (const x of [...(c ?? []), ...(o ?? [])]) if (x.url) urlDe.set(x.sku as string, x.url as string);
+  const s = new Session();
+  await connecter(s);
+  const res: Record<string, unknown>[] = [];
+  for (const p of prod) {
+    if (Date.now() - t0 > BUDGET_MS) break;
+    const now = new Date().toISOString();
+    const url = urlDe.get(p.utopya_sku as string);
+    try {
+      if (!url || !url.startsWith(BASE + "/")) throw new Error("fiche Utopya inconnue");
+      const pg = await s.aller(url);
+      if (pg.status !== 200) throw new Error("HTTP " + pg.status);
+      const im = galerie(pg.html);
+      if (!im.length) throw new Error("aucune photo sur la fiche");
+      const publiques: string[] = [];
+      for (let i = 0; i < im.length; i++) {
+        const r = await fetch(im[i], { headers: { "User-Agent": UA, Referer: url }, signal: AbortSignal.timeout(20_000) });
+        const type = (r.headers.get("content-type") || "").split(";")[0];
+        if (!r.ok || !/^image\/(jpeg|png|webp)$/.test(type)) { await r.body?.cancel(); continue; }
+        const oct = new Uint8Array(await r.arrayBuffer());
+        if (!oct.length || oct.length > IMG_MAX_OCTETS) continue;
+        const ext = type === "image/png" ? "png" : type === "image/webp" ? "webp" : "jpg";
+        const chemin = `${p.type === "telephone" ? "tel" : "acc"}/g/${p.id}-${i + 1}.${ext}`;
+        const up = await sb.storage.from("boutique").upload(chemin, oct, { contentType: type, upsert: true });
+        if (up.error) throw up.error;
+        publiques.push(sb.storage.from("boutique").getPublicUrl(chemin).data.publicUrl + "?v=" + now.slice(0, 10));
+        await pause(300);
+      }
+      if (!publiques.length) throw new Error("photos illisibles");
+      await sb.from("boutique_produits").update({ galerie: publiques, galerie_le: now }).eq("id", p.id);
+      res.push({ id: p.id, photos: publiques.length });
+    } catch (e) {
+      // tentative notée pour ne pas bloquer la file : nouvel essai le lendemain
+      await sb.from("boutique_produits").update({ galerie_le: new Date(Date.now() - (PHOTOS_AGE_J - 1) * 86400e3).toISOString() }).eq("id", p.id);
+      res.push({ id: p.id, erreur: String((e as Error).message).slice(0, 200) });
+    }
+    await pause(PAUSE_MS);
+  }
+  return { traites: res.length, res };
+}
+
 const json = (o: unknown, status = 200) => new Response(JSON.stringify(o), { status, headers: { "Content-Type": "application/json" } });
 
 Deno.serve(async (req) => {
@@ -311,6 +394,7 @@ Deno.serve(async (req) => {
     if (corps.action === "demarrer") return json(await demarrer(sb, corps.forcer === true));
     if (corps.action === "lot") return json(await lot(sb));
     if (corps.action === "accessoires") return json(await accessoires(sb));
+    if (corps.action === "photos") return json(await photos(sb));
     return json({ erreur: "action inconnue" }, 400);
   } catch (e) {
     return json({ erreur: String((e as Error).message ?? e) }, 500);
