@@ -4,6 +4,7 @@
 //                      et tablettes), met à jour utopya_offres et remplit la file des
 //                      fiches produit à relire. Ne démarre que si le dernier passage
 //                      date d'au moins 70 h (sauf { "forcer": true }).
+//  action "accessoires" : relit prix et stock des accessoires Utopya vendus en boutique.
 //  action "lot"      : relit les fiches produit de la file (stock par grade, garantie)
 //                      et clôt le passage quand la file est vide.
 // Identifiants : secrets UTOPYA_EMAIL et UTOPYA_PASSWORD (jamais dans le code).
@@ -265,6 +266,39 @@ async function lot(sb: SupabaseClient) {
   return { releve: rel.id, fiches_ok: ok, fiches_err: err, mises_a_jour: faites.size };
 }
 
+// ── Accessoires de la boutique (câbles, chargeurs, coques…) : prix et stock relus sur chaque fiche ──
+function fiche(html: string) {
+  const qmax = Number((decode((html.match(/class="uto-pp__qty"[^>]*data-cfg="([^"]+)"/) || [])[1] ?? "").match(/"max"\s*:\s*(\d+)/) || [])[1]);
+  const zone = (html.match(/class="uto-pp__price"[^>]*>[^<]*/) || [])[0] ?? "";
+  const prix = lirePrix(zone.split(">").pop());
+  // Sans sélecteur de quantité, l'article n'est pas commandable : on le considère épuisé.
+  return { stock: Number.isFinite(qmax) && qmax > 0 ? Math.min(qmax, 9) : 0, prix };
+}
+async function accessoires(sb: SupabaseClient) {
+  const t0 = Date.now();
+  const { data: bp } = await sb.from("boutique_produits").select("utopya_sku").eq("type", "accessoire").eq("actif", true).not("utopya_sku", "is", null);
+  const skus = [...new Set((bp ?? []).map((x) => x.utopya_sku as string))];
+  if (!skus.length) return { rien: true };
+  const { data: cat } = await sb.from("utopya_catalogue").select("sku, url, prix, vu_le").in("sku", skus).lt("vu_le", new Date(Date.now() - 20 * 3600e3).toISOString()).order("vu_le", { ascending: true }).limit(8);
+  const s = new Session();
+  await connecter(s);
+  let ok = 0, err = 0;
+  for (const c of cat ?? []) {
+    if (Date.now() - t0 > BUDGET_MS) break;
+    if (!c.url) continue;
+    try {
+      const p = await s.aller(c.url);
+      if (p.status !== 200) throw new Error("HTTP " + p.status);
+      const f = fiche(p.html);
+      if (!p.html.includes("uto-pp__")) throw new Error("fiche illisible");
+      await sb.from("utopya_catalogue").update({ stock: f.stock, ...(f.prix ? { prix: f.prix } : {}), vu_le: new Date().toISOString() }).eq("sku", c.sku);
+      ok++;
+    } catch (_e) { err++; }
+    await pause(PAUSE_MS);
+  }
+  return { accessoires: ok, erreurs: err };
+}
+
 const json = (o: unknown, status = 200) => new Response(JSON.stringify(o), { status, headers: { "Content-Type": "application/json" } });
 
 Deno.serve(async (req) => {
@@ -276,6 +310,7 @@ Deno.serve(async (req) => {
     const corps = await req.json().catch(() => ({}));
     if (corps.action === "demarrer") return json(await demarrer(sb, corps.forcer === true));
     if (corps.action === "lot") return json(await lot(sb));
+    if (corps.action === "accessoires") return json(await accessoires(sb));
     return json({ erreur: "action inconnue" }, 400);
   } catch (e) {
     return json({ erreur: String((e as Error).message ?? e) }, 500);
