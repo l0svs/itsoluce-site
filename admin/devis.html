@@ -1094,7 +1094,7 @@ let allStock=[],allBtq=[]
 /* Articles de la boutique (commandés chez Utopya à la vente) : choisis dans une ligne, ils remplissent le libellé et le prix, sans toucher au stock de pièces. */
 async function chargerBtq(){try{const {data}=await sb.rpc('boutique_catalogue');const d=data||{},L=[]
   for(const m of d.PH||[])for(const o of m.of||[])if(o.st>0)L.push({id:o.pid,grp:'Boutique · appareils',nom:[m.n,o.cap?o.cap+' Go':'',o.col,o.etat==='reco'?'reconditionné':'neuf'].filter(Boolean).join(' '),prix:Number(o.prix)})
-  for(const a of d.AC||[])if(a.st>0)L.push({id:a.id,grp:a.cat==='coques'?'Boutique · coques de protection':a.cat==='chargeurs'?'Boutique · chargeurs':a.cat==='cables'?'Boutique · câbles':'Boutique · accessoires',nom:a.cat==='coques'?'Coque de protection '+(a.pour||''):a.n,prix:Number(a.p)})
+  for(const a of d.AC||[])if(a.st>0)L.push({id:a.id,grp:a.cat==='coques'?'Boutique · coques de protection':a.cat==='chargeurs'?'Boutique · chargeurs':a.cat==='cables'?'Boutique · câbles':a.cat==='montres'?'Boutique · montres connectées':a.cat==='audio'?'Boutique · AirPods':a.cat==='tablettes'?'Boutique · tablettes':'Boutique · accessoires',nom:a.cat==='coques'?a.n+' '+(a.pour||''):a.n,prix:Number(a.p)})
   allBtq=L;document.querySelectorAll('select.l-stock').forEach(ajouterBtq)}catch(_){}}
 function ajouterBtq(sel){if(!allBtq.length||sel.querySelector('optgroup[data-btq]'))return
   const g={};for(const b of allBtq){if(!g[b.grp]){g[b.grp]=document.createElement('optgroup');g[b.grp].label=b.grp;g[b.grp].dataset.btq='1';sel.appendChild(g[b.grp])}
