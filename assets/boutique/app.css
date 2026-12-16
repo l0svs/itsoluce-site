@@ -683,3 +683,8 @@ html.fige,html.fige body{overflow:hidden}
 .ti-c{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 .ti-h,.ti-f{touch-action:none}
 .ti-f .btn,.ti-h .x{touch-action:manipulation}
+.rayons.n7 .ray:last-child{grid-column:span 2}
+.rayons.n6 .ray:nth-last-child(-n+2){grid-column:span 2}
+.rayons.n5 .ray:last-child{grid-column:1/-1}
+.rayons .ray .vis img{mix-blend-mode:multiply}
+.rayons .ray{min-height:0;overflow:hidden}
