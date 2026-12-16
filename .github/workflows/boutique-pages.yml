@@ -1,0 +1,36 @@
+# Régénère les pages produit de la boutique (/boutique/<slug>/) et le plan du site,
+# après les relevés Utopya et l'alignement des prix (fin vers 08:55 et 19:55 UTC).
+# Ne lit que le catalogue public (clé anon) : aucun secret nécessaire.
+name: Pages produit de la boutique
+
+on:
+  schedule:
+    - cron: '7 9,20 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: boutique-pages
+  cancel-in-progress: false
+
+jobs:
+  generer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Générer les pages
+        run: node scripts/boutique/generer.mjs
+      - name: Publier si quelque chose a changé
+        run: |
+          git add boutique sitemap.xml
+          if git diff --cached --quiet; then echo "Aucun changement."; exit 0; fi
+          git config user.name "itsoluce-boutique"
+          git config user.email "itsoluce-boutique@users.noreply.github.com"
+          git commit -m "Boutique : pages produit mises à jour"
+          git push

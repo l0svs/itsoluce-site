@@ -8,7 +8,7 @@
 --      Utopya appareils   05:07 et 16:07  (06:07 / 17:07 à Bruxelles en hiver) + lots de fiches
 --      Utopya accessoires 07:02 → 07:57 et 18:02 → 18:57, toutes les 5 min
 --      Concurrence        08:20 → 08:55 et 19:20 → 19:55, toutes les 5 min (après les relevés Utopya)
---    Les pages produit du site sont régénérées ensuite par GitHub Actions (08:50 et 19:50 UTC).
+--    Les pages produit du site sont régénérées ensuite par GitHub Actions (09:07 et 20:07 UTC).
 
 -- ── 1. Coques à 19,95 € ──
 create or replace function public.boutique_prix_coque()

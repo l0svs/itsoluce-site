@@ -3,11 +3,17 @@
 //  action "url"     : { items:[{cle,url}] } copie une image précise → bucket boutique/<cle>
 //  action "foneday" : { ids:[...] }         photo produit Foneday (page article) → bucket boutique/acc/<id>.<ext>
 //  action "stock"   : { skus:[...] }        stock Utopya lu sur la fiche (compte connecté) → utopya_offres
-//  action "brut"    : { url, motif? }       lecture d'une page (diagnostic)
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36";
 const json = (o: unknown, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { "Content-Type": "application/json" } });
 const pause = (ms: number) => new Promise((r) => setTimeout(r, ms));
+/* comparaison en temps constant : la durée ne révèle rien du jeton attendu */
+function egal(a: string, b: string): boolean {
+  if (a.length !== b.length) return false;
+  let d = 0;
+  for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return d === 0;
+}
 const lire = async (u: string, ref = "") => {
   const r = await fetch(u, { headers: { "User-Agent": UA, "Accept-Language": "fr-BE,fr;q=0.9,en;q=0.8", Accept: "text/html,*/*", ...(ref ? { Referer: ref } : {}) } });
   return { status: r.status, url: r.url, html: await r.text() };
@@ -35,7 +41,7 @@ Deno.serve(async (req) => {
   const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
   const recu = req.headers.get("x-sync-jeton") ?? "";
   const { data: lj } = await sb.from("sync_jeton").select("jeton").eq("id", 1).maybeSingle();
-  if (recu.length < 32 || !lj || recu !== String(lj.jeton)) return json({ erreur: "non autorisé" }, 401);
+  if (recu.length < 32 || !lj || !egal(recu, String(lj.jeton))) return json({ erreur: "non autorisé" }, 401);
   const c = await req.json().catch(() => ({}));
   const t0 = Date.now();
   const out: Record<string, unknown>[] = [];
@@ -52,12 +58,6 @@ Deno.serve(async (req) => {
     const oct = new Uint8Array(await ri.arrayBuffer());
     return { url: await deposer(chemin, oct, type), octets: oct.length };
   };
-
-  if (c.action === "brut") {
-    const p = await lire(String(c.url), String(c.ref || ""));
-    const m = c.motif ? [...p.html.matchAll(new RegExp(String(c.motif), "g"))].map((x) => x[0]).slice(0, 40) : [];
-    return json({ status: p.status, url: p.url, taille: p.html.length, debut: c.motif ? undefined : p.html.slice(0, 3000), m });
-  }
 
   if (c.action === "gsm") {
     for (const it of (c.items || []) as { cle: string; q: string }[]) {

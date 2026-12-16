@@ -17,3 +17,5 @@
 exclude:
   - supabase/
   - docs/
+  - scripts/
+  - .github/

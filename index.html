@@ -2542,6 +2542,9 @@ a.irow:hover .irow__ic { background: #0052CC; border-color: #0052CC; color: #fff
 .bcard__prix b{font-size:20px;color:#1d1d1f;font-weight:600;letter-spacing:-.3px}
 .bcard--vide{background:linear-gradient(100deg,#fff 30%,#f0f0f3 50%,#fff 70%);background-size:300% 100%;animation:btqCharge 1.4s linear infinite;min-height:280px}
 @keyframes btqCharge{from{background-position:100% 0}to{background-position:0 0}}
+.btq__rayons{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.btq__rayons a{background:#fff;color:#1d1d1f;text-decoration:none;font-size:14px;font-weight:500;padding:9px 16px;border-radius:980px;box-shadow:0 1px 2px rgba(0,0,0,.05);transition:background .2s,color .2s}
+.btq__rayons a:hover{background:#0052CC;color:#fff}
 .btq__plus{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:14px}
 .btq__p{display:flex;align-items:center;gap:12px;background:#fff;border-radius:14px;padding:14px 16px;font-size:13.5px;color:#1d1d1f}
 .btq__p svg{flex-shrink:0;width:22px;height:22px;color:#0052CC;margin:0 8px}
@@ -3404,17 +3407,21 @@ body .hero .hero__icons{animation-delay:.9s}
         <h2 class="btq__title">Boutique</h2>
         <p class="btq__sub">Des smartphones neufs et reconditionnés, contrôlés à l’atelier de Tubize avant l’envoi.<br>Et les accessoires qui vont avec.</p>
       </div>
-      <a class="btq__cta" href="boutique.html">Voir la boutique <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      <a class="btq__cta" href="/boutique.html">Voir la boutique <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
     </div>
 
     <div class="btq__grid reveal-group" id="btqGrille" aria-live="polite">
       <div class="bcard bcard--vide"></div><div class="bcard bcard--vide"></div><div class="bcard bcard--vide"></div><div class="bcard bcard--vide"></div>
     </div>
 
+    <nav class="btq__rayons" aria-label="Rayons de la boutique">
+      <a href="/boutique.html#/?cat=phones">Smartphones</a><a href="/boutique.html#/?cat=coques">Coques de protection</a><a href="/boutique.html#/?cat=charge">Chargeurs et câbles</a><a href="/boutique.html#/?cat=montres">Montres connectées</a>
+    </nav>
+
     <div class="btq__plus reveal-group">
       <div class="btq__p"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg><span>Garantie 1 an<small>2 ans sur les produits neufs</small></span></div>
       <div class="btq__p"><img class="btq__bp" src="img/transport/bpost.svg" alt="bpost" width="48" height="28"><span>Livraison via bpost<small>Offerte dès <b id="btqGrat">50 €</b> d’achat<br>Expédié sous 2 à 3 jours ouvrables</small></span></div>
-      <div class="btq__p"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v6a5 5 0 0 1-10 0z"/><path d="M10 3v4M14 3v4M12 18v3"/></svg><span>Câble USB-C fourni<small>Dans la boîte de chaque smartphone</small></span></div>
+      <div class="btq__p"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.3-5.7L4 8.5M4 4v4.5h4.5"/></svg><span>14 jours pour changer d’avis<small>Rétractation sans justification</small></span></div>
     </div>
 
   </div>
@@ -4211,9 +4218,11 @@ const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)
     .then(r => r.ok ? r.json() : null).then(p => { const v = p && Number(p.livraison_gratuite_des), e = document.getElementById('btqGrat'); if (e && v > 0) e.textContent = new Intl.NumberFormat('fr-BE').format(v) + ' €'; }).catch(() => {});
   const eur = v => new Intl.NumberFormat('fr-BE', { minimumFractionDigits: Number(v) % 1 ? 2 : 0, maximumFractionDigits: 2 }).format(v);
   const esc = t => String(t ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const vues = import('/assets/boutique/vues.js?v=20261217').catch(() => null);
   fetch(SB_URL + '/rest/v1/rpc/boutique_catalogue', { method: 'POST', headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY, 'Content-Type': 'application/json' }, body: '{}' })
     .then(r => r.ok ? r.json() : Promise.reject(r.status))
-    .then(d => {
+    .then(d => vues.then(V => [d, V]))
+    .then(([d, V]) => {
       const dispo = (d.PH || []).map(m => Object.assign({}, m, { of: (m.of || []).filter(o => o.st > 0).map(o => Object.assign({}, o, { prix: Number(o.prix) })) })).filter(m => m.of.length);
       const pref = ['ap-iphone-16-pro', 'galaxy-s25-fe', 'ap-iphone-15', 'galaxy-a56-5g'];
       const mods = pref.map(x => dispo.find(p => p.id === x)).filter(Boolean)
@@ -4221,7 +4230,7 @@ const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)
       if (!mods.length) { document.getElementById('boutique').hidden = true; return; }
       g.innerHTML = mods.map(m => {
         const min = Math.min(...m.of.map(o => o.prix)), neuf = m.of.some(o => o.etat === 'neuf'), reco = m.of.some(o => o.etat === 'reco');
-        return `<a class="bcard" href="boutique.html#/p/${encodeURIComponent(m.id)}">
+        return `<a class="bcard" href="${V ? V.urlTel(m) : '/boutique.html#/p/' + encodeURIComponent(m.id)}">
           <span class="bcard__badge">${neuf && reco ? 'Neuf ou reconditionné' : neuf ? 'Neuf' : 'Reconditionné'}</span>
           <div class="bcard__img"><img src="${esc(m.img)}" alt="${esc(m.n)}" loading="lazy"></div>
           <div class="bcard__nom">${esc(m.n)}</div>

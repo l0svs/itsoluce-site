@@ -154,3 +154,14 @@ update public.boutique_produits set
     'pf', jsonb_build_array('Silicone doux, prise en main sûre', 'Protège le dos, les bords et les coins', 'Accès direct aux boutons et au port de charge'),
     'sp', jsonb_build_array(jsonb_build_array('Matière', 'Silicone'), jsonb_build_array('Couleur', upper(left(split_part(nom, ' · ', 2), 1)) || substr(split_part(nom, ' · ', 2), 2)), jsonb_build_array('Pour', pour), jsonb_build_array('Livraison', 'Sans boîte')))
 where actif and categorie = 'coques' and nom like 'Coque de protection silicone · %';
+
+-- ── 4. Montres : noms lisibles, textes de vente (variantes de grade regroupées sur une seule fiche) ──
+update public.boutique_produits set nom = 'Galaxy Watch Ultra 47 mm 4G · blanc titane',
+  description = 'La Galaxy Watch Ultra est la montre la plus robuste de Samsung : boîtier en titane, verre saphir et étanchéité pensée pour le sport et l’extérieur. Version 4G (LTE) : elle peut appeler et recevoir des notifications sans le téléphone à proximité.' || chr(10) ||
+                'Fonctionne avec un smartphone Android ; non compatible iPhone. La 4G nécessite un abonnement eSIM compatible chez votre opérateur.'
+where id in ('umo126479', 'umo166757');
+
+update public.boutique_produits set nom = 'Galaxy Watch5 44 mm 4G · graphite',
+  description = 'La Galaxy Watch5 suit votre activité, votre sommeil et votre fréquence cardiaque, et affiche vos notifications au poignet. Version 4G (LTE) : appels et notifications même sans le téléphone à proximité.' || chr(10) ||
+                'Fonctionne avec un smartphone Android ; non compatible iPhone. La 4G nécessite un abonnement eSIM compatible chez votre opérateur.'
+where id = 'umo175335';
