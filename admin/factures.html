@@ -1147,7 +1147,15 @@ if(new URLSearchParams(location.search).get('acces')){
 
 let allFactures=[]
 let allClients=[]
-let allStock=[]
+let allStock=[],allBtq=[]
+/* Articles de la boutique (commandés chez Utopya à la vente) : choisis dans une ligne, ils remplissent le libellé et le prix, sans toucher au stock de pièces. */
+async function chargerBtq(){try{const {data}=await sb.rpc('boutique_catalogue');const d=data||{},L=[]
+  for(const m of d.PH||[])for(const o of m.of||[])if(o.st>0)L.push({id:o.pid,grp:'Boutique · appareils',nom:[m.n,o.cap?o.cap+' Go':'',o.col,o.etat==='reco'?'reconditionné':'neuf'].filter(Boolean).join(' '),prix:Number(o.prix)})
+  for(const a of d.AC||[])if(a.st>0)L.push({id:a.id,grp:a.cat==='coques'?'Boutique · coques de protection':a.cat==='chargeurs'?'Boutique · chargeurs':a.cat==='cables'?'Boutique · câbles':'Boutique · accessoires',nom:a.cat==='coques'?'Coque de protection '+(a.pour||''):a.n,prix:Number(a.p)})
+  allBtq=L;document.querySelectorAll('select.l-stock').forEach(ajouterBtq)}catch(_){}}
+function ajouterBtq(sel){if(!allBtq.length||sel.querySelector('optgroup[data-btq]'))return
+  const g={};for(const b of allBtq){if(!g[b.grp]){g[b.grp]=document.createElement('optgroup');g[b.grp].label=b.grp;g[b.grp].dataset.btq='1';sel.appendChild(g[b.grp])}
+    const o=document.createElement('option');o.value='b:'+b.id;o.textContent=`${b.nom} — ${b.prix.toFixed(2)} €`;o.dataset.nom=b.nom;o.dataset.prix=b.prix;g[b.grp].appendChild(o)}}
 let allReps=[]
 let _packs=[],_packInters=[]
 let numerosDevis=new Map()
@@ -1219,6 +1227,7 @@ async function load(){
   allFactures=rFac.data||[]
   allClients=rCli.data||[]
   allStock=rStock.data||[]
+  chargerBtq()
   window.allServices=rSvc.data||[]
   allReps=rRep.data||[]
   // Packs actifs : rappel sur la facture d'un client qui en a un.
@@ -1513,6 +1522,7 @@ window.addLigne=function addLigne(desc,qte,prix,stockId,unite){
     if(String(s.id)===String(stockId))o.selected=true
     sel.appendChild(o)
   })
+  ajouterBtq(sel)
   calcTotaux()
 }
 window.onStockPick=function(sel){
@@ -1522,8 +1532,9 @@ window.onStockPick=function(sel){
     const descEl=ligne.querySelector('.l-desc'), prixEl=ligne.querySelector('.l-prix')
     if(!descEl.value.trim())descEl.value=opt.dataset.nom||''
     if(!prixEl.value||Number(prixEl.value)===0)prixEl.value=opt.dataset.prix||0
-    ligne.dataset.stockId=sel.value
-    ligne.querySelector('.lie').classList.add('on')
+    const btq=sel.value.startsWith('b:')
+    ligne.dataset.stockId=btq?'':sel.value
+    ligne.querySelector('.lie').classList.toggle('on',!btq)
   }else{
     ligne.dataset.stockId=''
     ligne.querySelector('.lie').classList.remove('on')

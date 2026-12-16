@@ -1047,7 +1047,7 @@ async function charger(){
   const cids=[...new Set(C.map(c=>c.client_id).filter(Boolean))], facs=[...new Set(C.map(c=>c.facture_id).filter(Boolean))]
   const [f,u,cl,fa]=await Promise.all([
     fids.length?sb.from('foneday_produits').select('id,sku,prix_achat').in('id',fids):{data:[]},
-    uids.length?sb.from('utopya_offres').select('sku,prix').in('sku',uids):{data:[]},
+    uids.length?Promise.all([sb.from('utopya_offres').select('sku,prix').in('sku',uids),sb.from('utopya_catalogue').select('sku,prix').in('sku',uids)]).then(([a,b])=>({data:[...(b.data||[]),...(a.data||[])]})):{data:[]},
     cids.length?sb.from('clients').select('id,numero,nom').in('id',cids):{data:[]},
     facs.length?sb.from('factures').select('id,numero').in('id',facs):{data:[]}])
   FON=Object.fromEntries((f.data||[]).map(x=>[x.id,x]));UTO=Object.fromEntries((u.data||[]).map(x=>[x.sku,x]))
@@ -1205,7 +1205,7 @@ async function chargerStock(){
     const [cat,bp]=await Promise.all([sb.rpc('boutique_catalogue'),sb.from('boutique_produits').select('id,utopya_sku,foneday_id').eq('actif',true)])
     const bpm=Object.fromEntries((bp.data||[]).map(x=>[x.id,x]))
     const us=[...new Set((bp.data||[]).map(x=>x.utopya_sku).filter(Boolean))],fs=[...new Set((bp.data||[]).map(x=>x.foneday_id).filter(Boolean))]
-    const [u,f]=await Promise.all([us.length?sb.from('utopya_offres').select('sku,prix').in('sku',us):{data:[]},fs.length?sb.from('foneday_produits').select('id,sku,prix_achat').in('id',fs):{data:[]}])
+    const [u,f]=await Promise.all([us.length?Promise.all([sb.from('utopya_offres').select('sku,prix').in('sku',us),sb.from('utopya_catalogue').select('sku,prix').in('sku',us)]).then(([a,b])=>({data:[...(b.data||[]),...(a.data||[])]})):{data:[]},fs.length?sb.from('foneday_produits').select('id,sku,prix_achat').in('id',fs):{data:[]}])
     const um=Object.fromEntries((u.data||[]).map(x=>[x.sku,Number(x.prix)])),fm=Object.fromEntries((f.data||[]).map(x=>[x.id,Number(x.prix_achat)]))
     const ach=id=>{const b=bpm[id]||{};return b.utopya_sku?um[b.utopya_sku]??null:b.foneday_id?fm[b.foneday_id]??null:null}
     const d=cat.data||{},L=[]
