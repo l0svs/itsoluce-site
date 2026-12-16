@@ -1503,6 +1503,9 @@ window.addLigne=function addLigne(desc,qte,prix,stockId,unite){
         <select class="l-stock" onchange="onStockPick(this)" aria-label="Article du stock"><option value="">Lier un article du stock…</option></select>
         <span class="lie${stockId?' on':''}">lié</span>
       </div>
+      <input type="search" class="l-cherche" list="" placeholder="Rechercher un article (ex : iPhone 16 Pro)" oninput="chercheArticle(this)" onchange="chercheArticle(this,1)" autocomplete="off" style="margin-top:6px;width:100%"/>
+      <div style="display:none">
+      </div>
     </div>
     ${heure
       ? `<input type="text" class="l-qte" value="${String(qte).replace('.',',')}" inputmode="decimal" autocomplete="off" oninput="calcTotaux()" aria-label="Nombre d'heures" title="Nombre d'heures : 1,5 ou 1h30"/>`
@@ -1523,7 +1526,19 @@ window.addLigne=function addLigne(desc,qte,prix,stockId,unite){
     sel.appendChild(o)
   })
   ajouterBtq(sel)
+  const gi=document.createElement('optgroup');gi.label='Interne (non visible client)'
+  const oi=document.createElement('option');oi.value='x:pec';oi.textContent='Prise en charge IT Soluce (sinistre réparation)';oi.dataset.nom='Prise en charge IT Soluce – sinistre réparation ';oi.dataset.prix='';gi.appendChild(oi);sel.appendChild(gi)
   calcTotaux()
+}
+window.chercheArticle=function(inp,fin){
+  const sel=inp.closest('.ligne').querySelector('.l-stock')
+  let dl=inp._dl;if(!dl){dl=document.createElement('datalist');dl.id='dl'+Math.random().toString(36).slice(2);document.body.appendChild(dl);inp.setAttribute('list',dl.id);inp._dl=dl}
+  const q=inp.value.trim().toLowerCase(),opts=[...sel.options].filter(o=>o.value)
+  const ex=opts.find(o=>o.textContent===inp.value)
+  if(ex){sel.value=ex.value;onStockPick(sel);inp.value='';const d=inp.closest('.ligne').querySelector('.l-desc');if(ex.value==='x:pec'){d.focus();d.setSelectionRange(d.value.length,d.value.length)}return}
+  if(fin)return
+  dl.innerHTML='';if(!q)return
+  const t=q.split(/\s+/);for(const o of opts.filter(o=>t.every(w=>o.textContent.toLowerCase().includes(w))).slice(0,30)){const e=document.createElement('option');e.value=o.textContent;dl.appendChild(e)}
 }
 window.onStockPick=function(sel){
   const ligne=sel.closest('.ligne')
@@ -1532,7 +1547,7 @@ window.onStockPick=function(sel){
     const descEl=ligne.querySelector('.l-desc'), prixEl=ligne.querySelector('.l-prix')
     if(!descEl.value.trim())descEl.value=opt.dataset.nom||''
     if(!prixEl.value||Number(prixEl.value)===0)prixEl.value=opt.dataset.prix||0
-    const btq=sel.value.startsWith('b:')
+    const btq=sel.value.startsWith('b:')||sel.value.startsWith('x:')
     ligne.dataset.stockId=btq?'':sel.value
     ligne.querySelector('.lie').classList.toggle('on',!btq)
   }else{
