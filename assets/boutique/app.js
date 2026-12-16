@@ -77,7 +77,7 @@ const visuL=l=>l.type==='protection'?HYD:l.type==='inclus'?CAB:im(l.image);
 /* ── Catalogue (base de données) ── */
 const ETAT={reco:['Très bon état','Grade A : l’appareil a déjà servi. De légères traces d’usage peuvent être présentes sur l’écran ou la coque.'],neuf:['Neuf','Appareil neuf, dans son emballage d’origine.']};
 const GAR={reco:'1 an',neuf:'2 ans'};
-const CATN={phones:'Smartphones',coques:'Coques de protection',chargeurs:'Chargeurs',cables:'Câbles',montres:'Montres connectées',audio:'AirPods',tablettes:'Tablettes'};
+const CATN={phones:'Smartphones',coques:'Coques de protection',chargeurs:'Chargeurs',cables:'Câbles',montres:'Montres connectées',tablettes:'Tablettes'};
 const etatsDe=p=>[...new Set(p.of.map(o=>o.etat))];
 const etatTxt=p=>{const e=etatsDe(p);return e.length>1?'neuf ou reconditionné':e[0]==='neuf'?'neuf':'reconditionné'};
 let PH=[],AC=[],PROT=19.95,GRAT=50,DELAI='Expédié sous 2 à 3 jours ouvrables',CAT_OK=false,CAT_ERR=false;
@@ -261,7 +261,7 @@ function vBoutique(){
   if(!CAT_OK)return chargement();
   const nbC=AC.filter(a=>a.cat==='coques').length;
   const p0=PH.find(p=>p.id==='ap-iphone-16-pro')||PH[0],c0=AC.find(a=>a.cat==='coques'&&a.pho==='Photo de l’article'),h0=AC.find(a=>a.cat==='chargeurs'),k0=AC.find(a=>a.cat==='cables');
-  const cats=[['phones',CATN.phones,'Neufs ou reconditionnés, garantis',im('img/b/ray-phone.png'),'Voir les modèles'],['coques',CATN.coques,'iPhone, Samsung, Pixel et bien d’autres',im('img/b/ray-coque.png'),'Trouver la mienne'],['chargeurs',CATN.chargeurs,'Charge rapide USB-C',im('img/b/ray-chargeur.png'),'Découvrir'],['cables',CATN.cables,'USB-C et Lightning',im('img/b/ray-cable.png'),'Découvrir']].concat([['montres','Apple Watch et Galaxy Watch'],['audio','Neufs, boîte scellée'],['tablettes','iPad récents']].filter(c=>AC.some(a=>a.cat===c[0])).map(c=>{const a=AC.find(x=>x.cat===c[0]);return [c[0],CATN[c[0]],c[1],im(a.img),'Découvrir']}));
+  const cats=[['phones',CATN.phones,'Neufs ou reconditionnés, garantis',im('img/b/ray-phone.png'),'Voir les modèles'],['coques',CATN.coques,'iPhone, Samsung, Pixel et bien d’autres',im('img/b/ray-coque.png'),'Trouver la mienne'],['chargeurs',CATN.chargeurs,'Charge rapide USB-C',im('img/b/ray-chargeur.png'),'Découvrir'],['cables',CATN.cables,'USB-C et Lightning',im('img/b/ray-cable.png'),'Découvrir']].concat([['montres','Galaxy Watch et Apple Watch','ray-montre'],['tablettes','iPad et Galaxy Tab récents','ray-tablette']].filter(c=>AC.some(a=>a.cat===c[0])).map(c=>[c[0],CATN[c[0]],c[1],im('img/b/'+c[2]+'.png'),'Découvrir']));
   const q=norm(F.q),cq=F.cat==='coques',ph=F.cat==='tout'||F.cat==='phones';
   const mPh=[...new Set(PH.map(p=>p.m))],mCq=['Apple','Samsung','Google','Xiaomi','Oppo','OnePlus','Huawei','Honor'].filter(m=>AC.some(a=>a.cat==='coques'&&a.marque===m));
   const marques=['Toutes'].concat(cq?mCq:mPh);
@@ -381,21 +381,56 @@ window.ajoutPhone=function(){
   ouvrirPanier();
 };
 /* fiche accessoire */
+const COULH={noir:'#1d1d1f',blanc:'#f5f5f0',rose:'#e9a7c4',rouge:'#c9302c',vert:'#3d6b52','bleu nuit':'#1f2b47',gris:'#8e8e93',graphite:'#3a3a3c',titane:'#b9b4ab'};
+function infoAcc(a){
+  const out={type:'',col:'',pf:[],sp:[]};
+  if(a.cat==='coques'){
+    const m=(a.n||'').match(/^Coque de protection\s*(.*?)(?:\s·\s(.+))?$/)||[];
+    out.type=(m[1]||'').trim();out.col=m[2]||'';
+    const ms=/MagSafe/.test(out.type),si=/silicone/i.test(out.type);
+    out.pf=[si?'Silicone doux au toucher, agréable en main':'TPU souple : protège sans masquer la couleur du smartphone',
+      'Conçue pour '+a.pour+' : découpes ajustées aux boutons, à la prise et aux appareils photo',
+      ms?'Aimants MagSafe intégrés : chargeurs et accessoires MagSafe restent compatibles':'Protège le dos, les bords et les coins des chocs du quotidien'];
+    out.sp=[['Type','Coque de protection'],['Matière',si?'Silicone':'TPU (polyuréthane thermoplastique)'],['Compatibilité',a.pour],['Couleur',out.col?out.col[0].toUpperCase()+out.col.slice(1):'Incolore'],...(/^iPhone/.test(a.pour)?[['MagSafe',ms?'Oui, aimants intégrés':'Non']]:[]),['État','Neuf'],['Livraison','Sans boîte']];
+  }
+  if(a.c&&typeof a.c==='object'){if(Array.isArray(a.c.pf))out.pf=a.c.pf;if(Array.isArray(a.c.sp))out.sp=a.c.sp}
+  return out;
+}
 function vAcc(id){
   if(!CAT_OK)return CAT_ERR?vBoutique():chargement();
   const a=acc(id);
   if(!a)return nav('b')+`<main class="page"><div class="wr"><div class="merci"><h1>Cet accessoire n’est plus disponible</h1><div class="acts"><button class="btn" onclick="go('#/')">Voir la boutique</button></div></div></div></main>`;
-  const ph=PH.filter(p=>p.coque===a.id||p.ch===a.id);
+  const f=infoAcc(a),reco=/^Reconditionn/.test(a.pour||''),cq=a.cat==='coques';
+  const soeurs=cq?AC.filter(x=>x.cat==='coques'&&x.pour===a.pour):[];
+  const types=[...new Map(soeurs.map(x=>{const t=infoAcc(x).type;return [t,x]})).entries()];
+  const memeType=soeurs.filter(x=>infoAcc(x).type===f.type);
+  const titre=cq?'Coque '+f.type+' pour '+a.pour:a.n;
   return nav('b')+`<main class="page"><div class="wr">
-  <nav class="fil" aria-label="Fil d’Ariane"><button class="fr" onclick="history.length>1?history.back():go('#/')" aria-label="Retour">${I.chev}</button><a href="#/">Boutique</a><i>/</i><a href="javascript:filtre('cat','${esc(a.cat)}')">${CATN[a.cat]||''}</a><i>/</i><span>${esc(a.cat==='coques'?a.pour:a.n)}</span></nav>
-  <div class="fp"><div class="gal"><div class="big ac">${im(a.img)}</div><span class="pho">${esc(a.pho||'Photo fournisseur')}${a.pho==='Photo d’illustration'?' · coque de protection de la même marque':''}</span></div>
-   <div class="fi"><div class="mk">${esc(a.mk)}</div><h1>${a.cat==='coques'?'Coque de protection pour '+esc(a.pour):esc(a.n)}</h1><div class="sous">${a.cat==='coques'?esc(a.n):['montres','audio','tablettes'].includes(a.cat)?esc(a.pour):'Pour '+esc(a.pour)}</div>
-    <div class="prix"><b>${eur(a.p)}</b><small>Prix final</small></div>
-    <div class="dispo"><i></i>Disponible · ${esc(DELAI)}</div>
-    <p class="pitch">${esc(a.d)}</p>
+  <nav class="fil" aria-label="Fil d’Ariane"><button class="fr" onclick="history.length>1?history.back():go('#/')" aria-label="Retour">${I.chev}</button><a href="#/">Boutique</a><i>/</i><a href="javascript:filtre('cat','${esc(a.cat)}')">${CATN[a.cat]||''}</a><i>/</i><span>${esc(cq?a.pour:a.n)}</span></nav>
+  <div class="fp">
+   <div class="gal"><div class="big ac">${im(a.img)}</div><span class="pho">${esc(a.pho||'Photo de l’article')}</span></div>
+   <div class="fi">
+    <div class="mk">${esc(a.mk)} · ${reco?'reconditionné':'neuf'}</div><h1>${esc(titre)}</h1>
+    <div class="sous">${cq?(f.col?esc(f.col[0].toUpperCase()+f.col.slice(1)):'Incolore'):esc(a.pour||'')}</div>
+    <div class="prix"><b>${eur(a.p)}</b><small>Prix final, TVA comprise</small></div>
+    <div class="dispo ${a.st<=2?'w':''}"><i></i>${a.st<=2?'Plus que '+a.st+' en stock':'En stock'} · ${esc(DELAI)}</div>
+    ${types.length>1?`<div class="opt"><b>Modèle</b><div class="choix">${types.map(([t,x])=>`<button class="ch ${t===f.type?'on':''}" onclick="go('#/a/${esc(x.id)}')"><b>${esc(t[0].toUpperCase()+t.slice(1))}</b><small>${eur(x.p)}</small></button>`).join('')}</div></div>`:''}
+    ${memeType.length>1?`<div class="opt"><b>Couleur <span>${esc(f.col?f.col[0].toUpperCase()+f.col.slice(1):'Incolore')}</span></b><div class="coul">${memeType.map(x=>{const c=infoAcc(x).col;return `<button class="sw ${x.id===a.id?'on':''}" style="background:${esc(COULH[c]||'#e5e5ea')}" onclick="go('#/a/${esc(x.id)}')" aria-label="${esc(c)}" title="${esc(c)}"></button>`}).join('')}</div></div>`:''}
+    ${f.pf.length?`<ul class="pf">${f.pf.map(t=>`<li>${I.ok}<span>${esc(t)}</span></li>`).join('')}</ul>`:''}
     <div class="cta"><button class="btn l" onclick="ajoutAcc('${esc(a.id)}')">Ajouter au panier · ${eur(a.p)}</button></div>
-    <div class="rassure"><div>${I.shield}<p><b>Garantie ${/^Reconditionn/.test(a.pour||'')?GAR.reco:GAR.neuf}</b><span>${/^Reconditionn/.test(a.pour||'')?'Produit reconditionné':'Produit neuf'} · garantie légale de conformité.</span></p></div><div>${I.truck}<p><b>Livraison via bpost</b><span>${eur(LIVACC)}, offerte dès ${eur0(GRAT)} d’achat.</span></p></div></div>
-   </div></div></div></main>`;
+    <div class="rassure">
+     <div>${I.shield}<p><b>Garantie ${reco?GAR.reco:GAR.neuf}</b><span>Défaut de conformité : réparation ou remplacement, sans frais.</span></p></div>
+     <div>${I.truck}<p><b>Livraison via bpost</b><span>${eur(LIVACC)}, offerte dès ${eur0(GRAT)} d’achat · ${esc(DELAI)}.</span></p></div>
+     <div>${I.back}<p><b>14 jours pour changer d’avis</b><span>Rétractation sans justification après réception.</span></p></div>
+    </div>
+    <div class="acc">
+     ${f.sp.length?`<details open><summary>Caractéristiques</summary><table class="specs">${f.sp.map(s=>`<tr><th>${esc(s[0])}</th><td>${esc(s[1])}</td></tr>`).join('')}</table></details>`:''}
+     ${a.d?`<details ${f.sp.length?'':'open'}><summary>Description</summary><p>${esc(a.d).replace(/\n/g,'<br>')}</p></details>`:''}
+     <details><summary>Livraison</summary><p>Livraison via bpost en Belgique : ${eur(LIVACC)}, offerte dès ${eur0(GRAT)} d’achat.<br>${esc(DELAI)}, avec un numéro de suivi envoyé par e-mail.</p></details>
+     <details><summary>Retours et garantie</summary><p>Vous avez 14 jours après réception pour vous rétracter, sans justification.<br>Les frais de renvoi sont à votre charge.<br>Garantie légale de conformité de ${reco?'un an : cet article est un bien d’occasion (reconditionné).':'deux ans.'}<br><a href="javascript:legal('cgv')">Conditions générales de vente</a></p></details>
+    </div>
+   </div>
+  </div></div></main>`;
 }
 window.ajoutAcc=function(id){const a=acc(id);if(a&&ajouter(ligneAcc(a)))ouvrirPanier()};
 
