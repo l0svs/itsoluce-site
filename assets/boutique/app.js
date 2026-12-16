@@ -259,7 +259,7 @@ const capsTxt=p=>{const c=[...new Set(p.of.map(o=>o.cap))].sort((a,b)=>a-b);retu
 function vBoutique(){
   if(CAT_ERR)return nav('b')+`<main class="page"><div class="wr"><div class="merci"><h1>La boutique est momentanément indisponible</h1><p>Réessayez dans quelques minutes, ou appelez-moi au +32 474 05 66 59.</p></div></div></main>`;
   if(!CAT_OK)return chargement();
-  const nbC=AC.filter(a=>a.cat==='coques').length;
+  const nbC=new Set(AC.filter(a=>a.cat==='coques').map(a=>a.pour)).size;
   const p0=PH.find(p=>p.id==='ap-iphone-16-pro')||PH[0],c0=AC.find(a=>a.cat==='coques'&&a.pho==='Photo de l’article'),h0=AC.find(a=>a.cat==='chargeurs'),k0=AC.find(a=>a.cat==='cables');
   const cats=[['phones',CATN.phones,'Neufs ou reconditionnés, garantis',im('img/b/ray-phone.png'),'Voir les modèles'],['coques',CATN.coques,'iPhone, Samsung, Pixel et bien d’autres',im('img/b/ray-coque.png'),'Trouver la mienne'],['chargeurs',CATN.chargeurs,'Charge rapide USB-C',im('img/b/ray-chargeur.png'),'Découvrir'],['cables',CATN.cables,'USB-C et Lightning',im('img/b/ray-cable.png'),'Découvrir']].concat([['montres','Galaxy Watch et Apple Watch','ray-montre'],['tablettes','iPad et Galaxy Tab récents','ray-tablette']].filter(c=>AC.some(a=>a.cat===c[0])).map(c=>[c[0],CATN[c[0]],c[1],im('img/b/'+c[2]+'.png'),'Découvrir']));
   const q=norm(F.q),cq=F.cat==='coques',ph=F.cat==='tout'||F.cat==='phones';
@@ -272,8 +272,10 @@ function vBoutique(){
     let ac=AC.filter(a=>F.cat==='tout'?a.cat!=='coques':a.cat===F.cat);
     if(cq)ac=ac.filter(a=>(F.marque==='Toutes'||a.marque===F.marque)&&(!q||norm(a.pour).includes(q)));
     else if(q)ac=ac.filter(a=>norm(a.n+' '+a.pour).includes(q));
+    if(cq){const G=new Map();for(const a of ac){const g=G.get(a.pour);if(g){g.v.push(a)}else G.set(a.pour,{a,v:[a]})}
+      ac=[...G.values()].map(({a,v})=>Object.assign(Object.create(a),{_v:v,_min:Math.min(...v.map(x=>x.p)),_hex:[...new Set(v.map(x=>COULH[infoAcc(x).col]||'#e5e5ea'))],_types:new Set(v.map(x=>infoAcc(x).type)).size}))}
     if(F.cat==='tout'&&F.marque==='Toutes'&&F.etat==='tous')items=items.concat(ac.map(a=>({t:'a',o:a,prix:a.p})));
-    else if(F.cat!=='tout')items=items.concat(ac.map(a=>({t:'a',o:a,prix:a.p})));
+    else if(F.cat!=='tout')items=items.concat(ac.map(a=>({t:'a',o:a,prix:a._min||a.p})));
   }
   if(F.tri==='asc')items.sort((a,b)=>a.prix-b.prix);
   if(F.tri==='desc')items.sort((a,b)=>b.prix-a.prix);
@@ -282,9 +284,9 @@ function vBoutique(){
     if(x.t==='p'){const p=x.o,s=totStock(p),plus=p.of.length>1,cols=[...new Set(p.of.map(o=>o.col))],neuf=etatsDe(p).includes('neuf');
       return `<button class="pc" style="--dl:${Math.min(i,12)*.04}s" onclick="go('#/p/${esc(p.id)}')"><div class="img">${!neuf&&s<=2?'<span class="etq d">Plus que '+s+'</span>':neuf&&etatsDe(p).length===1?'<span class="etq n">Neuf</span>':''}${im(p.img)}${cols.length>1?`<div class="pts">${[...new Map(p.of.map(o=>[o.col,o.hex])).values()].map(h=>`<i style="background:${esc(h)}"></i>`).join('')}</div>`:''}</div>
       <div class="tx"><div class="mk">${esc(p.m)} · ${etatTxt(p)}</div><div class="nm">${esc(p.n)}</div><div class="dt">${capsTxt(p)}${cols.length>1?' · '+cols.length+' couleurs':' · '+esc(cols[0])}</div><div class="px">${plus&&new Set(p.of.map(o=>o.prix)).size>1?'<small>dès</small> ':''}<b>${eur0(minPh(p))}</b></div></div></button>`}
-    const a=x.o;return `<button class="pc" style="--dl:${Math.min(i,12)*.04}s" onclick="go('#/a/${esc(a.id)}')"><div class="img">${im(a.img,'ac')}</div><div class="tx"><div class="mk">${esc(a.mk)}</div><div class="nm">${esc(a.cat==='coques'?a.pour:a.n)}</div><div class="dt">${esc(a.cat==='coques'?a.n:a.pour)}</div><div class="px"><b>${eur(a.p)}</b></div></div></button>`;
+    const a=x.o;return `<button class="pc" style="--dl:${Math.min(i,12)*.04}s" onclick="go('#/a/${esc(a.id)}')"><div class="img">${im(a.img,'ac')}</div><div class="tx"><div class="mk">${esc(a.mk)}</div><div class="nm">${esc(a.cat==='coques'?a.pour:a.n)}</div><div class="dt">${a._v?(a._types>1?a._types+' modèles · ':'')+a._hex.length+' coloris':esc(a.cat==='coques'?a.n:a.pour)}</div>${a._v&&a._hex.length>1?`<div class="pts" style="position:static;justify-content:flex-start;margin:6px 0 0">${a._hex.map(h=>`<i style="background:${esc(h)}"></i>`).join('')}</div>`:''}<div class="px">${a._v&&a._v.length>1&&new Set(a._v.map(x=>x.p)).size>1?'<small>dès</small> ':''}<b>${eur(a._v?a._min:a.p)}</b></div></div></button>`;
   };
-  const pub=F.cat==='tout'&&!q&&F.marque==='Toutes'&&F.etat==='tous'?`<button class="pub" onclick="filtre('cat','coques')"><div class="vis">${c0?im(c0.img):''}</div><div><b>Coques de protection</b><span>Pour ${nbC} modèles de smartphones · ${eur(19.95)}</span></div><em>Trouver la mienne ${I.chev}</em></button>`:'';
+  const pub=F.cat==='tout'&&!q&&F.marque==='Toutes'&&F.etat==='tous'?`<button class="pub" onclick="filtre('cat','coques')"><div class="vis">${c0?im(c0.img):''}</div><div><b>Coques de protection</b><span>Pour ${nbC} modèles de smartphones · dès ${eur(Math.min(...AC.filter(a=>a.cat==='coques').map(a=>a.p)))}</span></div><em>Trouver la mienne ${I.chev}</em></button>`:'';
   return nav('b')+`<main class="page"><div class="wr">
   <section class="sh"><h1>Boutique</h1><p>Des smartphones <b>neufs</b> et <b>reconditionnés</b>, contrôlés à l’atelier de Tubize avant l’envoi, et les accessoires qui vont avec.</p>
   <div class="engs"><span>${I.shield} Garantie 1 an sur le reconditionné, 2 ans sur le neuf</span><span>${I.bat} Batterie 80 % minimum sur le reconditionné</span><span>${I.truck} Livraison offerte dès ${eur0(GRAT)}</span><span>${I.back} 14 jours pour changer d’avis</span></div></section>
@@ -293,7 +295,7 @@ function vBoutique(){
     <div class="rch">${I.search}<input id="rch" type="search" value="${esc(F.q)}" placeholder="${cq?'Votre modèle : iPhone 13, Galaxy A55…':'Rechercher un modèle'}" oninput="chercher(this.value)" aria-label="Rechercher"></div>
     ${ph?`<div class="segc" role="tablist">${[['tous','Tous'],['neuf','Neuf'],['reco','Reconditionné']].map(e=>`<button role="tab" aria-selected="${F.etat===e[0]}" class="${F.etat===e[0]?'on':''}" onclick="filtre('etat','${e[0]}')">${e[1]}</button>`).join('')}</div>`:''}
     ${F.cat!=='tout'&&F.cat!=='phones'&&F.cat!=='coques'?'':`<div class="chips">${marques.map(m=>`<button class="${F.marque===m?'on':''}" onclick="filtre('marque','${m}')">${m==='Toutes'?'Toutes':m}</button>`).join('')}</div>`}
-    <div class="bar"><div class="nb"><b>${total}</b> ${F.cat==='coques'?'coque'+(total>1?'s':''):'produit'+(total>1?'s':'')}${F.cat!=='tout'?` <a class="raz" href="javascript:filtre('cat','tout')">Tout voir ✕</a>`:''}</div>
+    <div class="bar"><div class="nb"><b>${total}</b> ${F.cat==='coques'?'modèle'+(total>1?'s':'')+' de smartphone':'produit'+(total>1?'s':'')}${F.cat!=='tout'?` <a class="raz" href="javascript:filtre('cat','tout')">Tout voir ✕</a>`:''}</div>
     <label class="tri"><span>Trier</span><select aria-label="Trier" onchange="filtre('tri',this.value)"><option value="pop" ${F.tri==='pop'?'selected':''}>Les plus demandés</option><option value="asc" ${F.tri==='asc'?'selected':''}>Prix croissant</option><option value="desc" ${F.tri==='desc'?'selected':''}>Prix décroissant</option></select></label></div>
   </div>
   <div id="res">${total?`<div class="grille">${vus.map(carte).join('')}</div>${total>vus.length?`<div class="plus"><p>${vus.length} sur ${total} affichées</p><div class="jauge"><i style="width:${Math.round(vus.length/total*100)}%"></i></div><button onclick="F.lim+=24;rendre(true)">Voir ${Math.min(24,total-vus.length)} coques de plus</button></div>`:''}`:`<div class="vide">Aucun produit pour cette recherche.${cq?'<br>Votre modèle n’y est pas ? Écrivez-moi : je vérifie s’il existe une coque de protection pour lui.':''}</div>`}</div>
