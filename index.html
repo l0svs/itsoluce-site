@@ -2548,6 +2548,26 @@ a.irow:hover .irow__ic { background: #0052CC; border-color: #0052CC; color: #fff
 .btq__p small{display:block;color:#6e6e73;font-size:12.5px}
 .btq__bp{flex-shrink:0;width:38px;height:22px;object-fit:contain}
 .btq__p small b{font-weight:inherit}
+.btq__ctas{display:flex;gap:10px;flex-wrap:wrap}
+.btq__cta--o{background:#fff;color:#1d1d1f;box-shadow:inset 0 0 0 1px #d2d2d7}
+.btq__cta--o:hover{box-shadow:inset 0 0 0 1px #0052CC,0 8px 22px rgba(0,0,0,.08)}
+.btq__title{font-size:clamp(30px,4.2vw,46px);color:#1d1d1f;max-width:640px;letter-spacing:-1px;line-height:1.06}
+.btq__label{color:#0052CC;letter-spacing:.08em;font-weight:600}
+.btq__inner{max-width:1200px}
+.btq__ligne{display:flex;justify-content:center;flex-wrap:wrap;gap:14px 32px;border-top:1px solid #e1e1e6;margin-top:32px;padding-top:26px;font-size:14px;color:#4a4d55}
+.btq__ligne span{display:flex;align-items:center;gap:8px}
+.btq__ligne svg{width:18px;height:18px;color:#0052CC}
+.btq__ligne b{font-weight:inherit}
+.bcard__mk{font-size:13px;color:#6e6e73;margin-bottom:2px}
+.bcard__nom{font-size:19px}
+.bcard__prix{display:flex;align-items:center;justify-content:space-between}
+.bcard__prix b{font-size:24px}
+.bcard__go{width:38px;height:38px;border-radius:50%;background:#f0f0f3;display:flex;align-items:center;justify-content:center;color:#1d1d1f;transition:background .25s,color .25s,transform .25s}
+.bcard__go svg{width:17px;height:17px}
+.bcard:hover .bcard__go{background:#0052CC;color:#fff;transform:translateX(3px)}
+.bcard__badge--reco{color:#145F3B;background:#E7F3EC}
+.bcard__img .pi-sans{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;width:100%;height:100%;background:#f5f5f7;border-radius:12px;color:#86868b;font-size:12px}
+@media (max-width:520px){.bcard__nom{font-size:15px}.bcard__prix b{font-size:18px}.bcard__go{width:30px;height:30px}}
 .btq__grid.reveal-group>*,.btq__plus.reveal-group>*{opacity:0;transform:translateY(24px);transition:opacity .55s ease,transform .55s cubic-bezier(.22,.61,.36,1),box-shadow .35s ease}
 .btq__grid.reveal-group.in>*,.btq__plus.reveal-group.in>*{opacity:1;transform:none}
 .btq__grid.reveal-group.in>*:nth-child(2),.btq__plus.reveal-group.in>*:nth-child(2){transition-delay:.09s}
@@ -3400,21 +3420,21 @@ body .hero .hero__icons{animation-delay:.9s}
 
     <div class="btq__head reveal">
       <div>
-        <p class="btq__label">Neufs et reconditionnés</p>
-        <h2 class="btq__title">Boutique</h2>
-        <p class="btq__sub">Des smartphones neufs et reconditionnés, contrôlés à l’atelier de Tubize avant l’envoi.<br>Et les accessoires qui vont avec.</p>
+        <p class="btq__label">La boutique · atelier de Tubize</p>
+        <h2 class="btq__title">Votre prochain smartphone, déjà vérifié par un technicien.</h2>
+        <p class="btq__sub">Neufs ou reconditionnés grade A. Chaque reconditionné passe sur l’établi avant de partir : écran, photos, réseau, batterie.</p>
       </div>
-      <a class="btq__cta" href="/boutique.html">Voir la boutique <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      <div class="btq__ctas"><a class="btq__cta" id="btqCta" href="/boutique.html#/?cat=phones">Voir les smartphones <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><a class="btq__cta btq__cta--o" href="/boutique.html">Accessoires</a></div>
     </div>
 
     <div class="btq__grid reveal-group" id="btqGrille" aria-live="polite">
       <div class="bcard bcard--vide"></div><div class="bcard bcard--vide"></div><div class="bcard bcard--vide"></div><div class="bcard bcard--vide"></div>
     </div>
 
-    <div class="btq__plus reveal-group">
-      <div class="btq__p"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg><span>Garantie 1 an<small>2 ans sur les produits neufs</small></span></div>
-      <div class="btq__p"><img class="btq__bp" src="img/transport/bpost.svg" alt="bpost" width="48" height="28"><span>Livraison via bpost<small>Offerte dès <b id="btqGrat">50 €</b> d’achat<br>Expédié sous 2 à 3 jours ouvrables</small></span></div>
-      <div class="btq__p"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.3-5.7L4 8.5M4 4v4.5h4.5"/></svg><span>14 jours pour changer d’avis<small>Rétractation sans justification</small></span></div>
+    <div class="btq__ligne reveal">
+      <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3l7 3v6c0 4.4-3 7.7-7 9-4-1.3-7-4.6-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg>Garantie 1 à 2 ans</span>
+      <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 6h11v10H3zM14 9h4l3 3.5V16h-7"/></svg>Livraison offerte dès <b id="btqGrat">50 €</b></span>
+      <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.3-5.7L4 8.5M4 4v4.5h4.5"/></svg>14 jours pour changer d’avis</span>
     </div>
 
   </div>
@@ -4216,19 +4236,24 @@ const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)
     .then(r => r.ok ? r.json() : Promise.reject(r.status))
     .then(d => vues.then(V => [d, V]))
     .then(([d, V]) => {
-      const dispo = (d.PH || []).map(m => Object.assign({}, m, { of: (m.of || []).filter(o => o.st > 0).map(o => Object.assign({}, o, { prix: Number(o.prix) })) })).filter(m => m.of.length);
+      /* preparer : mêmes règles que la boutique (stock > 0, noms « Samsung Galaxy … ») */
+      const dispo = V ? V.preparer(d).PH : [];
       const pref = ['ap-iphone-16-pro', 'galaxy-s25-fe', 'ap-iphone-15', 'galaxy-a56-5g'];
       const mods = pref.map(x => dispo.find(p => p.id === x)).filter(Boolean)
         .concat(dispo.filter(p => !pref.includes(p.id)).sort((a, b) => Math.min(...b.of.map(o => o.prix)) - Math.min(...a.of.map(o => o.prix)))).slice(0, 4);
       if (!mods.length) { document.getElementById('boutique').hidden = true; return; }
+      const cta = document.getElementById('btqCta'); if (cta) cta.firstChild.textContent = 'Voir les ' + dispo.length + ' smartphones ';
+      const fl = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
       g.innerHTML = mods.map(m => {
         const min = Math.min(...m.of.map(o => o.prix)), neuf = m.of.some(o => o.etat === 'neuf'), reco = m.of.some(o => o.etat === 'reco');
-        return `<a class="bcard" href="${V ? V.urlTel(m) : '/boutique.html#/p/' + encodeURIComponent(m.id)}">
-          <span class="bcard__badge">${neuf && reco ? 'Neuf ou reconditionné' : neuf ? 'Neuf' : 'Reconditionné'}</span>
-          <div class="bcard__img"><img src="${esc(m.img)}" alt="${esc(m.n)}" loading="lazy"></div>
+        const caps = [...new Set(m.of.map(o => o.cap))].sort((a, b) => a - b);
+        return `<a class="bcard" href="${V.urlTel(m)}">
+          <span class="bcard__badge${reco && !neuf ? ' bcard__badge--reco' : ''}">${neuf && reco ? 'Neuf ou reconditionné' : neuf ? 'Neuf' : 'Reconditionné · grade A'}</span>
+          <div class="bcard__img">${V.im(m.img, '', m.n)}</div>
+          <div class="bcard__mk">${esc(m.m)}</div>
           <div class="bcard__nom">${esc(m.n)}</div>
-          <div class="bcard__det">${(() => { const nc = new Set(m.of.map(o => o.col)).size; return nc > 1 ? nc + ' couleurs disponibles' : esc(m.of[0].cap + ' Go · ' + m.of[0].col); })()}</div>
-          <div class="bcard__prix">${m.of.length > 1 ? 'Dès ' : ''}<b>${eur(min)} €</b></div></a>`;
+          <div class="bcard__det">${esc(caps.join(' ou ') + ' Go')}</div>
+          <div class="bcard__prix"><span>${m.of.length > 1 ? 'dès ' : ''}<b>${eur(min)} €</b></span><i class="bcard__go">${fl}</i></div></a>`;
       }).join('');
       setTimeout(() => g.querySelectorAll('.bcard').forEach(x => x.classList.add('vu')), 1200);
     })
