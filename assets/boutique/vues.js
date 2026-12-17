@@ -185,6 +185,11 @@ const specsTel = (p, o) => {
 };
 const texteTel = (p, o) => p.bio || `Le ${p.m} ${p.n} ${o.etat === 'neuf' ? 'neuf' : 'reconditionné'}, en ${o.cap} Go, ${o.etat === 'neuf' ? 'dans son emballage d’origine' : 'contrôlé à l’atelier de Tubize avant l’envoi'}.`;
 
+/* Carnet de contrôle : ce qui est vérifié sur chaque reconditionné (texte fixe, aucune donnée externe) */
+export function carnet() {
+  const L = [['Écran et tactile', 'Contrôlé'], ['Appareils photo, micros, haut-parleurs', 'Contrôlé'], ['Wi-Fi, Bluetooth, réseau, recharge', 'Contrôlé'], ['Batterie', '80 % minimum'], ['Données et comptes', 'Effacés']];
+  return `<section class="bq-carnet"><div><p class="bq-k">Le carnet de contrôle</p><h2>Un reconditionné ne part pas sans être passé sur l’établi.</h2><p>Chaque reconditionné est vérifié à Tubize avant l’envoi, puis garanti 1 an.</p></div><ul>${L.map(([t, v]) => `<li><span>${t}</span><b>${I.ok}${v}</b></li>`).join('')}</ul></section>`;
+}
 export function ficheTel(p, P, ctx) {
   const { o, E, C, oe, oc } = offreP(p, P);
   const neuf = o.etat === 'neuf', e = ETAT[o.etat];
@@ -209,11 +214,11 @@ export function ficheTel(p, P, ctx) {
     ${p.pitch ? `<p class="fx-pitch" data-l="1">${esc(p.pitch)}</p>` : ''}
     <div class="fx-prix"><b>${eur0(o.prix)}</b><span>${o.cap} Go · ${esc(o.col)} · ${neuf ? 'neuf' : 'reconditionné'}</span></div>
     <p class="fx-dispo ${!neuf && o.st <= 1 ? 'w' : ''}" data-l="1"><i></i>${!neuf && o.st <= 1 ? 'Dernière pièce dans cette version' : 'En stock'} · ${esc(ctx.DELAI)}</p>
-    <div class="fx-opt"><p class="fx-lab">État</p><div class="fx-choix">${['neuf', 'reco'].filter(x => E.includes(x)).map(x => `<button type="button" class="fx-ch ${P.etat === x ? 'on' : ''}" onclick="setP('etat','${x}')" aria-pressed="${P.etat === x}"><b>${x === 'neuf' ? 'Neuf' : 'Reconditionné'}</b><small>${x === 'neuf' ? 'Garantie 2 ans' : 'Grade A · garantie 1 an'}</small><em>${E.length > 1 ? 'dès ' : ''}${eur0(minE(x))}</em></button>`).join('')}</div>
+    <div class="fx-opt"><p class="fx-lab"><span class="fx-n">1</span>État</p><div class="fx-choix">${['neuf', 'reco'].filter(x => E.includes(x)).map(x => `<button type="button" class="fx-ch ${P.etat === x ? 'on' : ''}" onclick="setP('etat','${x}')" aria-pressed="${P.etat === x}"><b>${x === 'neuf' ? 'Neuf' : 'Reconditionné'}</b><small>${x === 'neuf' ? 'Garantie 2 ans' : 'Grade A · garantie 1 an'}</small><em>${E.length > 1 ? 'dès ' : ''}${eur0(minE(x))}</em></button>`).join('')}</div>
      <p class="fx-note" data-l="1">${e[1]}${neuf ? '' : ' Batterie : 80 % de capacité minimum.'}</p></div>
-    <div class="fx-opt"><p class="fx-lab">Stockage</p><div class="fx-choix">${C.map(cp => `<button type="button" class="fx-ch ${P.cap === cp ? 'on' : ''}" onclick="setP('cap',${cp})" aria-pressed="${P.cap === cp}"><b>${cp} Go</b><em>${oe.filter(x => x.cap === cp).length > 1 && new Set(oe.filter(x => x.cap === cp).map(x => x.prix)).size > 1 ? 'dès ' : ''}${eur0(minC(cp))}</em></button>`).join('')}</div></div>
-    <div class="fx-opt"><p class="fx-lab">Couleur · <span>${esc(o.col)}</span></p><div class="fx-coul">${oc.map((x, i) => `<button type="button" class="fx-sw ${P.col === x.col ? 'on' : ''}" onclick="setCol(${i})" aria-pressed="${P.col === x.col}"><i style="background:${esc(x.hex)}"></i><span>${esc(x.col)}</span></button>`).join('')}</div>${oe.length > oc.length ? '<p class="fx-note">D’autres couleurs existent dans une autre capacité.</p>' : ''}</div>
-    <div class="fx-equipe"><p class="fx-lab">Recommandé avec ce smartphone</p>
+    <div class="fx-opt"><p class="fx-lab"><span class="fx-n">2</span>Stockage</p><div class="fx-choix">${C.map(cp => `<button type="button" class="fx-ch ${P.cap === cp ? 'on' : ''}" onclick="setP('cap',${cp})" aria-pressed="${P.cap === cp}"><b>${cp} Go</b><em>${oe.filter(x => x.cap === cp).length > 1 && new Set(oe.filter(x => x.cap === cp).map(x => x.prix)).size > 1 ? 'dès ' : ''}${eur0(minC(cp))}</em></button>`).join('')}</div></div>
+    <div class="fx-opt"><p class="fx-lab"><span class="fx-n">3</span>Couleur · <span>${esc(o.col)}</span></p><div class="fx-coul">${oc.map((x, i) => `<button type="button" class="fx-sw ${P.col === x.col ? 'on' : ''}" onclick="setCol(${i})" aria-pressed="${P.col === x.col}"><i style="background:${esc(x.hex)}"></i><span>${esc(x.col)}</span></button>`).join('')}</div>${oe.length > oc.length ? '<p class="fx-note">D’autres couleurs existent dans une autre capacité.</p>' : ''}</div>
+    <div class="fx-equipe"><p class="fx-lab"><span class="fx-n">4</span>Équipez-le dès le premier jour</p>
      ${eq('prot', HYD, 'Protection d’écran hydrogel posée', `Découpée sur mesure pour ${de(p.n)}${esc(p.n)}, posée avant l’envoi, sans bulle.`, ctx.PROT)}
      ${k ? eq('coque', im(k.img), esc('Coque ' + (infoAcc(k).type || 'de protection') + (infoAcc(k).col ? ' · ' + infoAcc(k).col : '')), coques.length > 1 ? `<a href="${urlAcc(ctx.AC, k)}">Voir les ${coques.length} coques pour ${esc(p.n)}</a>` : 'Ajustée au millimètre pour ' + esc(p.n) + '.', k.p) : ''}
      ${c ? eq('ch', im(c.img), esc(c.n), 'Le chargeur n’est pas fourni avec le smartphone.', c.p) : ''}
@@ -228,6 +233,7 @@ export function ficheTel(p, P, ctx) {
     <div class="fx-boite"><p class="fx-lab">${I.box} Dans la boîte</p><p data-l="1">${neuf ? 'Le contenu d’origine du fabricant. Chargeur secteur non fourni.' : 'Le smartphone, réinitialisé, et un câble USB-C. Chargeur secteur non fourni.'}</p></div></div>
    <div><h2>Caractéristiques</h2><table class="specs">${specsTel(p, o).map(s => `<tr><th>${esc(s[0])}</th><td>${esc(s[1])}</td></tr>`).join('')}</table></div>
   </section>
+  ${neuf ? '' : carnet()}
   <section class="fx-sec acc">
    ${neuf ? '' : `<details><summary>Reconditionné : ce qui est contrôlé</summary><ul><li>Écran et tactile</li><li>Appareils photo avant et arrière, micros, haut-parleurs</li><li>Wi-Fi, Bluetooth, réseau, recharge</li><li>Batterie : 80 % de capacité minimum</li><li>Données effacées, aucun compte ${p.m === 'Apple' ? 'iCloud' : 'Google ou Samsung'} lié</li></ul></details>`}
    <details><summary>Livraison</summary><p data-l="1">${o.prix >= ctx.GRAT ? 'Livraison offerte via bpost en Belgique, à domicile ou en point relais.' : `Livraison via bpost en Belgique, à domicile (${eur(ctx.LIVR.dom.p)}) ou en point relais (${eur(ctx.LIVR.pt.p)}), offerte dès ${eur0(ctx.GRAT)} d’achat.`}<br>${esc(ctx.DELAI)}, avec un numéro de suivi envoyé par e-mail.<br>Ou remise en main propre avec transfert de vos données (${eur0(ctx.LIVR.main.p)}) en Brabant wallon, à Charleroi, Namur et Bruxelles.</p></details>

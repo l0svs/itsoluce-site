@@ -6,7 +6,7 @@
    (commande et paiement Mollie, rétractation, comptes).
    ═══════════════════════════════════════════════════════════ */
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
-import { esc, eur, eur0, norm, I, HYD, CAB, im, ETAT, minPh, preparer, groupes, urlTel, urlAcc, coquesPour, carteTel, carteGroupe, nav as navHtml, offreP, ficheTel, ficheAcc } from './vues.js?v=20261217'
+import { esc, eur, eur0, norm, I, HYD, CAB, im, ETAT, minPh, preparer, groupes, urlTel, urlAcc, coquesPour, carteTel, carteGroupe, nav as navHtml, offreP, ficheTel, ficheAcc, carnet } from './vues.js?v=20261217c'
 const SB='https://esltsiutcjcwdbhkkvms.supabase.co';
 const SK='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVzbHRzaXV0Y2pjd2RiaGtrdm1zIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODE3NjM2OTEsImV4cCI6MjA5NzMzOTY5MX0.Sl2cdnqEr7VSBeq1wwMBpfQW9yBB0IG9RkOiZi9GXvo';
 const FN=SB+'/functions/v1/boutique';
@@ -214,7 +214,8 @@ const chargement=()=>nav()+`<main class="page"><div class="charge" role="status"
 /* Rayons : l'onglet actif est dans l'adresse (#/?cat=…) pour que le retour arrière et le partage fonctionnent. */
 const RAYONS=[['tout','Tout'],['phones','Smartphones'],['coques','Coques'],['charge','Chargeurs et câbles'],['montres','Montres']];
 const dansRayon=(g,r)=>r==='charge'?g.cat==='chargeurs'||g.cat==='cables':g.cat===r;
-let F={marque:'Toutes',etat:'tous',tri:'pop',q:''};
+let F={marque:'Toutes',etat:'tous',tri:'pop',q:'',bud:''};
+const BUD={petit:[0,250,'Moins de 250 €','Le fiable du quotidien'],moyen:[250,600,'250 à 600 €','Le meilleur rapport qualité-prix'],haut:[600,1e9,'Plus de 600 €','Le haut de gamme']};
 const ENGS=()=>`<ul class="bq-eng"><li>${I.shield}<span><b>Garantie 1 à 2 ans</b><small>1 an sur le reconditionné, 2 ans sur le neuf</small></span></li><li>${I.bat}<span><b>Batterie 80 % minimum</b><small>Sur chaque reconditionné, contrôlée à Tubize</small></span></li><li>${I.truck}<span><b>Livraison offerte dès ${eur0(GRAT)}</b><small>bpost, avec suivi · ou remise en main propre</small></span></li><li>${I.back}<span><b>14 jours pour changer d’avis</b><small>Rétractation sans justification</small></span></li></ul>`;
 function vBoutique(q={}){
   if(CAT_ERR)return nav()+`<main class="page"><div class="wr"><div class="merci"><h1>La boutique est momentanément indisponible</h1><p>Réessayez dans quelques minutes, ou appelez-moi au +32 474 05 66 59.</p></div></div></main>`;
@@ -224,7 +225,7 @@ function vBoutique(q={}){
   const cat=ray.some(r=>r[0]===q.cat)?q.cat:'tout',tout=cat==='tout';
   /* smartphones : filtres état, marque, tri */
   const marques=['Toutes',...new Set(PH.map(p=>p.m))];if(!marques.includes(F.marque))F.marque='Toutes';
-  let ph=PH.filter(p=>(!rech||norm(p.m+' '+p.n).includes(rech))&&(F.marque==='Toutes'||p.m===F.marque)&&(F.etat==='tous'||p.of.some(o=>o.etat===F.etat)));
+  let ph=PH.filter(p=>(!rech||norm(p.m+' '+p.n).includes(rech))&&(F.marque==='Toutes'||p.m===F.marque)&&(F.etat==='tous'||p.of.some(o=>o.etat===F.etat))&&(!BUD[F.bud]||minPh(p)>=BUD[F.bud][0]&&minPh(p)<BUD[F.bud][1]));
   if(F.tri==='asc')ph=[...ph].sort((a,b)=>minPh(a)-minPh(b));
   if(F.tri==='desc')ph=[...ph].sort((a,b)=>minPh(b)-minPh(a));
   const filtresPh=`<div class="bq-filtres"><div class="segc" role="group" aria-label="État">${[['tous','Tous'],['neuf','Neufs'],['reco','Reconditionnés']].map(e=>`<button type="button" class="${F.etat===e[0]?'on':''}" aria-pressed="${F.etat===e[0]}" onclick="filtre('etat','${e[0]}')">${e[1]}</button>`).join('')}</div>
@@ -244,14 +245,19 @@ function vBoutique(q={}){
     const lim=tout&&!rech?8:999;
     sections.push(`<section class="bq-sec">${tete(k,titre,sous,gs.length,lim)}${gs.length?`<div class="bq-g">${gs.slice(0,lim).map(carteGroupe).join('')}</div>`:'<p class="bq-vide">Aucun article pour cette recherche.</p>'}${k==='coques'?'<p class="bq-aide">Votre modèle n’est pas dans la liste ? <a href="/#contact">Écrivez-moi</a> : je vérifie s’il existe une coque pour lui.</p>':''}</section>`);
   }
+  /* entrées par budget : exemples tirés du catalogue réel, jamais inventés */
+  const budgets=(cat==='tout'||cat==='phones')&&PH.length?`<div class="bq-bud" role="group" aria-label="Budget">${Object.entries(BUD).map(([k,b])=>{const ex=PH.filter(p=>minPh(p)>=b[0]&&minPh(p)<b[1]);if(!ex.length)return '';return `<button type="button" class="${F.bud===k?'on':''}" aria-pressed="${F.bud===k}" onclick="filtre('bud',F.bud==='${k}'?'':'${k}')"><small>${b[2]}</small><b>${b[3]}</b><span>${ex.slice(0,3).map(p=>esc(p.n)).join(', ')}</span></button>`}).join('')}</div>`:'';
+  const filtrant=F.bud||F.etat!=='tous'||F.marque!=='Toutes'||F.q;
   return nav()+`<main class="page bq"><div class="wr">
-  <header class="bq-tete"><h1>Boutique</h1><p>Smartphones neufs et reconditionnés, contrôlés à l’atelier de Tubize, et les accessoires qui vont avec.</p>${ENGS()}</header>
+  <header class="bq-tete"><p class="bq-k">La boutique IT Soluce</p><h1>Trouvez le bon téléphone, sans vous tromper.</h1><p>Smartphones neufs et reconditionnés, contrôlés à l’atelier de Tubize, et les accessoires qui vont avec.</p>${budgets}${filtrant?`<button type="button" class="bq-raz" onclick="razF()">Effacer les filtres</button>`:''}${ENGS()}</header>
   <div class="bq-barre"><nav class="bq-onglets" aria-label="Rayons">${ray.map(([k,t])=>`<a href="#/?cat=${k}" class="${cat===k?'on':''}" ${cat===k?'aria-current="page"':''}>${t}</a>`).join('')}</nav>
    <label class="bq-rch">${I.search}<input id="rch" type="search" value="${esc(F.q)}" placeholder="Rechercher un modèle, un accessoire…" oninput="chercher(this.value)" aria-label="Rechercher dans la boutique"></label></div>
   <div id="res">${sections.join('')||`<p class="bq-vide">Aucun résultat pour « ${esc(F.q)} ».<br>Cherchez un autre modèle, ou <a href="/#contact">écrivez-moi</a> : je peux vous le trouver.</p>`}</div>
+  ${cat==='tout'||cat==='phones'?carnet():''}
   </div></main>`;
 }
 window.F=F;
+window.razF=function(){Object.assign(F,{marque:'Toutes',etat:'tous',tri:'pop',q:'',bud:''});rendre(true)};
 window.filtre=function(k,v){F[k]=v;rendre(true)};
 let rchT=null;
 window.chercher=function(v){F.q=String(v).slice(0,60);clearTimeout(rchT);rchT=setTimeout(()=>{const el=$('#rch'),pos=el?el.selectionStart:0;rendre(true);const n=$('#rch');if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch(e){}}},180)};
