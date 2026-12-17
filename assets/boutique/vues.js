@@ -49,7 +49,9 @@ export const I = {
 };
 export const HYD = '<svg width="60%" height="60%" viewBox="0 0 64 64" fill="none"><rect x="17" y="4" width="30" height="56" rx="7" stroke="#1d1d1f" stroke-width="2.4"/><rect x="21" y="8" width="22" height="48" rx="4" fill="#cfe3f4"/><path d="M24 20l10-8M24 30l16-13M26 40l14-12" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>';
 export const CAB = '<svg width="62%" height="62%" viewBox="0 0 64 64" fill="none" stroke="#1d1d1f" stroke-width="2.4" stroke-linecap="round"><rect x="8" y="6" width="10" height="14" rx="2.5"/><rect x="46" y="44" width="10" height="14" rx="2.5"/><path d="M11 6V2M15 6V2M49 58v4M53 58v4"/><path d="M13 20v8c0 14 38 2 38 16"/></svg>';
-export const im = (src, cl, alt, eager) => urlOk(src) ? `<img class="pi ${cl || ''}" src="${esc(src)}" alt="${esc(alt || '')}"${eager ? ' fetchpriority="high"' : ' loading="lazy"'} decoding="async">` : '';
+/* sans photo (ou photo qui ne charge pas) : encart neutre « Photo à venir » à la place d'un trou */
+const SANS = '<span class="pi-sans" role="img" aria-label="Photo à venir"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M10.5 5h3"/></svg><small>Photo à venir</small></span>';
+export const im = (src, cl, alt, eager) => urlOk(src) ? `<img class="pi ${cl || ''}" src="${esc(src)}" alt="${esc(alt || '')}"${eager ? ' fetchpriority="high"' : ' loading="lazy"'} decoding="async" onerror="this.outerHTML=this.dataset.s" data-s="${esc(SANS)}">` : SANS;
 
 /* ── Référentiels ── */
 export const ETAT = { reco: ['Reconditionné, très bon état', 'Grade A : l’appareil a déjà servi. De légères traces d’usage peuvent être présentes sur l’écran ou la coque.'], neuf: ['Neuf', 'Appareil neuf, dans son emballage d’origine.'] };
@@ -67,11 +69,13 @@ const de = n => /^[AEIOUYaeiouy]/.test(n) ? 'l’' : 'le ';
 /* Les identifiants vont dans des attributs onclick et les couleurs dans des styles :
    seules les valeurs au format attendu sont gardées (défense en profondeur, en plus de esc). */
 const idOk = v => typeof v === 'string' && /^[\w-]{1,64}$/.test(v);
+const avecMarque = (m, n) => m && !norm(n).startsWith(norm(m)) ? m + ' ' + n : n;
 const hexOk = v => typeof v === 'string' && /^#[0-9a-f]{3,8}$/i.test(v) ? v : '#e5e5ea';
 const prixOk = v => Number.isFinite(Number(v)) && Number(v) > 0;
 export function preparer(data) {
   const par = data && data.parametres || {};
-  const PH = (data && data.PH || []).filter(m => idOk(m.id)).map(m => Object.assign({}, m, {
+  /* Samsung : toujours « Samsung Galaxy … », jamais « Galaxy … » seul */
+  const PH = (data && data.PH || []).filter(m => idOk(m.id)).map(m => Object.assign({}, m, m.m === 'Samsung' ? { n: avecMarque('Samsung', m.n) } : {}, {
     of: (m.of || []).filter(o => o.st > 0 && idOk(o.pid) && prixOk(o.prix)).map(o => Object.assign({}, o, { hex: hexOk(o.hex), img: o.img || m.img, prix: Number(o.prix), gal: Array.isArray(o.gal) ? o.gal.filter(urlOk) : [] }))
   })).filter(m => m.of.length);
   const AC = (data && data.AC || []).filter(a => a.st > 0 && idOk(a.id) && prixOk(a.p)).map(a => Object.assign({}, a, { p: Number(a.p), gal: Array.isArray(a.gal) ? a.gal.filter(urlOk) : [] }));
@@ -98,7 +102,6 @@ export function infoAcc(a) {
   return out;
 }
 /* marque + nom, sans répéter la marque quand le nom la contient déjà (« Xiaomi 17 Ultra ») */
-const avecMarque = (m, n) => m && !norm(n).startsWith(norm(m)) ? m + ' ' + n : n;
 export const cleGroupe = a => a.cat === 'coques' ? 'Coques ' + a.pour : avecMarque(a.mk, infoAcc(a).base);
 export function groupes(AC) {
   const G = new Map();

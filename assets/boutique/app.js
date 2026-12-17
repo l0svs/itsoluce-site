@@ -6,7 +6,7 @@
    (commande et paiement Mollie, rétractation, comptes).
    ═══════════════════════════════════════════════════════════ */
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
-import { esc, eur, eur0, norm, I, HYD, CAB, im, ETAT, minPh, preparer, groupes, urlTel, urlAcc, coquesPour, carteTel, carteGroupe, nav as navHtml, offreP, ficheTel, ficheAcc, carnet } from './vues.js?v=20261217c'
+import { esc, eur, eur0, norm, I, HYD, CAB, im, ETAT, minPh, preparer, groupes, urlTel, urlAcc, coquesPour, carteTel, carteGroupe, nav as navHtml, offreP, ficheTel, ficheAcc, carnet } from './vues.js?v=20261217d'
 const SB='https://esltsiutcjcwdbhkkvms.supabase.co';
 const SK='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVzbHRzaXV0Y2pjd2RiaGtrdm1zIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODE3NjM2OTEsImV4cCI6MjA5NzMzOTY5MX0.Sl2cdnqEr7VSBeq1wwMBpfQW9yBB0IG9RkOiZi9GXvo';
 const FN=SB+'/functions/v1/boutique';
@@ -245,11 +245,9 @@ function vBoutique(q={}){
     const lim=tout&&!rech?8:999;
     sections.push(`<section class="bq-sec">${tete(k,titre,sous,gs.length,lim)}${gs.length?`<div class="bq-g">${gs.slice(0,lim).map(carteGroupe).join('')}</div>`:'<p class="bq-vide">Aucun article pour cette recherche.</p>'}${k==='coques'?'<p class="bq-aide">Votre modèle n’est pas dans la liste ? <a href="/#contact">Écrivez-moi</a> : je vérifie s’il existe une coque pour lui.</p>':''}</section>`);
   }
-  /* entrées par budget : exemples tirés du catalogue réel, jamais inventés */
-  const budgets=(cat==='tout'||cat==='phones')&&PH.length?`<div class="bq-bud" role="group" aria-label="Budget">${Object.entries(BUD).map(([k,b])=>{const ex=PH.filter(p=>minPh(p)>=b[0]&&minPh(p)<b[1]);if(!ex.length)return '';return `<button type="button" class="${F.bud===k?'on':''}" aria-pressed="${F.bud===k}" onclick="filtre('bud',F.bud==='${k}'?'':'${k}')"><small>${b[2]}</small><b>${b[3]}</b><span>${ex.slice(0,3).map(p=>esc(p.n)).join(', ')}</span></button>`}).join('')}</div>`:'';
   const filtrant=F.bud||F.etat!=='tous'||F.marque!=='Toutes'||F.q;
   return nav()+`<main class="page bq"><div class="wr">
-  <header class="bq-tete"><p class="bq-k">La boutique IT Soluce</p><h1>Trouvez le bon téléphone, sans vous tromper.</h1><p>Smartphones neufs et reconditionnés, contrôlés à l’atelier de Tubize, et les accessoires qui vont avec.</p>${budgets}${filtrant?`<button type="button" class="bq-raz" onclick="razF()">Effacer les filtres</button>`:''}${ENGS()}</header>
+  <header class="bq-tete"><h1>Trouvez le bon téléphone, sans vous tromper.</h1><p>Smartphones neufs et reconditionnés, contrôlés à l’atelier de Tubize, et les accessoires qui vont avec.</p>${filtrant?`<button type="button" class="bq-raz" onclick="razF()">Effacer les filtres</button>`:''}${ENGS()}</header>
   <div class="bq-barre"><nav class="bq-onglets" aria-label="Rayons">${ray.map(([k,t])=>`<a href="#/?cat=${k}" class="${cat===k?'on':''}" ${cat===k?'aria-current="page"':''}>${t}</a>`).join('')}</nav>
    <label class="bq-rch">${I.search}<input id="rch" type="search" value="${esc(F.q)}" placeholder="Rechercher un modèle, un accessoire…" oninput="chercher(this.value)" aria-label="Rechercher dans la boutique"></label></div>
   <div id="res">${sections.join('')||`<p class="bq-vide">Aucun résultat pour « ${esc(F.q)} ».<br>Cherchez un autre modèle, ou <a href="/#contact">écrivez-moi</a> : je peux vous le trouver.</p>`}</div>
@@ -924,6 +922,8 @@ window.lignes=lignes;
 function rendre(garder){
   const {parts,q}=parse();const r=parts[0]||'';let html;
   const y=window.scrollY;
+  /* re-rendu (choix d'option, ajout au panier) : pas de nouvelle animation d'entrée */
+  $('#app').classList.toggle('rerendu',!!garder);
   if(/^#[ti]=/.test(location.hash)){$('#app').innerHTML=chargement();return}
   if(FICHE&&r){location.replace('/'+pageDe('#/'+r)+'.html'+location.hash);return}
   if(pageDe('#/'+r)!==PAGE&&r!==''){location.replace('/'+pageDe('#/'+r)+'.html'+location.hash);return}
