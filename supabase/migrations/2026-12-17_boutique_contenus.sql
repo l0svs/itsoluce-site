@@ -82,42 +82,42 @@ update public.boutique_modeles set
 where id = 'galaxy-a56-5g';
 
 -- ── 2. Modèles récents : texte de positionnement, caractéristiques à compléter ──
-update public.boutique_modeles set specs = null,
+update public.boutique_modeles set specs = '{}'::jsonb,
   pitch = 'La version accessible de la série Galaxy S, en neuf.',
   bio = 'La gamme FE (« Fan Edition ») reprend l’esprit de la série Galaxy S, son écran AMOLED et ses fonctions Galaxy AI, à un prix plus doux. Neuf, livré avec la garantie IT Soluce de 2 ans.'
 where id = 'galaxy-s26-fe';
 
-update public.boutique_modeles set specs = null,
+update public.boutique_modeles set specs = '{}'::jsonb,
   pitch = 'Le smartphone pliable à clapet qui tient dans la poche.',
   bio = 'Le Galaxy Z Flip se replie en deux pour glisser dans n’importe quelle poche, et son écran extérieur affiche notifications, heure et aperçu photo sans l’ouvrir. Posé à moitié plié, il devient son propre trépied pour les selfies et les appels vidéo. Neuf, avec la garantie de 2 ans.'
 where id = 'galaxy-z-flip8';
 
-update public.boutique_modeles set specs = null,
+update public.boutique_modeles set specs = '{}'::jsonb,
   pitch = 'Un Galaxy simple et fiable, au meilleur prix.',
   bio = 'La série Galaxy A1x est l’entrée de gamme Samsung : un grand écran pour les vidéos et les réseaux sociaux, une bonne autonomie et l’interface Samsung complète. Parfait comme premier smartphone ou pour un usage quotidien sans fioritures. Neuf, avec la garantie de 2 ans.'
 where id in ('galaxy-a17-4g', 'galaxy-a17-5g', 'galaxy-a18-4g');
 
-update public.boutique_modeles set specs = null,
+update public.boutique_modeles set specs = '{}'::jsonb,
   pitch = 'L’essentiel du smartphone, à tout petit prix.',
   bio = 'Les Redmi A sont pensés pour aller à l’essentiel : appels, messages, réseaux sociaux et vidéos sur un grand écran, avec une interface simple à prendre en main. Une solution économique pour un premier téléphone ou un téléphone de secours. Neuf, avec la garantie de 2 ans.'
 where id = 'redmi-a7-pro-4g';
 
-update public.boutique_modeles set specs = null,
+update public.boutique_modeles set specs = '{}'::jsonb,
   pitch = 'Un grand écran et une grosse autonomie pour un budget serré.',
   bio = 'Les Redmi de Xiaomi offrent un rapport équipement/prix difficile à battre : grand écran, batterie endurante et appareil photo correct pour le quotidien. Neuf, livré avec la garantie IT Soluce de 2 ans.'
 where id in ('redmi-15c', 'redmi-17-4g', 'redmi-17-5g');
 
-update public.boutique_modeles set specs = null,
+update public.boutique_modeles set specs = '{}'::jsonb,
   pitch = 'Le milieu de gamme Xiaomi : bel écran et appareil photo soigné.',
   bio = 'La série Redmi Note est le best-seller de Xiaomi : un écran de qualité, un appareil photo à haute définition et une autonomie confortable, pour un prix raisonnable. Neuf, avec la garantie de 2 ans.'
 where id = 'redmi-note-17-4g';
 
-update public.boutique_modeles set specs = null,
+update public.boutique_modeles set specs = '{}'::jsonb,
   pitch = 'Des performances de haut de gamme à prix contenu.',
   bio = 'Les Poco F misent tout sur la puissance : un processeur haut de gamme pour les jeux et les applications exigeantes, un écran fluide et une recharge rapide, à un prix nettement inférieur aux modèles phares. Neuf, avec la garantie de 2 ans.'
 where id in ('poco-f8-ultra', 'poco-f9-pro');
 
-update public.boutique_modeles set specs = null,
+update public.boutique_modeles set specs = '{}'::jsonb,
   pitch = 'Le smartphone photo phare de Xiaomi.',
   bio = 'La gamme Ultra est la vitrine de Xiaomi : un module photo haut de gamme, plusieurs focales pour cadrer de près comme de loin, un écran haut de gamme et des performances de premier ordre. Neuf, avec la garantie de 2 ans.'
 where id = 'xiaomi-17-ultra';
