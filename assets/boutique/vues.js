@@ -127,7 +127,7 @@ export const coquesPour = (AC, p) => AC.filter(a => a.cat === 'coques' && (norm(
 export function carteTel(p, i) {
   const neuf = etatsDe(p).includes('neuf'), reco = etatsDe(p).includes('reco'), s = totStock(p);
   const cols = [...new Map(p.of.map(o => [o.col, o.hex])).entries()];
-  const badge = reco && !neuf && s <= 2 ? `<span class="bq-badge w">Plus que ${s}</span>` : neuf && !reco ? '<span class="bq-badge n">Neuf</span>' : reco && !neuf ? '<span class="bq-badge">Reconditionné</span>' : '<span class="bq-badge">Neuf ou reconditionné</span>';
+  const badge = reco && !neuf && s <= 2 ? `<span class="bq-badge w">Plus que ${s}</span>` : neuf && !reco ? '<span class="bq-badge">Neuf</span>' : reco && !neuf ? '<span class="bq-badge n">Reconditionné</span>' : '<span class="bq-badge">Neuf ou reconditionné</span>';
   const plusieurs = new Set(p.of.map(o => o.prix)).size > 1;
   return `<a class="bq-c" href="${urlTel(p)}" style="--i:${Math.min(i || 0, 12)}"><div class="bq-im">${badge}${im(p.img, '', p.m + ' ' + p.n)}</div>
     <div class="bq-tx"><span class="bq-mk">${esc(p.m)} · ${etatTxt(p).toLowerCase()}</span><b class="bq-nm">${esc(p.n)}</b><span class="bq-dt">${capsTxt(p)}</span>
@@ -157,9 +157,9 @@ export function nav(user) {
   <button class="nav-burger" onclick="menuMob(true)" aria-label="Menu">${I.burger}</button></div></div></header>`;
 }
 const fil = items => `<nav class="fil" aria-label="Fil d’Ariane"><a href="/boutique.html">Boutique</a>${items.map(([t, h]) => `<i>/</i>${h ? `<a href="${h}">${esc(t)}</a>` : `<span aria-current="page">${esc(t)}</span>`}`).join('')}</nav>`;
-const engagements = (neuf, ctx) => `<ul class="fx-eng">
+const engagements = (neuf, ctx, prix) => `<ul class="fx-eng">
   <li>${I.shield}<span><b>Garantie ${neuf ? GAR.neuf : GAR.reco}</b>Réparation ou remplacement sans frais</span></li>
-  <li>${I.truck}<span><b>Livraison bpost</b>Offerte dès ${eur0(ctx.GRAT)} · suivi par e-mail</span></li>
+  <li>${I.truck}<span>${prix >= ctx.GRAT ? '<b>Livraison offerte</b>À domicile ou en point relais · suivi par e-mail' : `<b>Livraison bpost</b>Offerte dès ${eur0(ctx.GRAT)} d’achat · suivi par e-mail`}</span></li>
   <li>${I.back}<span><b>14 jours pour changer d’avis</b>Rétractation sans justification</span></li></ul>`;
 
 /* ── Galerie : photos de la couleur exacte quand elles existent, sinon mention honnête ── */
@@ -219,7 +219,7 @@ export function ficheTel(p, P, ctx) {
      ${c ? eq('ch', im(c.img), esc(c.n), 'Le chargeur n’est pas fourni avec le smartphone.', c.p) : ''}
     </div>
     <div class="fx-cta"><button type="button" class="btn l" onclick="ajoutPhone()">Ajouter au panier · ${eur(total)}</button></div>
-    ${engagements(neuf, ctx)}
+    ${engagements(neuf, ctx, o.prix)}
    </div>
   </div>
   <section class="fx-sec fx-desc">
@@ -230,7 +230,7 @@ export function ficheTel(p, P, ctx) {
   </section>
   <section class="fx-sec acc">
    ${neuf ? '' : `<details><summary>Reconditionné : ce qui est contrôlé</summary><ul><li>Écran et tactile</li><li>Appareils photo avant et arrière, micros, haut-parleurs</li><li>Wi-Fi, Bluetooth, réseau, recharge</li><li>Batterie : 80 % de capacité minimum</li><li>Données effacées, aucun compte ${p.m === 'Apple' ? 'iCloud' : 'Google ou Samsung'} lié</li></ul></details>`}
-   <details><summary>Livraison</summary><p data-l="1">Livraison via bpost en Belgique, à domicile (${eur(ctx.LIVR.dom.p)}) ou en point relais (${eur(ctx.LIVR.pt.p)}), offerte dès ${eur0(ctx.GRAT)} d’achat.<br>${esc(ctx.DELAI)}, avec un numéro de suivi envoyé par e-mail.<br>Ou remise en main propre avec transfert de vos données (${eur0(ctx.LIVR.main.p)}) en Brabant wallon, à Charleroi, Namur et Bruxelles.</p></details>
+   <details><summary>Livraison</summary><p data-l="1">${o.prix >= ctx.GRAT ? 'Livraison offerte via bpost en Belgique, à domicile ou en point relais.' : `Livraison via bpost en Belgique, à domicile (${eur(ctx.LIVR.dom.p)}) ou en point relais (${eur(ctx.LIVR.pt.p)}), offerte dès ${eur0(ctx.GRAT)} d’achat.`}<br>${esc(ctx.DELAI)}, avec un numéro de suivi envoyé par e-mail.<br>Ou remise en main propre avec transfert de vos données (${eur0(ctx.LIVR.main.p)}) en Brabant wallon, à Charleroi, Namur et Bruxelles.</p></details>
    <details><summary>Retours et garantie</summary><p data-l="1">Vous avez 14 jours après réception pour vous rétracter, sans justification. Les frais de renvoi sont à votre charge.<br>La protection d’écran posée et le transfert de données, une fois réalisés à votre demande, ne sont pas remboursables.<br>${neuf ? 'Garantie légale de conformité de deux ans.' : 'Garantie légale de conformité d’un an : ce smartphone est un bien d’occasion (reconditionné).'}<br><a href="javascript:legal('cgv')">Conditions générales de vente</a></p></details>
   </section>
   ${aussi.length ? `<section class="fx-sec"><h2>Vous aimerez aussi</h2><div class="bq-g">${aussi.map(carteTel).join('')}</div></section>` : ''}
@@ -267,7 +267,7 @@ export function ficheAcc(g, A, ctx) {
     ${f.pf.length ? `<ul class="fx-pf">${f.pf.map(t => `<li>${I.ok}<span>${esc(t)}</span></li>`).join('')}</ul>` : ''}
     ${tel ? `<a class="fx-lien" href="${urlTel(tel)}">${im(tel.img)}<span><b>${esc(tel.n)}</b>Disponible dans la boutique · dès ${eur0(minPh(tel))}</span>${I.chev}</a>` : ''}
     <div class="fx-cta"><button type="button" class="btn l" onclick="ajoutAcc('${esc(a.id)}')">Ajouter au panier · ${eur(a.p)}</button></div>
-    ${engagements(!reco, ctx)}
+    ${engagements(!reco, ctx, a.p)}
    </div>
   </div>
   <section class="fx-sec fx-desc">
@@ -276,7 +276,7 @@ export function ficheAcc(g, A, ctx) {
   </section>
   ${assortis.length ? `<section class="fx-sec"><h2>À associer</h2><div class="bq-g">${assortis.map(x => groupeDe(ctx.AC, x.id)).filter(Boolean).map(carteGroupe).join('')}</div></section>` : ''}
   <section class="fx-sec acc">
-   <details><summary>Livraison</summary><p data-l="1">Livraison via bpost en Belgique : ${eur(ctx.LIVACC)} à domicile, offerte dès ${eur0(ctx.GRAT)} d’achat.<br>${esc(ctx.DELAI)}, avec un numéro de suivi envoyé par e-mail.</p></details>
+   <details><summary>Livraison</summary><p data-l="1">${a.p >= ctx.GRAT ? 'Livraison offerte via bpost en Belgique.' : `Livraison via bpost en Belgique : ${eur(ctx.LIVACC)} à domicile, offerte dès ${eur0(ctx.GRAT)} d’achat.`}<br>${esc(ctx.DELAI)}, avec un numéro de suivi envoyé par e-mail.</p></details>
    <details><summary>Retours et garantie</summary><p data-l="1">Vous avez 14 jours après réception pour vous rétracter, sans justification. Les frais de renvoi sont à votre charge.<br>Garantie légale de conformité de ${reco ? 'un an : cet article est un bien d’occasion (reconditionné).' : 'deux ans.'}<br><a href="javascript:legal('cgv')">Conditions générales de vente</a></p></details>
   </section>
   ${autres.length ? `<section class="fx-sec"><h2>${cq ? 'Coques pour d’autres modèles' : 'Dans la même catégorie'}</h2><div class="bq-g">${autres.map(carteGroupe).join('')}</div></section>` : ''}

@@ -2542,9 +2542,6 @@ a.irow:hover .irow__ic { background: #0052CC; border-color: #0052CC; color: #fff
 .bcard__prix b{font-size:20px;color:#1d1d1f;font-weight:600;letter-spacing:-.3px}
 .bcard--vide{background:linear-gradient(100deg,#fff 30%,#f0f0f3 50%,#fff 70%);background-size:300% 100%;animation:btqCharge 1.4s linear infinite;min-height:280px}
 @keyframes btqCharge{from{background-position:100% 0}to{background-position:0 0}}
-.btq__rayons{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
-.btq__rayons a{background:#fff;color:#1d1d1f;text-decoration:none;font-size:14px;font-weight:500;padding:9px 16px;border-radius:980px;box-shadow:0 1px 2px rgba(0,0,0,.05);transition:background .2s,color .2s}
-.btq__rayons a:hover{background:#0052CC;color:#fff}
 .btq__plus{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:14px}
 .btq__p{display:flex;align-items:center;gap:12px;background:#fff;border-radius:14px;padding:14px 16px;font-size:13.5px;color:#1d1d1f}
 .btq__p svg{flex-shrink:0;width:22px;height:22px;color:#0052CC;margin:0 8px}
@@ -3414,10 +3411,6 @@ body .hero .hero__icons{animation-delay:.9s}
       <div class="bcard bcard--vide"></div><div class="bcard bcard--vide"></div><div class="bcard bcard--vide"></div><div class="bcard bcard--vide"></div>
     </div>
 
-    <nav class="btq__rayons" aria-label="Rayons de la boutique">
-      <a href="/boutique.html#/?cat=phones">Smartphones</a><a href="/boutique.html#/?cat=coques">Coques de protection</a><a href="/boutique.html#/?cat=charge">Chargeurs et câbles</a><a href="/boutique.html#/?cat=montres">Montres connectées</a>
-    </nav>
-
     <div class="btq__plus reveal-group">
       <div class="btq__p"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg><span>Garantie 1 an<small>2 ans sur les produits neufs</small></span></div>
       <div class="btq__p"><img class="btq__bp" src="img/transport/bpost.svg" alt="bpost" width="48" height="28"><span>Livraison via bpost<small>Offerte dès <b id="btqGrat">50 €</b> d’achat<br>Expédié sous 2 à 3 jours ouvrables</small></span></div>
@@ -4218,7 +4211,7 @@ const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)
     .then(r => r.ok ? r.json() : null).then(p => { const v = p && Number(p.livraison_gratuite_des), e = document.getElementById('btqGrat'); if (e && v > 0) e.textContent = new Intl.NumberFormat('fr-BE').format(v) + ' €'; }).catch(() => {});
   const eur = v => new Intl.NumberFormat('fr-BE', { minimumFractionDigits: Number(v) % 1 ? 2 : 0, maximumFractionDigits: 2 }).format(v);
   const esc = t => String(t ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  const vues = import('/assets/boutique/vues.js?v=20261217').catch(() => null);
+  const vues = import('/assets/boutique/vues.js?v=20261217b').catch(() => null);
   fetch(SB_URL + '/rest/v1/rpc/boutique_catalogue', { method: 'POST', headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY, 'Content-Type': 'application/json' }, body: '{}' })
     .then(r => r.ok ? r.json() : Promise.reject(r.status))
     .then(d => vues.then(V => [d, V]))

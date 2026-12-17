@@ -364,7 +364,7 @@ svg{display:block}
 .radio-l label{flex:1 1 auto;white-space:nowrap;display:flex;align-items:center;gap:8px;border:1px solid var(--ln);border-radius:12px;padding:10px 13px;font-size:14px;cursor:pointer}
 .radio-l label.on{border-color:var(--a);box-shadow:0 0 0 1px var(--a)}
 .f .radio-l input{accent-color:var(--a);width:auto;padding:0;margin:0;flex:none;border:none;box-shadow:none}
-.inclus{font-size:13px;color:var(--ok);font-weight:600}
+.inclus{font-size:13px;color:var(--a);font-weight:600}
 @media(max-width:560px){.lgv{padding:0}.lgb{border-radius:0;min-height:100%;padding:22px 16px 30px}.lgb h2{font-size:22px}.retr{padding:26px 0 50px}.retr h1{font-size:25px}.f input,.f select,.f textarea{font-size:16px}}
 
 /* ── Facture consultable (reprise de l'espace client précédent) ── */
@@ -527,7 +527,7 @@ html.fige,html.fige body{overflow:hidden}
 .bq-im.ac .pi{width:72%;height:72%}
 .bq-c:hover .bq-im{border-color:var(--ln);box-shadow:0 10px 28px rgba(0,0,0,.07)}
 .bq-c:hover .bq-im .pi{transform:translateY(-4px) scale(1.02)}
-.bq-badge{position:absolute;top:10px;left:10px;z-index:1;font-size:11.5px;font-weight:500;background:var(--bg);border-radius:99px;padding:3px 9px;color:var(--t1)}
+.bq-badge{position:absolute;top:10px;left:10px;z-index:1;font-size:11.5px;font-weight:600;background:var(--ad);border-radius:99px;padding:3px 9px;color:var(--a2)}
 .bq-badge.n{background:var(--okd);color:var(--ok)}
 .bq-badge.w{background:var(--wd);color:var(--w)}
 .bq-tx{display:flex;flex-direction:column;padding:12px 2px 0;gap:1px}
@@ -606,7 +606,7 @@ html.fige,html.fige body{overflow:hidden}
 .fx-eng b{display:block;font-size:14px;color:var(--t1);font-weight:600}
 .fx-pf{list-style:none;display:grid;gap:10px;margin-top:18px;padding:16px 18px;background:var(--bg);border-radius:16px}
 .fx-pf li{display:flex;gap:10px;font-size:14px;line-height:1.45;color:#3a3a3c}
-.fx-pf svg{flex-shrink:0;width:18px;height:18px;color:var(--ok);margin-top:1px}
+.fx-pf svg{flex-shrink:0;width:18px;height:18px;color:var(--a);margin-top:1px}
 .fx-lien{display:flex;align-items:center;gap:12px;margin-top:16px;border:1px solid var(--ln2);border-radius:14px;padding:10px 14px 10px 10px;color:var(--t1);font-size:13px;transition:border-color .2s}
 .fx-lien:hover{border-color:var(--t3)}
 .fx-lien .pi{width:48px;height:48px;object-fit:contain}
@@ -636,3 +636,12 @@ html.fige,html.fige body{overflow:hidden}
 }
 @media(max-width:560px){.fx-info h1{font-size:28px}.fx-pitch{font-size:15.5px}.fx-prix b{font-size:27px}.fx-sec h2{font-size:21px}.fx-bio{font-size:15px}.fx-eq{padding:9px 10px}.fx-eq-im{width:44px;height:44px}.fil{font-size:13px}}
 @media(prefers-reduced-motion:reduce){.bq-c{animation:none}.bq-c:hover .bq-im .pi{transform:none}}
+
+/* Animations boutique : apparition des cartes et du panneau d'achat, survol des cartes */
+@keyframes bqUp{from{opacity:0;transform:translateY(18px)}}
+.bq-c{animation:bqUp .6s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--i,0)*45ms);transition:transform .25s,box-shadow .25s}
+.bq-c:hover{transform:translateY(-4px);box-shadow:0 14px 30px rgba(0,40,110,.12)}
+.fx-gal,.fx-info,.fx-sec,.fx-eng li{animation:bqUp .6s cubic-bezier(.2,.7,.2,1) both}
+.fx-info{animation-delay:.08s}.fx-sec{animation-delay:.14s}
+.fx-eq{transition:box-shadow .2s,background .2s}
+@media (prefers-reduced-motion:reduce){.bq-c,.fx-gal,.fx-info,.fx-sec,.fx-eng li{animation:none}.bq-c{transition:none}.bq-c:hover{transform:none}}

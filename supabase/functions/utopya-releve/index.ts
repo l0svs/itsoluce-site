@@ -330,7 +330,7 @@ function galerie(html: string): string[] {
 async function photos(sb: SupabaseClient) {
   const t0 = Date.now();
   const limite = new Date(Date.now() - PHOTOS_AGE_J * 86400e3).toISOString();
-  const { data: prod, error } = await sb.from("boutique_produits").select("id, type, utopya_sku")
+  const { data: prod, error } = await sb.from("boutique_produits").select("id, type, utopya_sku, image")
     .eq("actif", true).not("utopya_sku", "is", null).or(`galerie_le.is.null,galerie_le.lt.${limite}`)
     .order("galerie_le", { ascending: true, nullsFirst: true }).limit(PHOTOS_LOT);
   if (error) throw error;
@@ -370,7 +370,7 @@ async function photos(sb: SupabaseClient) {
         await pause(300);
       }
       if (!publiques.length) throw new Error("photos illisibles");
-      await sb.from("boutique_produits").update({ galerie: publiques, galerie_le: now }).eq("id", p.id);
+      await sb.from("boutique_produits").update(p.image ? { galerie: publiques, galerie_le: now } : { galerie: publiques, galerie_le: now, image: publiques[0] }).eq("id", p.id);
       res.push({ id: p.id, photos: publiques.length });
     } catch (e) {
       // tentative notée pour ne pas bloquer la file : nouvel essai le lendemain
