@@ -26,7 +26,7 @@ const SK = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI
 /* vues.js est un module ES du site : chargé tel quel (pas de package.json à publier) */
 const src = fs.readFileSync(path.join(RACINE, 'assets/boutique/vues.js'), 'utf8');
 const V = await import('data:text/javascript;base64,' + Buffer.from(src).toString('base64'));
-const { esc, eur0, preparer, groupes, urlTel, urlGroupe, ficheTel, ficheAcc, nav, ldTel, ldGroupe, ldFil, minPh, etatsDe, SITE, CATN, slug } = V;
+const { esc, eur0, nomTel, preparer, groupes, urlTel, urlGroupe, ficheTel, ficheAcc, nav, ldTel, ldGroupe, ldFil, minPh, etatsDe, SITE, CATN, slug } = V;
 
 async function catalogue() {
   const r = await fetch(SB + '/rest/v1/rpc/boutique_catalogue', { method: 'POST', headers: { apikey: SK, Authorization: 'Bearer ' + SK, 'Content-Type': 'application/json' }, body: '{}' });
@@ -69,7 +69,7 @@ ${MARQUE}
 <link rel="apple-touch-icon" sizes="180x180" href="/favicon_io/apple-touch-icon.png">
 <link href="/assets/fonts/inter.css?v=20261116" rel="stylesheet">
 <link href="/assets/boutique/app.css?v=${version}" rel="stylesheet">
-<link rel="modulepreload" href="/assets/boutique/vues.js?v=20261217d">
+<link rel="modulepreload" href="/assets/boutique/vues.js?v=20261218a">
 ${ld.map(o => `<script type="application/ld+json">${json(o)}</script>`).join('\n')}
 <script>window.PAGE='boutique';window.FICHE={s:${json(s)}}</script>
 <script src="/assets/js/attente.js"></script>
@@ -79,7 +79,7 @@ ${ld.map(o => `<script type="application/ld+json">${json(o)}</script>`).join('\n
 `;
 }
 
-const PAR_DEFAUT = { PROT: 19.95, GRAT: 50, DELAI: 'Expédié sous 2 à 3 jours ouvrables', LIVACC: 7.95, LIVR: { dom: { p: 5.95 }, pt: { p: 4.95 }, main: { p: 85 } } };
+const PAR_DEFAUT = { PROT: 19.95, GRAT: 50, DELAI: 'Expédié sous 2 à 3 jours ouvrables', LIVACC: 7.95, LIVPTACC: 6.95, LIVR: { dom: { p: 5.95 }, pt: { p: 4.95 }, main: { p: 85 } } };
 function contexte(par, PH, AC) {
   const n = (v, d) => Number(v) > 0 ? Number(v) : d;
   return {
@@ -88,6 +88,7 @@ function contexte(par, PH, AC) {
     GRAT: par.livraison_gratuite_des != null ? Number(par.livraison_gratuite_des) || 0 : PAR_DEFAUT.GRAT,
     DELAI: par.delai || PAR_DEFAUT.DELAI,
     LIVACC: n(par.livraison_accessoires, PAR_DEFAUT.LIVACC),
+    LIVPTACC: n(par.livraison_point_accessoires, PAR_DEFAUT.LIVPTACC),
     LIVR: { dom: { p: n(par.livraison_domicile, 5.95) }, pt: { p: n(par.livraison_point, 4.95) }, main: { p: n(par.remise_main, 85) } }
   };
 }
@@ -100,8 +101,8 @@ const pages = [];
 for (const p of PH) {
   const url = urlTel(p), s = url.split('/')[2];
   const E = etatsDe(p), etat = E.length > 1 ? 'neuf ou reconditionné' : E[0] === 'neuf' ? 'neuf' : 'reconditionné';
-  const titre = `${p.m} ${p.n} ${etat} dès ${eur0(minPh(p))} · IT Soluce`;
-  const desc = coupe(`${p.m} ${p.n} ${etat}, dès ${eur0(minPh(p))}. ${p.pitch || ''} Garantie ${E.includes('neuf') && E.length === 1 ? '2 ans' : '1 an (reconditionné) ou 2 ans (neuf)'}, livraison bpost en Belgique ou remise en main propre.`, 158);
+  const titre = `${nomTel(p)} ${etat} dès ${eur0(minPh(p))} · IT Soluce`;
+  const desc = coupe(`${nomTel(p)} ${etat}, dès ${eur0(minPh(p))}. ${p.pitch || ''} Garantie ${E.includes('neuf') && E.length === 1 ? '2 ans' : '1 an (reconditionné) ou 2 ans (neuf)'}, livraison bpost en Belgique ou remise en main propre.`, 158);
   pages.push({ s, url, html: page({ titre, desc, url, s, image: (p.of[0].gal[0] || p.of[0].img || p.img), app: nav(null) + ficheTel(p, { id: p.id }, ctx),
     ld: [ldTel(p), ldFil([['Boutique', '/boutique.html'], [CATN.phones, '/boutique.html#/?cat=phones'], [p.n, url]])] }) });
 }

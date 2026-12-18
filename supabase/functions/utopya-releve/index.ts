@@ -8,6 +8,7 @@
 //  action "accessoires" : relit prix et stock des accessoires Utopya vendus en boutique.
 //  action "lot"      : relit les fiches produit de la file (stock par grade, garantie)
 //                      et clôt le passage quand la file est vide.
+//  action "coques"   : découvre toutes les coques COVERME du catalogue Utopya
 //  action "photos"   : copie dans le stockage Supabase la galerie de la fiche Utopya
 //                      (face, dos, profils, dans la couleur exacte de l'offre) des
 //                      articles vendus en boutique → boutique_produits.galerie.
@@ -284,12 +285,16 @@ async function accessoires(sb: SupabaseClient) {
   const t0 = Date.now();
   const { data: bp } = await sb.from("boutique_produits").select("utopya_sku").eq("type", "accessoire").eq("actif", true).not("utopya_sku", "is", null);
   const skus = [...new Set((bp ?? []).map((x) => x.utopya_sku as string))];
-  if (!skus.length) return { rien: true };
-  const { data: cat } = await sb.from("utopya_catalogue").select("sku, url, prix, vu_le").in("sku", skus).lt("vu_le", new Date(Date.now() - ACC_AGE_H * 3600e3).toISOString()).order("vu_le", { ascending: true }).limit(8);
+  const limite = new Date(Date.now() - ACC_AGE_H * 3600e3).toISOString();
+  // accessoires en boutique + toutes les coques COVERME du catalogue (pour savoir lesquelles sont en stock)
+  const { data: a1 } = skus.length ? await sb.from("utopya_catalogue").select("sku, url, prix, vu_le").in("sku", skus).lt("vu_le", limite) : { data: [] };
+  const { data: a2 } = await sb.from("utopya_catalogue").select("sku, url, prix, vu_le").like("rubrique", "coques:%").ilike("nom", "coverme%").lt("vu_le", new Date(Date.now() - 11 * 3600e3).toISOString()).order("vu_le", { ascending: true }).limit(40);
+  const cat = [...new Map([...(a1 ?? []), ...(a2 ?? [])].map((x) => [x.sku, x])).values()].sort((x, y) => String(x.vu_le).localeCompare(String(y.vu_le))).slice(0, 40);
+  if (!cat.length) return { rien: true };
   const s = new Session();
   await connecter(s);
   let ok = 0, err = 0;
-  for (const c of cat ?? []) {
+  for (const c of cat) {
     if (Date.now() - t0 > BUDGET_MS) break;
     if (!c.url) continue;
     try {
@@ -382,6 +387,63 @@ async function photos(sb: SupabaseClient) {
   return { traites: res.length, res };
 }
 
+
+// ── Coques COVERME : découverte de toutes les coques du catalogue Utopya (recherche « coverme ») ──
+// Ajoute les nouvelles références dans utopya_catalogue (stock inconnu : relu ensuite sur la fiche
+// par l'action « accessoires »). La mise en vente se fait en base (boutique_coques_auto), en stock uniquement.
+const MODELE_RX = /\b((?:iPhone|Samsung Galaxy|Galaxy|Google Pixel|Pixel|Xiaomi|Redmi|Poco|OnePlus|Oppo|Motorola|Moto|Nothing Phone|Honor|Huawei)\b[^()]*?)\s*(?:\(|$)/i;
+function cartesCoques(html: string) {
+  return html.split(/<article class="uto-card\b/).slice(1).map((b) => {
+    b = b.split("</article>")[0];
+    const d = (n: string) => { const m = b.match(new RegExp(`data-${n}="([^"]*)"`)); return m ? decode(m[1]) : null; };
+    const nom = d("name") ?? texte((b.match(/class="uto-card__name"[^>]*>([\s\S]*?)<\/a>/) || [])[1] ?? "");
+    const pr = (b.match(/class="uto-card__prices">([\s\S]*?)<\/div>/) || [])[1] ?? "";
+    const img = decode((b.match(/<img[^>]+(?:data-src|src)="(https:[^"]+)"/) || [])[1] ?? "") || null;
+    return { sku: d("sku"), nom, url: decode((b.match(/<a href="([^"]+)" class="uto-card__name"/) || [])[1] ?? "") || null, img,
+      prix: lirePrix((pr.replace(/<s\b[\s\S]*?<\/s>/g, "").match(/data-uto-price>([^<]+)</) || [])[1]) };
+  }).filter((c) => c.sku && c.url && /^coverme\b/i.test(c.nom) && /coque/i.test(c.nom) && /^https:\/\/www\.utopya\.be\//.test(c.url));
+}
+async function coques(sb: SupabaseClient, depart?: unknown) {
+  const t0 = Date.now(), s = new Session();
+  await connecter(s);
+  const vues = new Map<string, ReturnType<typeof cartesCoques>[number]>();
+  let url: string | null = typeof depart === "string" && /^\/[a-z0-9\/._?=&%+-]{1,200}$/i.test(depart) ? depart : "/catalogsearch/result/?q=coverme", pages = 0, titre = "";
+  while (url && pages < 60 && Date.now() - t0 < BUDGET_MS) {
+    const p = await s.aller(url);
+    if (p.status !== 200) {
+      if (!pages) { // diagnostic : adresse du formulaire de recherche et rubriques « coques » de l'accueil
+        const h = (await s.aller("/")).html;
+        const form = [...h.matchAll(/<form[^>]*action="([^"]+)"/g)].map((m) => decode(m[1])).filter((u) => /search|recherche/i.test(u)).slice(0, 3);
+        const liens = [...new Set([...h.matchAll(/href="(https:\/\/www\.utopya\.be\/[^"]*(?:coque|case|housse|protection|coverme)[^"]*)"/gi)].map((m) => decode(m[1])))].slice(0, 15);
+        return { erreur: "recherche HTTP " + p.status, url: p.url, form, liens };
+      }
+      break;
+    }
+    pages++;
+    if (pages === 1) titre = texte((p.html.match(/<title>([\s\S]*?)<\/title>/) || [])[1] ?? "").slice(0, 80) + ` · cartes ${(p.html.match(/<article class="uto-card\b/g) || []).length} · product-item ${(p.html.match(/product-item-info/g) || []).length}`;
+    const c = cartesCoques(p.html);
+    const neuves = c.filter((x) => !vues.has(x.sku!)).length;
+    for (const x of c) vues.set(x.sku!, x);
+    const nx = suivante(p.html);
+    url = neuves && nx && nx !== p.url ? nx : null;
+    await pause(PAUSE_MS);
+  }
+  if (!vues.size) return { erreur: "aucune coque lue : la page a peut-être changé", pages, titre };
+  const { data: ex } = await sb.from("utopya_catalogue").select("sku").in("sku", [...vues.keys()]);
+  const deja = new Set((ex ?? []).map((x) => x.sku as string));
+  const now = new Date().toISOString();
+  const nouv = [...vues.values()].filter((c) => !deja.has(c.sku!)).map((c) => {
+    const m = (c.nom.match(MODELE_RX) || [])[1]?.trim() ?? "";
+    const pour = /^galaxy\b/i.test(m) ? "Samsung " + m : m;
+    // stock inconnu tant que la fiche n'a pas été lue ; vu_le ancien pour passer en tête de l'action « accessoires »
+    return { sku: c.sku, nom: c.nom, prix: c.prix, img: c.img, url: c.url, rubrique: "coques:" + (pour || "?"), stock: null, vu_le: "2000-01-01T00:00:00Z" };
+  });
+  for (let i = 0; i < nouv.length; i += 200) { const { error } = await sb.from("utopya_catalogue").insert(nouv.slice(i, i + 200)); if (error) throw error; }
+  // prix des références connues
+  for (const c of vues.values()) if (deja.has(c.sku!) && c.prix) await sb.from("utopya_catalogue").update({ prix: c.prix }).eq("sku", c.sku);
+  return { pages, coques: vues.size, nouvelles: nouv.length, duree_s: Math.round((Date.now() - t0) / 1000) };
+}
+
 const json = (o: unknown, status = 200) => new Response(JSON.stringify(o), { status, headers: { "Content-Type": "application/json" } });
 
 Deno.serve(async (req) => {
@@ -394,6 +456,7 @@ Deno.serve(async (req) => {
     if (corps.action === "demarrer") return json(await demarrer(sb, corps.forcer === true));
     if (corps.action === "lot") return json(await lot(sb));
     if (corps.action === "accessoires") return json(await accessoires(sb));
+    if (corps.action === "coques") return json(await coques(sb, corps.depart));
     if (corps.action === "photos") return json(await photos(sb));
     return json({ erreur: "action inconnue" }, 400);
   } catch (e) {

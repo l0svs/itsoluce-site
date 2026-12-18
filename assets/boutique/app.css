@@ -554,8 +554,8 @@ html.fige{overflow:hidden}
 .fx-haut{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:48px;padding:16px 0 8px;align-items:start}
 .fx-gal{position:sticky;top:72px}
 .fx-big{aspect-ratio:1;border-radius:24px;background:#fff;border:1px solid var(--ln2);display:flex;align-items:center;justify-content:center;overflow:hidden}
-.fx-big .pi{width:86%;height:86%;object-fit:contain}
-.fx-big.ac .pi{width:72%;height:72%}
+.fx-big .pi{width:88%;height:88%;object-fit:contain;transform-origin:center}
+.fx-big.ac .pi{width:88%;height:88%}
 .fx-vues{display:flex;gap:8px;margin-top:10px;overflow-x:auto;scrollbar-width:none}
 .fx-vues button{flex:none;width:68px;height:68px;border-radius:14px;border:1px solid var(--ln2);background:#fff;padding:4px;display:flex;align-items:center;justify-content:center;transition:border-color .2s}
 .fx-vues button .pi{width:100%;height:100%;object-fit:contain}
@@ -673,3 +673,30 @@ html.fige{overflow:hidden}
 .rerendu .fx-gal,.rerendu .fx-info,.rerendu .fx-sec,.rerendu .fx-eng li,.rerendu .bq-c,.rerendu .bq-carnet{animation:none}
 .pi-sans{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;width:100%;height:100%;min-height:140px;background:var(--bg);border-radius:14px;color:var(--t3)}
 .pi-sans small{font-size:12.5px}
+
+/* ── Filtres : transitions fluides, mise en page mobile ── */
+.segc{position:relative}
+.segc button,.chips button{transition:background .3s cubic-bezier(.2,.7,.2,1),color .3s,border-color .3s,box-shadow .3s,transform .2s}
+.segc button:active,.chips button:active{transform:scale(.95)}
+.segc button.on,.chips button.on{animation:filtreOn .35s cubic-bezier(.2,.7,.2,1)}
+@keyframes filtreOn{0%{transform:scale(.92)}60%{transform:scale(1.03)}100%{transform:none}}
+#res .bq-g{animation:bqUp .45s cubic-bezier(.2,.7,.2,1) both}
+.rerendu #res .bq-g{animation:resFondu .35s ease both}
+@keyframes resFondu{from{opacity:.25;transform:translateY(6px)}}
+@media(max-width:560px){
+ .bq-filtres{display:grid;grid-template-columns:1fr;gap:10px}
+ .bq-filtres .segc{width:100%;max-width:none}
+ .bq-filtres .segc button{padding:9px 6px;font-size:13.5px;white-space:nowrap}
+ .bq-filtres .chips{margin:0 -16px;padding:0 16px 2px}
+ .bq-filtres .tri{justify-content:flex-end}
+}
+/* ── Logo : mêmes tailles que sur le site vitrine ── */
+.nav-logo img{height:36px}
+@media(max-width:640px){.nav{height:58px}.nav-logo img{height:42px}}
+@media(max-width:480px){.nav{height:54px}.nav-logo img{height:38px}}
+@media(max-width:380px){.nav{height:50px}.nav-logo img{height:34px}}
+.fx-big .pi,.bq-im .pi{transition:transform .35s ease}
+@media(prefers-reduced-motion:reduce){.segc button.on,.chips button.on,#res .bq-g{animation:none}}
+@media(max-width:640px){.bq-barre{top:58px}.nav-l a,.nav-r>a{height:58px}}
+@media(max-width:480px){.bq-barre{top:54px}}
+@media(max-width:380px){.bq-barre{top:50px}}

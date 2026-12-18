@@ -726,6 +726,13 @@ setTimeout(function(){var v=document.getElementById('voile-nav');if(v)v.remove()
 .b-mails .ok{color:var(--ok);font-size:11px}
 .b-apercu{margin-top:14px;background:#f5f5f7;border-radius:12px;padding:18px;color:#12212e;font-family:Arial,Helvetica,sans-serif;font-size:13.5px;line-height:1.6;max-height:420px;overflow:auto}
 .b-apercu .btn-m{display:inline-block;background:#0052CC;color:#fff;padding:10px 18px;border-radius:6px;text-decoration:none;font-weight:bold;margin:8px 0}
+.ct-a{border:1px solid var(--ln);border-radius:10px;padding:10px 12px;margin-bottom:10px}
+.ct-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;margin-top:8px}
+.ct-g label,.ct-r{display:flex;flex-direction:column;gap:4px;font-size:11.5px;color:var(--t2)}
+.ct-g input,.ct-g select,.ct-r textarea{background:var(--bg3);border:1px solid var(--ln);border-radius:8px;padding:7px 9px;font:inherit;font-size:13px;color:var(--t1)}
+.ct-r{margin-top:8px}.ct-r textarea{min-height:52px;resize:vertical}
+.ct-t{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:12.5px}
+.ct-t label{display:flex;align-items:center;gap:6px;cursor:pointer}
 .b-note textarea{width:100%;min-height:60px;background:var(--bg3);border:1px solid var(--ln);border-radius:9px;padding:8px 10px;font:inherit;color:var(--t1);resize:vertical}
 #detail{animation:dIn .3s ease both}@keyframes dIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 .mo-ov.open .mo{animation:dIn .25s ease both}
@@ -793,7 +800,7 @@ setTimeout(function(){var v=document.getElementById('voile-nav');if(v)v.remove()
       <div class="pk-wrap">
         <div class="vtabs" id="vtabs"><button data-v="cmd" class="on" onclick="vue('cmd')">Commandes</button><button data-v="stock" onclick="vue('stock')">Stock à vendre<i id="st-nb"></i></button></div>
         <div id="vStock" style="display:none">
-          <div class="st-bar"><div class="st-rch"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#86868b" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="st-q" placeholder="Rechercher : iPhone 15, Galaxy A55, chargeur 25W, câble Lightning…" oninput="stRch()"></div></div>
+          <div class="st-bar"><div class="st-rch"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#86868b" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="st-q" placeholder="Rechercher : iPhone 15, Samsung Galaxy A55, chargeur 25W, câble Lightning…" oninput="stRch()"></div></div>
           <div class="st-filt"><div class="st-chips" id="st-cat"></div><div class="st-chips" id="st-etat"></div></div>
           <div class="st-grid" id="st-grid" style="margin-top:16px"><div class="st-vide">Chargement du stock…</div></div>
         </div>
@@ -1028,7 +1035,7 @@ function lignes(c){
     const fo=l.foneday_id?FON[l.foneday_id]:null, ut=l.utopya_sku?UTO[l.utopya_sku]:null
     const achat=fo?Number(fo.prix_achat)||0:ut?Number(ut.prix)||0:0
     const appro=l.type!=='produit'||!four?'stock':((c.appro||{})[i]||'commander')
-    return Object.assign({},l,{i,four,sku:fo?fo.sku:'',achat,appro,ref:l.utopya_sku||l.foneday_id||''})
+    return Object.assign({},l,{i,four,sku:fo?fo.sku:'',achat,appro,ref:l.utopya_sku||l.foneday_id||'',nom:/^Galaxy\b/.test(l.nom||'')?'Samsung '+l.nom:l.nom})
   })
 }
 let FON={},UTO={},CLI={},FAC={}
@@ -1104,10 +1111,60 @@ function rendreDetail(){
    <tr><td>${c.livraison==='main'?'Remise en main propre et transfert':c.livraison==='pt'?'Point relais bpost':'Livraison à domicile via bpost'}</td><td class="r">${eur(c.port)}</td></tr>
    <tr class="b-tot"><td>Total payé${c.methode?' · '+esc(c.methode):''}${c.mollie_payment_id?' · Mollie '+esc(c.mollie_payment_id):''}</td><td class="r">${eur(c.total)}</td></tr></table>
    <div class="pk-sub" style="margin-top:8px">Marge brute sur les articles : ${eur(ven-ach)} (prix d’achat actuels, hors frais d’envoi et Mollie).</div></div>
+  <div class="b-sec" id="ctrl">${ctrlHtml(c,L)}</div>
   <div class="b-sec"><h3>Suivi</h3>${c.livraison!=='main'?(c.suivi?`<div class="pk-sub">Colis bpost n° <b style="color:var(--t1)">${esc(c.suivi)}</b>${c.suivi_url?` · <a href="${esc(c.suivi_url)}" target="_blank" rel="noopener" style="color:var(--a)">Suivre le colis</a>`:''}</div>${c.sendcloud_colis?'<div class="pk-sub">Le passage en « Livrée » et l’e-mail au client se font automatiquement dès que bpost confirme la livraison.</div>':''}`:'<div class="pk-sub">Pas encore expédié.</div>'):(c.rdv_le?`<div class="pk-sub">Rendez-vous le <b style="color:var(--t1)">${dH(c.rdv_le)}</b></div>`:'')}<div class="b-lien"><span style="flex:1;word-break:break-all">Lien de suivi du client (n’expire pas) : ${esc(lien)}</span><button class="btn btn-secondary" style="padding:4px 10px;font-size:11.5px" onclick="copierLien()">Copier</button></div></div>
   <div class="b-sec"><h3>E-mails envoyés au client</h3>${(c.mails||[]).length?`<ul class="b-mails">${c.mails.map((m,i)=>`<li><span>${esc(NOM_MAIL[m[0]]||m[0])}<br><span class="ok">Envoyé le ${dH(m[1])}</span></span><a onclick="voirMail(${i})">Voir</a></li>`).join('')}</ul>`:'<div class="pk-sub">Aucun e-mail pour le moment.</div>'}</div>
   <div class="b-sec b-note"><h3>Note interne</h3><textarea placeholder="Visible uniquement dans l’ERP" onchange="noteInterne(this.value)">${esc(c.note_interne||'')}</textarea></div>`
 }
+
+/* ═══ Contrôle avant envoi : fiche interne par commande (table boutique_controles, jamais envoyée au client) ═══ */
+const CTRL={}
+const TESTS_TEL=[['ecran','Écran et tactile'],['photo','Appareils photo'],['audio','Micros et haut-parleurs'],['reseau','Réseau, Wi-Fi, Bluetooth'],['charge','Recharge'],['compte','Compte iCloud / Google retiré'],['donnees','Données effacées']]
+const TESTS_ACC=[['emballage','Emballage intact'],['visuel','Contrôle visuel sans défaut'],['compat','Compatibilité vérifiée']]
+async function ctrlCharger(id){
+  const {data,error}=await sb.from('boutique_controles').select('*').eq('commande_id',id).maybeSingle()
+  CTRL[id]=error?{erreur:error.message}:(data||{commande_id:id,articles:[],valide:false})
+  if(sel===id){const z=$('ctrl'),c=C.find(x=>x.id===id);if(z&&c)z.innerHTML=ctrlHtml(c,lignes(c))}
+}
+function ctrlHtml(c,L){
+  const k=CTRL[c.id]
+  if(!k){ctrlCharger(c.id);return '<h3>Contrôle avant envoi</h3><div class="pk-sub">Chargement…</div>'}
+  if(k.erreur)return `<h3>Contrôle avant envoi</h3><div class="pk-alert">${esc(k.erreur)}</div>`
+  const art=L.filter(l=>l.type==='produit')
+  const v=(i,cle)=>esc(((k.articles||[])[i]||{})[cle]??'')
+  const coche=(i,cle)=>(((k.articles||[])[i]||{}).tests||{})[cle]?'checked':''
+  const ro=k.valide?'disabled':''
+  return `<h3>Contrôle avant envoi ${k.valide?`<span class="pill ok">Validé le ${dH(k.valide_le)}</span>`:'<span class="pill w">À faire</span>'}</h3>
+  <div class="pk-sub" style="margin-bottom:10px">Fiche interne : elle n’est jamais envoyée au client.<br>Elle garde une trace de l’état de chaque article au moment de l’envoi.</div>
+  ${art.map(l=>{const tel=!!l.tel,T=tel?TESTS_TEL:TESTS_ACC;return `<div class="ct-a" data-i="${l.i}"><b>${esc(l.nom)}</b><span class="pk-sub"> · ${esc(l.detail||'')}</span>
+   <div class="ct-g">${tel?`<label>N° IMEI / série<input data-k="serie" maxlength="40" value="${v(l.i,'serie')}" ${ro}></label><label>Batterie (%)<input data-k="batterie" type="number" min="0" max="100" value="${v(l.i,'batterie')}" ${ro}></label>`:`<label>Référence ou lot<input data-k="serie" maxlength="40" value="${v(l.i,'serie')}" ${ro}></label>`}
+    <label>État constaté<select data-k="etat" ${ro}>${['Conforme à l’annonce','Traces légères (grade A)','Défaut constaté : voir remarques'].map(o=>`<option ${v(l.i,'etat')===esc(o)?'selected':''}>${esc(o)}</option>`).join('')}</select></label></div>
+   <div class="ct-t">${T.map(([cle,t])=>`<label><input type="checkbox" data-t="${cle}" ${coche(l.i,cle)} ${ro}>${t}</label>`).join('')}</div>
+   <label class="ct-r">Accessoires fournis et remarques<textarea data-k="remarques" maxlength="1000" ${ro}>${v(l.i,'remarques')}</textarea></label></div>`}).join('')||'<div class="pk-sub">Aucun article à contrôler.</div>'}
+  ${art.length?(k.valide?`<button class="btn btn-secondary" onclick="ctrlRouvrir()">Modifier la fiche</button>`:`<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-secondary" onclick="ctrlSauver(false,this)">Enregistrer</button><button class="btn btn-primary" onclick="ctrlSauver(true,this)">Valider le contrôle</button></div>`):''}`
+}
+function ctrlLire(){
+  return [...document.querySelectorAll('#ctrl .ct-a')].reduce((a,el)=>{const i=Number(el.dataset.i),o={tests:{}}
+    el.querySelectorAll('[data-k]').forEach(x=>o[x.dataset.k]=String(x.value).slice(0,1000))
+    el.querySelectorAll('[data-t]').forEach(x=>o.tests[x.dataset.t]=x.checked)
+    a[i]=o;return a},[])
+}
+window.ctrlSauver=async function(valider,btn){
+  const c=C.find(x=>x.id===sel);if(!c)return
+  const articles=ctrlLire()
+  if(valider){
+    const manque=[...document.querySelectorAll('#ctrl .ct-a')].some(el=>[...el.querySelectorAll('[data-t]')].some(x=>!x.checked))
+    if(manque&&!confirm('Certains points ne sont pas cochés.\nValider le contrôle quand même ?'))return
+  }
+  if(btn)btn.disabled=true
+  const {data:u}=await sb.auth.getUser()
+  const maj={commande_id:c.id,articles,valide:!!valider,valide_le:valider?new Date().toISOString():null,valide_par:valider&&u&&u.user?u.user.id:null,updated_at:new Date().toISOString()}
+  const {error}=await sb.from('boutique_controles').upsert(maj,{onConflict:'commande_id'})
+  if(btn)btn.disabled=false
+  if(error){toast(error.message,'err');return}
+  CTRL[c.id]=Object.assign({},CTRL[c.id],maj);toast(valider?'Contrôle validé':'Fiche enregistrée');$('ctrl').innerHTML=ctrlHtml(c,lignes(c))
+}
+window.ctrlRouvrir=async function(){const c=C.find(x=>x.id===sel);if(!c)return;CTRL[c.id]=Object.assign({},CTRL[c.id],{valide:false});$('ctrl').innerHTML=ctrlHtml(c,lignes(c))}
 window.copierLien=function(){const c=C.find(x=>x.id===sel);navigator.clipboard&&navigator.clipboard.writeText(lienSuivi(c)).then(()=>toast('Lien copié'),()=>toast('Copie impossible','err'))}
 function remplacer(c,res){const i=C.findIndex(x=>x.id===c.id);if(res&&res.commande&&i>=0)C[i]=Object.assign({},C[i],res.commande);kpis();rendreListe();rendreDetail()}
 window.etape=async function(quoi,plus={},btn){
@@ -1120,6 +1177,7 @@ window.etape=async function(quoi,plus={},btn){
 function ouvrirPdf(b64,nom){const o=atob(b64),u=new Uint8Array(o.length);for(let i=0;i<o.length;i++)u[i]=o.charCodeAt(i);const url=URL.createObjectURL(new Blob([u],{type:'application/pdf'}));const w=window.open(url,'_blank');if(!w){const a=document.createElement('a');a.href=url;a.download=nom;a.click()}setTimeout(()=>URL.revokeObjectURL(url),60000)}
 window.etiquetteBpost=async function(btn){
   const c=C.find(x=>x.id===sel);if(!c)return
+  if(CTRL[c.id]&&!CTRL[c.id].valide&&!confirm('Le contrôle avant envoi n’est pas encore validé.\nCréer l’étiquette quand même ?'))return
   if(!confirm(`Créer l’étiquette bpost ${c.livraison==='pt'?'pour le point relais '+(c.point_nom||''):'pour la livraison à domicile'} ?\n\nLa commande passe en « Expédiée » et le client reçoit l’e-mail avec le numéro de colis.`))return
   if(btn){btn.disabled=true;btn.textContent='Création de l’étiquette…'}
   try{const r=await appel({action:'etape',id:c.id,etape:'etiquette'});remplacer(c,r);if(r.etiquette)ouvrirPdf(r.etiquette,`Etiquette_${c.numero}.pdf`);toast(r.mailOk===false?'Étiquette créée, mais l’e-mail n’est pas parti : renvoie-le':'Étiquette créée, e-mail envoyé au client',r.mailOk===false?'err':'ok')}
