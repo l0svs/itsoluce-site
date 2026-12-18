@@ -89,7 +89,7 @@ function contexte(par, PH, AC) {
     DELAI: par.delai || PAR_DEFAUT.DELAI,
     LIVACC: n(par.livraison_accessoires, PAR_DEFAUT.LIVACC),
     LIVPTACC: n(par.livraison_point_accessoires, PAR_DEFAUT.LIVPTACC),
-    LIVR: { dom: { p: n(par.livraison_domicile, 5.95) }, pt: { p: n(par.livraison_point, 4.95) }, main: { p: n(par.remise_main, 85) } }
+    LIVR: { dom: { p: n(par.livraison_domicile, 4.95) }, pt: { p: n(par.livraison_point, 3.95) }, main: { p: n(par.remise_main, 85) } }
   };
 }
 

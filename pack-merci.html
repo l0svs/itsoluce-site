@@ -89,7 +89,7 @@ async function verifier(){
   if(essais<20)return setTimeout(verifier,2500)
   box.innerHTML=`<div class="ic wait">…</div><h1>Paiement en cours de confirmation</h1>
     <p>La confirmation de votre banque prend un peu plus de temps que prévu.<br>Vous recevrez un e-mail dès que votre pack sera actif.</p>
-    <p>Une question ? Appelez-moi au <a href="tel:+32474056659">+32 474 05 66 59</a>.</p>`
+    <p>Une question ?<br>Appelez-moi au <a href="tel:+32474056659">+32 474 05 66 59</a>.</p>`
 }
 if(/^[0-9a-f-]{36}$/i.test(id))verifier()
 else box.innerHTML='<h1>Lien incomplet</h1><p>Ouvrez votre espace client ou appelez-moi au +32 474 05 66 59.</p><a class="btn" href="/espace.html">Espace client</a>'

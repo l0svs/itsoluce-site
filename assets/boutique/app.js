@@ -47,8 +47,8 @@ let PH=[],AC=[],PROT=19.95,GRAT=50,DELAI='Expédié sous 2 à 3 jours ouvrables'
 let LIVACC=4.95;
 const BP='<img src="/img/transport/bpost.svg" alt="bpost" class="bp" width="48" height="28">';
 const LIVR={
- dom:{n:'Livraison à domicile via bpost',d:'Avec signature à la remise · numéro de suivi par e-mail',p:5.95},
- pt:{n:'Point relais bpost',d:'Bureau de poste, point poste ou distributeur bbox 24/7 au choix · numéro de suivi par e-mail',p:4.95},
+ dom:{n:'Livraison à domicile via bpost',d:'Avec signature à la remise · numéro de suivi par e-mail',p:4.95},
+ pt:{n:'Point relais bpost',d:'Bureau de poste, point poste ou distributeur bbox 24/7 au choix · numéro de suivi par e-mail',p:3.95},
  main:{n:'Remise en main propre et transfert de vos données',d:'Je vous remets le smartphone en main propre.<br>Je transfère vos données depuis votre ancien appareil.',p:85,tel:true}
 };
 async function chargerCatalogue(){
