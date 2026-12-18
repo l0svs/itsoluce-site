@@ -273,7 +273,7 @@ export function ficheTel(p, P, ctx) {
      ${k ? eq('coque', im(k.img), esc('Coque ' + (infoAcc(k).type || 'de protection') + (infoAcc(k).col ? ' · ' + infoAcc(k).col : '')), coques.length > 1 ? `<a href="${urlAcc(ctx.AC, k)}">Voir les ${coques.length} coques pour ${esc(p.n)}</a>` : 'Ajustée au millimètre pour ' + esc(p.n) + '.', k.p) : ''}
      ${c ? eq('ch', im(c.img), esc(c.n), 'Le chargeur n’est pas fourni avec le smartphone.', c.p) : ''}
     </div>
-    <p class="fx-dispo ${!neuf && o.st <= 1 ? 'w' : ''}" data-l="1"><i></i>${!neuf && o.st <= 1 ? 'Dernière pièce dans cette version' : 'En stock'} · <span data-exp>${expedition()}</span></p>
+    <p class="fx-dispo ${!neuf && o.st <= 1 ? 'w' : ''}"><i></i><span><b>${!neuf && o.st <= 1 ? 'Dernière pièce dans cette version' : 'En stock'}</b><span data-exp>${expedition()}</span></span></p>
     <div class="fx-cta"><button type="button" class="btn l" onclick="ajoutPhone()">Ajouter au panier · ${eur(total)}</button></div>
     ${engagements(neuf, ctx, o.prix)}
    </div>
@@ -313,7 +313,7 @@ export function ficheAcc(g, A, ctx) {
   <div class="fx-haut">
    ${galerie(imgs, titre, '', 'ac')}
    <div class="fx-info">
-    <p class="fx-mk">${cq ? 'Coque de protection' : esc(a.mk)} · ${reco ? 'reconditionné' : 'neuf'}</p>
+    ${g.cat === 'montres' || g.cat === 'tablettes' ? `<p class="fx-mk">${esc(a.mk)} · ${reco ? 'reconditionné' : 'neuf'}</p>` : ''}
     <h1>${esc(titre)}</h1>
     <div class="fx-prix"><b>${eur(a.p)}</b></div>
     ${types.length > 1 ? `<div class="fx-opt"><p class="fx-lab">Modèle de coque</p><div class="fx-choix">${types.map(([t, x]) => `<button type="button" class="fx-ch ${t === f.type ? 'on' : ''}" onclick="setA('${esc(x.id)}')" aria-pressed="${t === f.type}"><b>${esc(maj1(t) || 'Standard')}</b><em>${eur(x.p)}</em></button>`).join('')}</div></div>` : ''}
@@ -321,7 +321,7 @@ export function ficheAcc(g, A, ctx) {
     ${grades.length > 1 ? `<div class="fx-opt"><p class="fx-lab">État</p><div class="fx-choix">${grades.sort((x, y) => infoAcc(x).grade.localeCompare(infoAcc(y).grade)).map(x => `<button type="button" class="fx-ch ${x.id === a.id ? 'on' : ''}" onclick="setA('${esc(x.id)}')" aria-pressed="${x.id === a.id}"><b>Grade ${esc(infoAcc(x).grade)}</b><em>${eur(x.p)}</em></button>`).join('')}</div><p class="fx-note" data-l="1">Grade A : traces d’usage légères.<br>Le fonctionnement est identique à celui d’un appareil neuf.</p></div>` : ''}
     ${f.pf.length ? `<ul class="fx-pf">${f.pf.map(t => `<li>${I.ok}<span>${esc(t)}</span></li>`).join('')}</ul>` : ''}
     ${tel ? `<a class="fx-lien" href="${urlTel(tel)}">${im(tel.img)}<span><b>${esc(tel.n)}</b>Disponible dans la boutique · dès ${eur0(minPh(tel))}</span>${I.chev}</a>` : ''}
-    <p class="fx-dispo ${a.st <= 2 ? 'w' : ''}" data-l="1"><i></i>${a.st <= 2 ? 'Plus que ' + a.st + ' en stock' : 'En stock'} · <span data-exp>${expedition()}</span></p>
+    <p class="fx-dispo ${a.st <= 2 ? 'w' : ''}"><i></i><span><b>${a.st <= 2 ? 'Plus que ' + a.st + ' en stock' : 'En stock'}</b><span data-exp>${expedition()}</span></span></p>
     <div class="fx-cta"><button type="button" class="btn l" onclick="ajoutAcc('${esc(a.id)}')">Ajouter au panier · ${eur(a.p)}</button></div>
     ${engagements(!reco, ctx, a.p)}
    </div>

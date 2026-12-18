@@ -580,9 +580,14 @@ html.fige{overflow:hidden}
 .fx-prix{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 12px;margin-top:18px}
 .fx-prix b{font-size:32px;font-weight:600;letter-spacing:-.6px}
 .fx-prix span{font-size:14px;color:var(--t2)}
-.fx-dispo{display:flex;align-items:center;gap:7px;font-size:13.5px;margin-top:4px}
-.fx-dispo i{width:8px;height:8px;border-radius:50%;background:var(--ok);flex-shrink:0}
-.fx-dispo.w i{background:var(--w)}
+.fx-dispo{display:flex;align-items:flex-start;gap:10px;font-size:13.5px;line-height:1.4;margin-top:4px}
+.fx-dispo>span{display:flex;flex-direction:column;gap:2px;min-width:0}
+.fx-dispo b{font-weight:600;color:var(--t1)}
+.fx-dispo [data-exp]{color:var(--t2)}
+.fx-dispo i{width:8px;height:8px;border-radius:50%;background:var(--ok);flex-shrink:0;margin-top:6px;box-shadow:0 0 0 0 rgba(52,199,89,.45);animation:pouls 2.4s ease-out infinite}
+@keyframes pouls{0%{box-shadow:0 0 0 0 rgba(52,199,89,.45)}70%,100%{box-shadow:0 0 0 7px rgba(52,199,89,0)}}
+@media(prefers-reduced-motion:reduce){.fx-dispo i{animation:none}}
+.fx-dispo.w i{background:var(--w);animation:none}
 .fx-opt{margin-top:22px}
 .fx-lab{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:600;margin-bottom:9px}
 .fx-lab span{font-weight:400;color:var(--t2)}

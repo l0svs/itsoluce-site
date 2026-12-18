@@ -181,7 +181,7 @@ async function lireFiche(sb: SupabaseClient, f: Fiche, url: string) {
     } else {
       nouveaux.push({
         id: "ic" + v.isv_ref.replace("-", "_"), type: "accessoire", categorie: "coques", etat: "neuf", isv_ref: v.isv_ref, actif: true,
-        prix: PRIX_DEFAUT[f.g] ?? 24.95, ajout_auto: now, compat: [], pho: "Photo d’illustration", ...commun,
+        prix: PRIX_DEFAUT[f.g] ?? 24.95, ajout_auto: now, compat: [], ...commun,
       });
     }
   }
