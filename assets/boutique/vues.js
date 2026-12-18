@@ -51,10 +51,12 @@ export const HYD = '<svg width="60%" height="60%" viewBox="0 0 64 64" fill="none
 export const CAB = '<svg width="62%" height="62%" viewBox="0 0 64 64" fill="none" stroke="#1d1d1f" stroke-width="2.4" stroke-linecap="round"><rect x="8" y="6" width="10" height="14" rx="2.5"/><rect x="46" y="44" width="10" height="14" rx="2.5"/><path d="M11 6V2M15 6V2M49 58v4M53 58v4"/><path d="M13 20v8c0 14 38 2 38 16"/></svg>';
 /* sans photo (ou photo qui ne charge pas) : encart neutre « Photo à venir » à la place d'un trou */
 const SANS = '<span class="pi-sans" role="img" aria-label="Photo à venir"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M10.5 5h3"/></svg><small>Photo à venir</small></span>';
-export const im = (src, cl, alt, eager) => urlOk(src) ? `<img class="pi ${cl || ''}" src="${esc(src)}" alt="${esc(alt || '')}"${eager ? ' fetchpriority="high"' : ' loading="lazy"'} decoding="async" onerror="this.outerHTML=this.dataset.s" data-s="${esc(SANS)}">` : SANS;
+/* photos du stockage Supabase (en-tête CORS) : lisibles par le recadrage automatique */
+const corsOk = u => /^\/[^/]/.test(u) || u.startsWith('https://esltsiutcjcwdbhkkvms.supabase.co/storage/');
+export const im = (src, cl, alt, eager) => urlOk(src) ? `<img class="pi ${cl || ''}"${corsOk(src) ? ' crossorigin="anonymous"' : ''} src="${esc(src)}" alt="${esc(alt || '')}"${eager ? ' fetchpriority="high"' : ' loading="lazy"'} decoding="async" onerror="this.outerHTML=this.dataset.s" data-s="${esc(SANS)}">` : SANS;
 
 /* ── Référentiels ── */
-export const ETAT = { reco: ['Reconditionné, très bon état', 'Grade A : l’appareil a déjà servi. De légères traces d’usage peuvent être présentes sur l’écran ou la coque.'], neuf: ['Neuf', 'Appareil neuf, dans son emballage d’origine.'] };
+export const ETAT = { reco: ['Reconditionné, très bon état', 'Grade A : l’appareil a déjà servi. De légères traces d’usage peuvent être présentes sur le châssis de l’appareil.'], neuf: ['Neuf', 'Appareil neuf, dans son emballage d’origine.'] };
 export const GAR = { reco: '1 an', neuf: '2 ans' };
 export const CATN = { phones: 'Smartphones', coques: 'Coques de protection', chargeurs: 'Chargeurs', cables: 'Câbles', montres: 'Montres connectées', tablettes: 'Tablettes' };
 export const COULH = { noir: '#1d1d1f', blanc: '#f5f5f0', rose: '#e9a7c4', rouge: '#c9302c', vert: '#3d6b52', 'bleu nuit': '#1f2b47', gris: '#8e8e93', graphite: '#3a3a3c', titane: '#b9b4ab', 'blanc titane': '#e4e1dc' };
@@ -70,6 +72,9 @@ const de = n => /^[AEIOUYaeiouy]/.test(n) ? 'l’' : 'le ';
    seules les valeurs au format attendu sont gardées (défense en profondeur, en plus de esc). */
 const idOk = v => typeof v === 'string' && /^[\w-]{1,64}$/.test(v);
 const avecMarque = (m, n) => m && !norm(n).startsWith(norm(m)) ? m + ' ' + n : n;
+/* texte affiché : échappé, puis retour à la ligne après chaque phrase */
+export const phrases = t => esc(t).replace(/([.!?])\s+(?=[A-ZÀ-ÖØ-Þ0-9«(])/g, '$1<br>');
+export const nomTel = p => avecMarque(p.m, p.n);
 const hexOk = v => typeof v === 'string' && /^#[0-9a-f]{3,8}$/i.test(v) ? v : '#e5e5ea';
 const prixOk = v => Number.isFinite(Number(v)) && Number(v) > 0;
 export function preparer(data) {
@@ -124,7 +129,7 @@ export const urlTel = p => '/boutique/' + slug(avecMarque(p.m, p.n)) + '/';
 export const urlGroupe = g => '/boutique/' + g.slug + '/';
 export const urlAcc = (AC, a) => { const g = groupeDe(AC, a.id); return g ? urlGroupe(g) : '/boutique.html'; };
 /* coques vendues pour un smartphone de la boutique */
-export const coquesPour = (AC, p) => AC.filter(a => a.cat === 'coques' && (norm(a.pour) === norm(p.n) || norm(a.pour) === norm(p.m + ' ' + p.n)));
+export const coquesPour = (AC, p) => AC.filter(a => a.cat === 'coques' && (norm(a.pour) === norm(p.n) || norm(a.pour) === norm(nomTel(p))));
 
 /* ── Cartes produit (liens réels : ouverture dans un nouvel onglet, partage, référencement) ── */
 export function carteTel(p, i) {
@@ -132,7 +137,7 @@ export function carteTel(p, i) {
   const cols = [...new Map(p.of.map(o => [o.col, o.hex])).entries()];
   const badge = reco && !neuf && s <= 2 ? `<span class="bq-badge w">Plus que ${s}</span>` : neuf && !reco ? '<span class="bq-badge">Neuf</span>' : reco && !neuf ? '<span class="bq-badge n">Reconditionné</span>' : '<span class="bq-badge">Neuf ou reconditionné</span>';
   const plusieurs = new Set(p.of.map(o => o.prix)).size > 1;
-  return `<a class="bq-c" href="${urlTel(p)}" style="--i:${Math.min(i || 0, 12)}"><div class="bq-im">${badge}${im(p.img, '', p.m + ' ' + p.n)}</div>
+  return `<a class="bq-c" href="${urlTel(p)}" style="--i:${Math.min(i || 0, 12)}"><div class="bq-im">${badge}${im(p.img, '', nomTel(p))}</div>
     <div class="bq-tx"><span class="bq-mk">${esc(p.m)} · ${etatTxt(p).toLowerCase()}</span><b class="bq-nm">${esc(p.n)}</b><span class="bq-dt">${capsTxt(p)}</span>
     ${cols.length > 1 ? `<span class="bq-pts" aria-label="${cols.length} couleurs">${cols.map(([c, h]) => `<i style="background:${esc(h)}" title="${esc(c)}"></i>`).join('')}</span>` : `<span class="bq-dt">${esc(cols[0][0])}</span>`}
     <span class="bq-px">${plusieurs ? '<small>dès</small> ' : ''}${eur0(minPh(p))}</span></div></a>`;
@@ -165,18 +170,36 @@ const engagements = (neuf, ctx, prix) => `<ul class="fx-eng">
   <li>${I.truck}<span>${prix >= ctx.GRAT ? '<b>Livraison offerte</b>À domicile ou en point relais · suivi par e-mail' : `<b>Livraison bpost</b>Offerte dès ${eur0(ctx.GRAT)} d’achat · suivi par e-mail`}</span></li>
   <li>${I.back}<span><b>14 jours pour changer d’avis</b>Rétractation sans justification</span></li></ul>`;
 
+/* Date d'expédition au plus tard : 3 jours ouvrés après aujourd'hui (samedi et dimanche exclus) */
+/* jours fériés belges : fixes, et lundi de Pâques, Ascension, lundi de Pentecôte */
+function ferie(x) {
+  const y = x.getFullYear(), md = (x.getMonth() + 1) * 100 + x.getDate();
+  if ([101, 501, 721, 815, 1101, 1111, 1225].includes(md)) return true;
+  const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3),
+    h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451),
+    mois = Math.floor((h + l - 7 * m + 114) / 31), jour = ((h + l - 7 * m + 114) % 31) + 1;
+  const paques = new Date(y, mois - 1, jour), ecart = Math.round((new Date(y, x.getMonth(), x.getDate()) - paques) / 864e5);
+  return ecart === 1 || ecart === 39 || ecart === 50;
+}
+export function expedition(j = 3, d = new Date()) {
+  const x = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  for (let n = 0; n < j;) { x.setDate(x.getDate() + 1); const w = x.getDay(); if (w !== 0 && w !== 6 && !ferie(x)) n++; }
+  return 'Expédié au plus tard le ' + x.toLocaleDateString('fr-BE', { weekday: 'long', day: 'numeric', month: 'long' });
+}
 /* ── Galerie : photos de la couleur exacte quand elles existent, sinon mention honnête ── */
 function galerie(imgs, alt, legende, cl) {
   const L = imgs.filter(urlOk);
   return `<div class="fx-gal" data-gal>
     <div class="fx-big ${cl || ''}">${L.length ? im(L[0], '', alt, true) : ''}</div>
     ${L.length > 1 ? `<div class="fx-vues" role="list">${L.map((u, i) => `<button type="button" role="listitem" class="${i ? '' : 'on'}" onclick="voirImg(this,${i})" aria-label="Photo ${i + 1} sur ${L.length}" data-src="${esc(u)}">${im(u, '', '')}</button>`).join('')}</div>` : ''}
-    ${legende ? `<p class="fx-leg" data-l="1">${legende}</p>` : ''}</div>`;
+    </div>`;
 }
 
 /* ── Fiche smartphone ── */
 /* offre choisie : état → capacité → couleur, parmi les offres en stock */
 export function offreP(p, P) {
+  /* première ouverture : l'offre la moins chère est présélectionnée (prix affiché = prix « dès » du titre) */
+  if (!P.etat) { const m = p.of.reduce((x, y) => y.prix < x.prix ? y : x); P.etat = m.etat; P.cap = m.cap; P.col = m.col; }
   const E = etatsDe(p); if (!E.includes(P.etat)) P.etat = E.includes('reco') ? 'reco' : E[0];
   const oe = p.of.filter(o => o.etat === P.etat), C = [...new Set(oe.map(o => o.cap))].sort((a, b) => a - b); if (!C.includes(P.cap)) P.cap = C[0];
   const oc = oe.filter(o => o.cap === P.cap); if (!oc.some(o => o.col === P.col)) P.col = oc[0].col;
@@ -186,12 +209,12 @@ const specsTel = (p, o) => {
   const sp = p.specs && Array.isArray(p.specs.sp) ? p.specs.sp.filter(s => Array.isArray(s) && s.length === 2) : [];
   return [['Marque', p.m], ['Modèle', p.n], ['Stockage', o.cap + ' Go'], ['Couleur', o.col], ['État', o.etat === 'neuf' ? 'Neuf' : 'Reconditionné, grade A'], ...sp, ['Garantie', GAR[o.etat]]];
 };
-const texteTel = (p, o) => p.bio || `Le ${p.m} ${p.n} ${o.etat === 'neuf' ? 'neuf' : 'reconditionné'}, en ${o.cap} Go, ${o.etat === 'neuf' ? 'dans son emballage d’origine' : 'contrôlé à l’atelier de Tubize avant l’envoi'}.`;
+const texteTel = (p, o) => p.bio || `Le ${nomTel(p)} ${o.etat === 'neuf' ? 'neuf' : 'reconditionné'}, en ${o.cap} Go, ${o.etat === 'neuf' ? 'dans son emballage d’origine' : 'contrôlé à l’atelier avant l’envoi'}.`;
 
 /* Carnet de contrôle : ce qui est vérifié sur chaque reconditionné (texte fixe, aucune donnée externe) */
 export function carnet() {
   const L = [['Écran et tactile', 'Contrôlé'], ['Appareils photo, micros, haut-parleurs', 'Contrôlé'], ['Wi-Fi, Bluetooth, réseau, recharge', 'Contrôlé'], ['Batterie', '80 % minimum'], ['Données et comptes', 'Effacés']];
-  return `<section class="bq-carnet"><div><p class="bq-k">Le carnet de contrôle</p><h2>Un reconditionné ne part pas sans être passé sur l’établi.</h2><p>Chaque reconditionné est vérifié à Tubize avant l’envoi, puis garanti 1 an.</p></div><ul>${L.map(([t, v]) => `<li><span>${t}</span><b>${I.ok}${v}</b></li>`).join('')}</ul></section>`;
+  return `<section class="bq-carnet"><div><p class="bq-k">Le carnet de contrôle</p><h2>Un reconditionné ne part pas sans être passé sur l’établi.</h2><p>Chaque reconditionné est vérifié à l’atelier avant l’envoi.<br>Il est ensuite garanti 1 an.</p></div><ul>${L.map(([t, v]) => `<li><span>${t}</span><b>${I.ok}${v}</b></li>`).join('')}</ul></section>`;
 }
 export function ficheTel(p, P, ctx) {
   const { o, E, C, oe, oc } = offreP(p, P);
@@ -202,23 +225,19 @@ export function ficheTel(p, P, ctx) {
   const minC = cp => Math.min(...oe.filter(x => x.cap === cp).map(x => x.prix));
   const propre = o.gal.length > 0 || (o.img && o.img !== p.img);
   const imgs = o.gal.length ? o.gal : [o.img || p.img];
-  const leg = propre ? `Photos de l’appareil en ${esc(o.col)}${neuf ? '' : ' · grade A : de légères traces d’usage sont possibles'}`
-    : `${p.ill ? 'Illustration du modèle' : 'Photo du modèle'}, couleur non représentative · <b>couleur livrée : ${esc(o.col)}</b> <i class="fx-pastille" style="background:${esc(o.hex)}"></i>`;
   const eq = (cle, vis, titre, sous, prix) => `<label class="fx-eq ${P[cle] ? 'on' : ''}"><input type="checkbox" ${P[cle] ? 'checked' : ''} onchange="setP('${cle}',this.checked)"><span class="fx-eq-im">${vis}</span><span class="fx-eq-t"><b>${titre}</b><small>${sous}</small></span><em>+ ${eur(prix)}</em></label>`;
   const pf = p.specs && Array.isArray(p.specs.pf) ? p.specs.pf : [];
   const aussi = ctx.PH.filter(x => x.id !== p.id).sort((a, b) => (b.m === p.m) - (a.m === p.m) || Math.abs(minPh(a) - o.prix) - Math.abs(minPh(b) - o.prix)).slice(0, 4);
   return `<main class="page fx"><div class="wr">
   ${fil([[CATN.phones, '/boutique.html#/?cat=phones'], [p.n]])}
   <div class="fx-haut">
-   ${galerie(imgs, p.m + ' ' + p.n + ' ' + o.col, leg)}
+   ${galerie(imgs, nomTel(p) + ' ' + o.col, '')}
    <div class="fx-info">
     <p class="fx-mk">${esc(p.m)} · ${neuf ? 'neuf' : 'reconditionné'}</p>
     <h1>${esc(p.n)}</h1>
-    ${p.pitch ? `<p class="fx-pitch" data-l="1">${esc(p.pitch)}</p>` : ''}
-    <div class="fx-prix"><b>${eur0(o.prix)}</b><span>${o.cap} Go · ${esc(o.col)} · ${neuf ? 'neuf' : 'reconditionné'}</span></div>
-    <p class="fx-dispo ${!neuf && o.st <= 1 ? 'w' : ''}" data-l="1"><i></i>${!neuf && o.st <= 1 ? 'Dernière pièce dans cette version' : 'En stock'} · ${esc(ctx.DELAI)}</p>
+    <div class="fx-prix"><b>${eur0(o.prix)}</b></div>
     <div class="fx-opt"><p class="fx-lab"><span class="fx-n">1</span>État</p><div class="fx-choix">${['neuf', 'reco'].filter(x => E.includes(x)).map(x => `<button type="button" class="fx-ch ${P.etat === x ? 'on' : ''}" onclick="setP('etat','${x}')" aria-pressed="${P.etat === x}"><b>${x === 'neuf' ? 'Neuf' : 'Reconditionné'}</b><small>${x === 'neuf' ? 'Garantie 2 ans' : 'Grade A · garantie 1 an'}</small><em>${E.length > 1 ? 'dès ' : ''}${eur0(minE(x))}</em></button>`).join('')}</div>
-     <p class="fx-note" data-l="1">${e[1]}${neuf ? '' : ' Batterie : 80 % de capacité minimum.'}</p></div>
+     <p class="fx-note" data-l="1">${phrases(e[1] + (neuf ? '' : ' Batterie : 80 % de capacité minimum.'))}</p></div>
     <div class="fx-opt"><p class="fx-lab"><span class="fx-n">2</span>Stockage</p><div class="fx-choix">${C.map(cp => `<button type="button" class="fx-ch ${P.cap === cp ? 'on' : ''}" onclick="setP('cap',${cp})" aria-pressed="${P.cap === cp}"><b>${cp} Go</b><em>${oe.filter(x => x.cap === cp).length > 1 && new Set(oe.filter(x => x.cap === cp).map(x => x.prix)).size > 1 ? 'dès ' : ''}${eur0(minC(cp))}</em></button>`).join('')}</div></div>
     <div class="fx-opt"><p class="fx-lab"><span class="fx-n">3</span>Couleur · <span>${esc(o.col)}</span></p><div class="fx-coul">${oc.map((x, i) => `<button type="button" class="fx-sw ${P.col === x.col ? 'on' : ''}" onclick="setCol(${i})" aria-pressed="${P.col === x.col}"><i style="background:${esc(x.hex)}"></i><span>${esc(x.col)}</span></button>`).join('')}</div>${oe.length > oc.length ? '<p class="fx-note">D’autres couleurs existent dans une autre capacité.</p>' : ''}</div>
     <div class="fx-equipe"><p class="fx-lab"><span class="fx-n">4</span>Équipez-le dès le premier jour</p>
@@ -226,21 +245,21 @@ export function ficheTel(p, P, ctx) {
      ${k ? eq('coque', im(k.img), esc('Coque ' + (infoAcc(k).type || 'de protection') + (infoAcc(k).col ? ' · ' + infoAcc(k).col : '')), coques.length > 1 ? `<a href="${urlAcc(ctx.AC, k)}">Voir les ${coques.length} coques pour ${esc(p.n)}</a>` : 'Ajustée au millimètre pour ' + esc(p.n) + '.', k.p) : ''}
      ${c ? eq('ch', im(c.img), esc(c.n), 'Le chargeur n’est pas fourni avec le smartphone.', c.p) : ''}
     </div>
+    <p class="fx-dispo ${!neuf && o.st <= 1 ? 'w' : ''}" data-l="1"><i></i>${!neuf && o.st <= 1 ? 'Dernière pièce dans cette version' : 'En stock'} · <span data-exp>${expedition()}</span></p>
     <div class="fx-cta"><button type="button" class="btn l" onclick="ajoutPhone()">Ajouter au panier · ${eur(total)}</button></div>
     ${engagements(neuf, ctx, o.prix)}
    </div>
   </div>
   <section class="fx-sec fx-desc">
-   <div><h2>Présentation</h2><p class="fx-bio" data-l="1">${esc(texteTel(p, o))}</p>
+   <div><h2>Présentation</h2><p class="fx-bio" data-l="1">${phrases(texteTel(p, o))}</p>
     ${pf.length ? `<ul class="fx-pf">${pf.map(t => `<li>${I.ok}<span>${esc(t)}</span></li>`).join('')}</ul>` : ''}
-    <div class="fx-boite"><p class="fx-lab">${I.box} Dans la boîte</p><p data-l="1">${neuf ? 'Le contenu d’origine du fabricant. Chargeur secteur non fourni.' : 'Le smartphone, réinitialisé, et un câble USB-C. Chargeur secteur non fourni.'}</p></div></div>
+    <div class="fx-boite"><p class="fx-lab">${I.box} Dans la boîte</p><p data-l="1">${neuf ? 'Le contenu d’origine du fabricant.<br>Chargeur secteur non fourni.' : 'Le smartphone et un câble USB-C.<br>Chargeur secteur non fourni.'}</p></div></div>
    <div><h2>Caractéristiques</h2><table class="specs">${specsTel(p, o).map(s => `<tr><th>${esc(s[0])}</th><td>${esc(s[1])}</td></tr>`).join('')}</table></div>
   </section>
   ${neuf ? '' : carnet()}
   <section class="fx-sec acc">
-   ${neuf ? '' : `<details><summary>Reconditionné : ce qui est contrôlé</summary><ul><li>Écran et tactile</li><li>Appareils photo avant et arrière, micros, haut-parleurs</li><li>Wi-Fi, Bluetooth, réseau, recharge</li><li>Batterie : 80 % de capacité minimum</li><li>Données effacées, aucun compte ${p.m === 'Apple' ? 'iCloud' : 'Google ou Samsung'} lié</li></ul></details>`}
-   <details><summary>Livraison</summary><p data-l="1">${o.prix >= ctx.GRAT ? 'Livraison offerte via bpost en Belgique, à domicile ou en point relais.' : `Livraison via bpost en Belgique, à domicile (${eur(ctx.LIVR.dom.p)}) ou en point relais (${eur(ctx.LIVR.pt.p)}), offerte dès ${eur0(ctx.GRAT)} d’achat.`}<br>${esc(ctx.DELAI)}, avec un numéro de suivi envoyé par e-mail.<br>Ou remise en main propre avec transfert de vos données (${eur0(ctx.LIVR.main.p)}) en Brabant wallon, à Charleroi, Namur et Bruxelles.</p></details>
-   <details><summary>Retours et garantie</summary><p data-l="1">Vous avez 14 jours après réception pour vous rétracter, sans justification. Les frais de renvoi sont à votre charge.<br>La protection d’écran posée et le transfert de données, une fois réalisés à votre demande, ne sont pas remboursables.<br>${neuf ? 'Garantie légale de conformité de deux ans.' : 'Garantie légale de conformité d’un an : ce smartphone est un bien d’occasion (reconditionné).'}<br><a href="javascript:legal('cgv')">Conditions générales de vente</a></p></details>
+   <details><summary>Livraison</summary><p data-l="1">${o.prix >= ctx.GRAT ? `La livraison est offerte pour ce smartphone, à domicile ou en point relais bpost.` : `Livraison bpost en Belgique : ${eur(ctx.LIVR.dom.p)} à domicile, ${eur(ctx.LIVR.pt.p)} en point relais.<br>Elle est offerte dès ${eur0(ctx.GRAT)} d’achat.`}<br>Votre commande est préparée et expédiée sous 3 jours ouvrés.<br>Le numéro de suivi vous est envoyé par e-mail dès l’expédition.<br>Vous préférez être accompagné ?<br>Je peux vous remettre le smartphone en main propre et transférer vos données depuis votre ancien appareil (${eur0(ctx.LIVR.main.p)}).</p></details>
+   <details><summary>Retours et garantie</summary><p data-l="1">Vous disposez de 14 jours après la réception pour exercer votre droit de rétractation, sans avoir à vous justifier.<br>Les frais de renvoi restent à votre charge.<br>La pose de la protection d’écran et le transfert de données, réalisés à votre demande, ne sont pas remboursables.<br>${neuf ? 'Ce smartphone neuf bénéficie de la garantie légale de conformité de 2 ans.' : 'Ce smartphone reconditionné est un bien d’occasion.<br>Il bénéficie de la garantie légale de conformité de 1 an.'}<br><a href="javascript:legal('cgv')">Conditions générales de vente</a></p></details>
   </section>
   ${aussi.length ? `<section class="fx-sec"><h2>Vous aimerez aussi</h2><div class="bq-g">${aussi.map(carteTel).join('')}</div></section>` : ''}
   </div>
@@ -258,35 +277,35 @@ export function ficheAcc(g, A, ctx) {
   const grades = g.cat === 'montres' ? g.v.filter(x => infoAcc(x).col === f.col) : [];
   const titre = cq ? 'Coque ' + (f.type || 'de protection') + ' pour ' + a.pour : g.titre;
   const imgs = a.gal.length ? a.gal : [a.img];
-  const tel = cq ? ctx.PH.find(p => norm(a.pour) === norm(p.n) || norm(a.pour) === norm(p.m + ' ' + p.n)) : null;
+  const tel = cq ? ctx.PH.find(p => norm(a.pour) === norm(p.n) || norm(a.pour) === norm(nomTel(p))) : null;
   const assortis = cq ? [] : ctx.AC.filter(x => x.cat !== 'coques' && x.cat !== 'montres' && x.cat !== a.cat && x.mk === a.mk && infoAcc(x).col === f.col).slice(0, 2);
   const autres = groupes(ctx.AC).filter(x => x.cat === g.cat && x.cle !== g.cle).slice(0, 4);
   return `<main class="page fx"><div class="wr">
   ${fil([[CATN[g.cat] || 'Accessoires', '/boutique.html#/?cat=' + g.cat], [cq ? a.pour : g.titre]])}
   <div class="fx-haut">
-   ${galerie(imgs, titre, esc(a.pho || 'Photo de l’article') + (f.col ? ' · ' + esc(maj1(f.col)) : ''), 'ac')}
+   ${galerie(imgs, titre, '', 'ac')}
    <div class="fx-info">
     <p class="fx-mk">${cq ? 'Coque de protection' : esc(a.mk)} · ${reco ? 'reconditionné' : 'neuf'}</p>
     <h1>${esc(titre)}</h1>
-    <div class="fx-prix"><b>${eur(a.p)}</b><span>${cq ? esc(f.col ? maj1(f.col) : 'Transparente') : esc(f.grade ? 'Reconditionnée, grade ' + f.grade : a.pour || '')}</span></div>
-    <p class="fx-dispo ${a.st <= 2 ? 'w' : ''}" data-l="1"><i></i>${a.st <= 2 ? 'Plus que ' + a.st + ' en stock' : 'En stock'} · ${esc(ctx.DELAI)}</p>
+    <div class="fx-prix"><b>${eur(a.p)}</b></div>
     ${types.length > 1 ? `<div class="fx-opt"><p class="fx-lab">Modèle de coque</p><div class="fx-choix">${types.map(([t, x]) => `<button type="button" class="fx-ch ${t === f.type ? 'on' : ''}" onclick="setA('${esc(x.id)}')" aria-pressed="${t === f.type}"><b>${esc(maj1(t) || 'Standard')}</b><em>${eur(x.p)}</em></button>`).join('')}</div></div>` : ''}
     ${couleurs.length > 1 ? `<div class="fx-opt"><p class="fx-lab">Couleur · <span>${esc(maj1(f.col))}</span></p><div class="fx-coul">${couleurs.map(([c, x]) => `<button type="button" class="fx-sw ${x.id === a.id ? 'on' : ''}" onclick="setA('${esc(x.id)}')" aria-pressed="${x.id === a.id}"><i style="background:${esc(COULH[c] || '#e5e5ea')}"></i><span>${esc(maj1(c))}</span></button>`).join('')}</div></div>` : ''}
-    ${grades.length > 1 ? `<div class="fx-opt"><p class="fx-lab">État</p><div class="fx-choix">${grades.sort((x, y) => infoAcc(x).grade.localeCompare(infoAcc(y).grade)).map(x => `<button type="button" class="fx-ch ${x.id === a.id ? 'on' : ''}" onclick="setA('${esc(x.id)}')" aria-pressed="${x.id === a.id}"><b>Grade ${esc(infoAcc(x).grade)}</b><em>${eur(x.p)}</em></button>`).join('')}</div><p class="fx-note" data-l="1">Grade A : traces d’usage légères. Grade B : traces visibles. Grade C : traces marquées. Le fonctionnement est identique.</p></div>` : ''}
+    ${grades.length > 1 ? `<div class="fx-opt"><p class="fx-lab">État</p><div class="fx-choix">${grades.sort((x, y) => infoAcc(x).grade.localeCompare(infoAcc(y).grade)).map(x => `<button type="button" class="fx-ch ${x.id === a.id ? 'on' : ''}" onclick="setA('${esc(x.id)}')" aria-pressed="${x.id === a.id}"><b>Grade ${esc(infoAcc(x).grade)}</b><em>${eur(x.p)}</em></button>`).join('')}</div><p class="fx-note" data-l="1">Grade A : traces d’usage légères.<br>Le fonctionnement est identique à celui d’un appareil neuf.</p></div>` : ''}
     ${f.pf.length ? `<ul class="fx-pf">${f.pf.map(t => `<li>${I.ok}<span>${esc(t)}</span></li>`).join('')}</ul>` : ''}
     ${tel ? `<a class="fx-lien" href="${urlTel(tel)}">${im(tel.img)}<span><b>${esc(tel.n)}</b>Disponible dans la boutique · dès ${eur0(minPh(tel))}</span>${I.chev}</a>` : ''}
+    <p class="fx-dispo ${a.st <= 2 ? 'w' : ''}" data-l="1"><i></i>${a.st <= 2 ? 'Plus que ' + a.st + ' en stock' : 'En stock'} · <span data-exp>${expedition()}</span></p>
     <div class="fx-cta"><button type="button" class="btn l" onclick="ajoutAcc('${esc(a.id)}')">Ajouter au panier · ${eur(a.p)}</button></div>
     ${engagements(!reco, ctx, a.p)}
    </div>
   </div>
   <section class="fx-sec fx-desc">
-   <div><h2>Présentation</h2>${a.d ? `<p class="fx-bio" data-l="1">${esc(a.d).replace(/\n/g, '<br>')}</p>` : ''}</div>
+   <div><h2>Présentation</h2>${a.d ? `<p class="fx-bio" data-l="1">${phrases(a.d).replace(/\n/g, '<br>')}</p>` : ''}</div>
    ${f.sp.length ? `<div><h2>Caractéristiques</h2><table class="specs">${f.sp.map(s => `<tr><th>${esc(s[0])}</th><td>${esc(s[1])}</td></tr>`).join('')}</table></div>` : ''}
   </section>
   ${assortis.length ? `<section class="fx-sec"><h2>À associer</h2><div class="bq-g">${assortis.map(x => groupeDe(ctx.AC, x.id)).filter(Boolean).map(carteGroupe).join('')}</div></section>` : ''}
   <section class="fx-sec acc">
-   <details><summary>Livraison</summary><p data-l="1">${a.p >= ctx.GRAT ? 'Livraison offerte via bpost en Belgique.' : `Livraison via bpost en Belgique : ${eur(ctx.LIVACC)} à domicile, offerte dès ${eur0(ctx.GRAT)} d’achat.`}<br>${esc(ctx.DELAI)}, avec un numéro de suivi envoyé par e-mail.</p></details>
-   <details><summary>Retours et garantie</summary><p data-l="1">Vous avez 14 jours après réception pour vous rétracter, sans justification. Les frais de renvoi sont à votre charge.<br>Garantie légale de conformité de ${reco ? 'un an : cet article est un bien d’occasion (reconditionné).' : 'deux ans.'}<br><a href="javascript:legal('cgv')">Conditions générales de vente</a></p></details>
+   <details><summary>Livraison</summary><p data-l="1">${a.p >= ctx.GRAT ? 'La livraison est offerte pour cet article, à domicile ou en point relais bpost.' : `Livraison bpost en Belgique : ${eur(ctx.LIVACC)} à domicile, ${eur(ctx.LIVPTACC)} en point relais.<br>Elle est offerte dès ${eur0(ctx.GRAT)} d’achat.`}<br>Votre commande est préparée et expédiée sous 3 jours ouvrés.<br>Le numéro de suivi vous est envoyé par e-mail dès l’expédition.</p></details>
+   <details><summary>Retours et garantie</summary><p data-l="1">Vous disposez de 14 jours après la réception pour exercer votre droit de rétractation, sans avoir à vous justifier.<br>Les frais de renvoi restent à votre charge.<br>${reco ? 'Cet article reconditionné est un bien d’occasion.<br>Il bénéficie de la garantie légale de conformité de 1 an.' : 'Cet article neuf bénéficie de la garantie légale de conformité de 2 ans.'}<br><a href="javascript:legal('cgv')">Conditions générales de vente</a></p></details>
   </section>
   ${autres.length ? `<section class="fx-sec"><h2>${cq ? 'Coques pour d’autres modèles' : 'Dans la même catégorie'}</h2><div class="bq-g">${autres.map(carteGroupe).join('')}</div></section>` : ''}
   </div>
@@ -298,7 +317,7 @@ export function ficheAcc(g, A, ctx) {
 const dispoLd = 'https://schema.org/InStock';
 export function ldTel(p) {
   const offres = p.of.map(o => ({ '@type': 'Offer', sku: o.pid, price: o.prix.toFixed(2), priceCurrency: 'EUR', availability: dispoLd, itemCondition: o.etat === 'neuf' ? 'https://schema.org/NewCondition' : 'https://schema.org/RefurbishedCondition', url: SITE + urlTel(p), seller: { '@type': 'Organization', name: 'IT Soluce' } }));
-  return { '@context': 'https://schema.org', '@type': 'Product', name: p.m + ' ' + p.n, brand: { '@type': 'Brand', name: p.m }, image: [...new Set(p.of.flatMap(o => o.gal.length ? o.gal : [o.img]).filter(urlOk).map(u => u[0] === '/' ? SITE + u : u))], description: texteTel(p, p.of[0]), offers: offres };
+  return { '@context': 'https://schema.org', '@type': 'Product', name: nomTel(p), brand: { '@type': 'Brand', name: p.m }, image: [...new Set(p.of.flatMap(o => o.gal.length ? o.gal : [o.img]).filter(urlOk).map(u => u[0] === '/' ? SITE + u : u))], description: texteTel(p, p.of[0]), offers: offres };
 }
 export function ldGroupe(g) {
   const a = g.a;

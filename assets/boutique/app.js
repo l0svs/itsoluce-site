@@ -6,7 +6,7 @@
    (commande et paiement Mollie, rétractation, comptes).
    ═══════════════════════════════════════════════════════════ */
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
-import { esc, eur, eur0, norm, I, HYD, CAB, im, ETAT, minPh, preparer, groupes, urlTel, urlAcc, coquesPour, carteTel, carteGroupe, nav as navHtml, offreP, ficheTel, ficheAcc, carnet } from './vues.js?v=20261217d'
+import { esc, eur, eur0, norm, I, HYD, CAB, im, ETAT, minPh, preparer, groupes, urlTel, urlAcc, coquesPour, carteTel, carteGroupe, nav as navHtml, offreP, ficheTel, ficheAcc, carnet, nomTel, expedition } from './vues.js?v=20261218a'
 const SB='https://esltsiutcjcwdbhkkvms.supabase.co';
 const SK='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVzbHRzaXV0Y2pjd2RiaGtrdm1zIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODE3NjM2OTEsImV4cCI6MjA5NzMzOTY5MX0.Sl2cdnqEr7VSBeq1wwMBpfQW9yBB0IG9RkOiZi9GXvo';
 const FN=SB+'/functions/v1/boutique';
@@ -44,12 +44,12 @@ const visuL=l=>l.type==='protection'?HYD:l.type==='inclus'?CAB:im(l.image);
 
 /* ── Catalogue (base de données) ── */
 let PH=[],AC=[],PROT=19.95,GRAT=50,DELAI='Expédié sous 2 à 3 jours ouvrables',CAT_OK=false,CAT_ERR=false;
-let LIVACC=7.95;
+let LIVACC=4.95;
 const BP='<img src="/img/transport/bpost.svg" alt="bpost" class="bp" width="48" height="28">';
 const LIVR={
  dom:{n:'Livraison à domicile via bpost',d:'Avec signature à la remise · numéro de suivi par e-mail',p:5.95},
  pt:{n:'Point relais bpost',d:'Bureau de poste, point poste ou distributeur bbox 24/7 au choix · numéro de suivi par e-mail',p:4.95},
- main:{n:'Remise en main propre et transfert de vos données',d:'Je vous apporte le smartphone et je transfère vos données depuis l’ancien appareil · Brabant wallon, Charleroi, Namur, Bruxelles',p:85,tel:true}
+ main:{n:'Remise en main propre et transfert de vos données',d:'Je vous remets le smartphone en main propre.<br>Je transfère vos données depuis votre ancien appareil.',p:85,tel:true}
 };
 async function chargerCatalogue(){
   const {data,error}=await sb.rpc('boutique_catalogue');
@@ -147,7 +147,28 @@ function volerVersPanier(){
 }
 /* apparition au défilement des blocs placés sous l'écran */
 const OBS='IntersectionObserver' in window?new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){x.target.classList.add('vu');OBS.unobserve(x.target)}}),{rootMargin:'0px 0px -8% 0px'}):null;
+/* Recadrage : les photos fournisseur ont souvent de grandes marges blanches.
+   On mesure la zone utile (pixels non blancs) et on agrandit l'image pour qu'elle remplisse
+   le cadre, en restant centrée. Sans accès aux pixels (image externe), l'image reste telle quelle. */
+const CAD=document.createElement('canvas');CAD.width=CAD.height=96;const CTX=CAD.getContext('2d',{willReadFrequently:true});
+function cadrer(img){
+  img.style.transform='';
+  if(!img.naturalWidth||!CTX)return;
+  try{
+    CTX.clearRect(0,0,96,96);CTX.drawImage(img,0,0,96,96);
+    const d=CTX.getImageData(0,0,96,96).data;let x0=96,y0=96,x1=-1,y1=-1;
+    for(let y=0;y<96;y++)for(let x=0;x<96;x++){const i=(y*96+x)*4;if(d[i+3]>20&&(d[i]<236||d[i+1]<236||d[i+2]<236)){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}}
+    if(x1<0)return;
+    const w=(x1-x0+1)/96,h=(y1-y0+1)/96,k=Math.min(1.9,Math.max(1,.94/Math.max(w,h)));
+    if(k<1.04)return;
+    const cx=((x0+x1+1)/2/96-.5)*100,cy=((y0+y1+1)/2/96-.5)*100;
+    img.style.transform=`scale(${k.toFixed(3)}) translate(${(-cx).toFixed(2)}%,${(-cy).toFixed(2)}%)`;
+  }catch(e){}
+}
+function cadrerTout(){document.querySelectorAll('.fx-big img.pi,.bq-im img.pi,.bcard__img img').forEach(img=>{if(img.dataset.cad)return;img.dataset.cad='1';img.addEventListener('load',()=>cadrer(img));if(img.complete)cadrer(img)})}
+window.cadrerTout=cadrerTout;
 function animerPage(){
+  cadrerTout();
   const m=$('#app').querySelector('main');if(!m||MOINS.matches)return;
   m.classList.add('entre');
   if(!OBS)return;
@@ -216,7 +237,7 @@ const RAYONS=[['tout','Tout'],['phones','Smartphones'],['coques','Coques'],['cha
 const dansRayon=(g,r)=>r==='charge'?g.cat==='chargeurs'||g.cat==='cables':g.cat===r;
 let F={marque:'Toutes',etat:'tous',tri:'pop',q:'',bud:''};
 const BUD={petit:[0,250,'Moins de 250 €','Le fiable du quotidien'],moyen:[250,600,'250 à 600 €','Le meilleur rapport qualité-prix'],haut:[600,1e9,'Plus de 600 €','Le haut de gamme']};
-const ENGS=()=>`<ul class="bq-eng"><li>${I.shield}<span><b>Garantie 1 à 2 ans</b><small>1 an sur le reconditionné, 2 ans sur le neuf</small></span></li><li>${I.bat}<span><b>Batterie 80 % minimum</b><small>Sur chaque reconditionné, contrôlée à Tubize</small></span></li><li>${I.truck}<span><b>Livraison offerte dès ${eur0(GRAT)}</b><small>bpost, avec suivi · ou remise en main propre</small></span></li><li>${I.back}<span><b>14 jours pour changer d’avis</b><small>Rétractation sans justification</small></span></li></ul>`;
+const ENGS=()=>`<ul class="bq-eng"><li>${I.shield}<span><b>Garantie 1 à 2 ans</b><small>1 an sur le reconditionné, 2 ans sur le neuf</small></span></li><li>${I.bat}<span><b>Batterie 80 % minimum</b><small>Sur chaque reconditionné, contrôlée à l’atelier</small></span></li><li>${I.truck}<span><b>Livraison offerte dès ${eur0(GRAT)}</b><small>bpost, avec suivi · ou remise en main propre</small></span></li><li>${I.back}<span><b>14 jours pour changer d’avis</b><small>Rétractation sans justification</small></span></li></ul>`;
 function vBoutique(q={}){
   if(CAT_ERR)return nav()+`<main class="page"><div class="wr"><div class="merci"><h1>La boutique est momentanément indisponible</h1><p>Réessayez dans quelques minutes, ou appelez-moi au +32 474 05 66 59.</p></div></div></main>`;
   if(!CAT_OK)return chargement();
@@ -243,11 +264,11 @@ function vBoutique(q={}){
     const gs=G.filter(g=>dansRayon(g,k)&&(!rech||norm(g.titre+' '+g.v.map(x=>x.pour+' '+x.n).join(' ')).includes(rech)));
     if(!gs.length&&(tout||rech&&cat!==k))continue;
     const lim=tout&&!rech?8:999;
-    sections.push(`<section class="bq-sec">${tete(k,titre,sous,gs.length,lim)}${gs.length?`<div class="bq-g">${gs.slice(0,lim).map(carteGroupe).join('')}</div>`:'<p class="bq-vide">Aucun article pour cette recherche.</p>'}${k==='coques'?'<p class="bq-aide">Votre modèle n’est pas dans la liste ? <a href="/#contact">Écrivez-moi</a> : je vérifie s’il existe une coque pour lui.</p>':''}</section>`);
+    sections.push(`<section class="bq-sec">${tete(k,titre,sous,gs.length,lim)}${gs.length?`<div class="bq-g">${gs.slice(0,lim).map(carteGroupe).join('')}</div>`:'<p class="bq-vide">Aucun article pour cette recherche.</p>'}${k==='coques'?'<p class="bq-aide">Vous ne trouvez pas la coque de votre smartphone ?<br><a href="/#contact">Contactez-moi</a> : je recherche le modèle adapté et je vous confirme sa disponibilité sous 24 heures.</p>':''}</section>`);
   }
   const filtrant=F.bud||F.etat!=='tous'||F.marque!=='Toutes'||F.q;
   return nav()+`<main class="page bq"><div class="wr">
-  <header class="bq-tete"><h1>Trouvez le bon téléphone, sans vous tromper.</h1><p>Smartphones neufs et reconditionnés, contrôlés à l’atelier de Tubize, et les accessoires qui vont avec.</p>${filtrant?`<button type="button" class="bq-raz" onclick="razF()">Effacer les filtres</button>`:''}${ENGS()}</header>
+  <header class="bq-tete"><h1>Trouvez le bon téléphone, sans vous tromper.</h1><p>Smartphones neufs et reconditionnés, montres connectées, chargeurs et câbles de charge.<br>Chaque appareil est contrôlé à l’atelier avant l’envoi et vendu avec une garantie.</p>${filtrant?`<button type="button" class="bq-raz" onclick="razF()">Effacer les filtres</button>`:''}${ENGS()}</header>
   <div class="bq-barre"><nav class="bq-onglets" aria-label="Rayons">${ray.map(([k,t])=>`<a href="#/?cat=${k}" class="${cat===k?'on':''}" ${cat===k?'aria-current="page"':''}>${t}</a>`).join('')}</nav>
    <label class="bq-rch">${I.search}<input id="rch" type="search" value="${esc(F.q)}" placeholder="Rechercher un modèle, un accessoire…" oninput="chercher(this.value)" aria-label="Rechercher dans la boutique"></label></div>
   <div id="res">${sections.join('')||`<p class="bq-vide">Aucun résultat pour « ${esc(F.q)} ».<br>Cherchez un autre modèle, ou <a href="/#contact">écrivez-moi</a> : je peux vous le trouver.</p>`}</div>
@@ -261,7 +282,7 @@ let rchT=null;
 window.chercher=function(v){F.q=String(v).slice(0,60);clearTimeout(rchT);rchT=setTimeout(()=>{const el=$('#rch'),pos=el?el.selectionStart:0;rendre(true);const n=$('#rch');if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch(e){}}},180)};
 
 /* ── Fiches : page statique /boutique/<slug>/ (window.FICHE) ou adresse #/s/<slug> ── */
-const ctx=()=>({PH,AC,PROT,GRAT,DELAI,LIVR,LIVACC});
+const ctx=()=>({PH,AC,PROT,GRAT,DELAI,LIVR,LIVACC,LIVPTACC});
 function trouver(s){
   const p=PH.find(x=>urlTel(x)==='/boutique/'+s+'/');if(p)return {p};
   const g=groupes(AC).find(x=>x.slug===s);return g?{g}:null;
@@ -272,9 +293,11 @@ function vFiche(s){
   if(!CAT_OK)return CAT_ERR?vBoutique({}):chargement();
   const f=trouver(s);
   if(!f)return indispo('Cet article n’est plus disponible');
-  if(f.p){if(P.id!==f.p.id)P={id:f.p.id,coque:false,ch:false,prot:false};if(!FICHE)document.title=f.p.m+' '+f.p.n+' · Boutique IT Soluce';return nav()+ficheTel(f.p,P,ctx())}
+  if(f.p){if(P.id!==f.p.id)P={id:f.p.id,coque:false,ch:false,prot:false};const h=nav()+ficheTel(f.p,P,ctx());const o=offreP(f.p,P).o;
+    /* onglet du navigateur : toujours le prix affiché sur la page */
+    document.title=`${nomTel(f.p)} ${o.etat==='neuf'?'neuf':'reconditionné'} · ${eur0(o.prix)} · IT Soluce`;return h}
   if(!f.g.v.some(x=>x.id===A.id))A={id:f.g.v[0].id};
-  if(!FICHE)document.title=f.g.titre+' · Boutique IT Soluce';
+  const va=f.g.v.find(x=>x.id===A.id)||f.g.v[0];document.title=`${f.g.titre} · ${eur(va.p)} · IT Soluce`;
   return nav()+ficheAcc(f.g,A,ctx());
 }
 window.setP=function(k,v){P[k]=v;rendre(true)};
@@ -296,7 +319,7 @@ window.ajoutAcc=function(id){const a=acc(id);if(a&&ajouter(ligneAcc(a)))ouvrirPa
 
 /* ═════════ COMMANDE ═════════ */
 let C={livr:'dom',creer:true,err:{},pts:null,pt:null};
-let LIVPTACC=6.95;
+let LIVPTACC=3.95;
 const prixLivr=(k,s)=>k==='dom'||k==='pt'?(GRAT>0&&s>=GRAT?0:k==='pt'?(aUnPhone()?LIVR.pt.p:LIVPTACC):(aUnPhone()?LIVR.dom.p:LIVACC)):LIVR[k].p;
 const txtLivr=(k,s)=>prixLivr(k,s)===0?'Offerte':eur(prixLivr(k,s));
 const resteGrat=s=>GRAT>0&&s<GRAT?`<div class="note" style="text-align:left;margin-top:6px">Plus que ${eur(GRAT-s)} pour la livraison offerte.</div>`:'';
@@ -339,7 +362,7 @@ function vCommande(){
   const serv=C.pro?[]:[hyd?'la protection d’écran soit posée':'',C.livr==='main'?'le transfert de mes données soit réalisé':''].filter(Boolean);
   const corps=`<div class="bloc"><b>1. Vos coordonnées</b>${pro}${coord}</div>
    <div class="bloc"><b>2. Livraison</b>${modes().map(([k,l])=>`<label class="mode ${C.livr===k?'on':''}"><input type="radio" name="lv" ${C.livr===k?'checked':''} onchange="lireC();C.err={};C.livr='${k}';rendre(true);${k==='pt'?'if(C.pts==null)chercherPoints()':''}"><span>${k==='dom'||k==='pt'?BP:''}<b>${l.n}</b><small>${l.d}</small></span><em>${txtLivr(k,s)}</em></label>`).join('')}${adr}</div>
-   <div class="bloc"><b>3. Paiement</b><p style="font-size:14px;color:var(--t2)">Vous êtes redirigé vers la page de paiement sécurisée de Mollie : Bancontact, carte bancaire, Apple Pay, Google Pay ou Belfius.</p>
+   <div class="bloc"><b>3. Paiement</b><p style="font-size:14px;color:var(--t2)">Vous serez redirigé vers la page de paiement sécurisée de Mollie.<br>Moyens de paiement acceptés : Bancontact, carte bancaire, Apple Pay, Google Pay et Belfius.</p>
     <label class="coche"><input type="checkbox" id="c-cgv" ${C.cgv?'checked':''} onchange="C.cgv=this.checked;if(C.err.cgv){delete C.err.cgv;lireC();rendre(true)}"><span>J’accepte les <a href="javascript:legal('cgv')">conditions générales de vente</a>, dont la garantie légale d’un an sur les smartphones reconditionnés (biens d’occasion) et de deux ans sur les produits neufs.<br>J’ai lu la <a href="javascript:legal('confidentialite')">politique de confidentialité</a>.</span></label>${e.cgv?'<div class="f"><span class="msg" style="margin-top:6px">Merci d’accepter les conditions pour continuer.</span></div>':''}
     ${serv.length?`<label class="coche"><input type="checkbox" id="c-ser" ${C.ser?'checked':''} onchange="C.ser=this.checked;if(C.err.ser){delete C.err.ser;lireC();rendre(true)}"><span>Je demande que ${serv.join(' et ')} avant la fin du délai de rétractation, et je reconnais qu’une fois réalisé${serv.length>1?'s, ces services ne sont plus remboursables':', ce service n’est plus remboursable'}.</span></label>${e.ser?'<div class="f"><span class="msg" style="margin-top:6px">Nécessaire pour réaliser ce service.</span></div>':''}`:''}
     ${C.errSrv?`<div class="alerte e" style="margin-top:14px">${I.info}<span>${esc(C.errSrv)}</span></div>`:''}
@@ -500,7 +523,7 @@ let L={};
 function authCadre(form){
   return nav()+`<main class="auth"><section class="auth-v"><div><h2>Votre espace IT Soluce</h2><ul>
    <li>${I.bag}<span>Vos commandes de la boutique et leur suivi</span></li><li>${I.star}<span>Votre Pack Sérénité : ce qu’il vous reste, en un coup d’œil</span></li><li>${I.tool}<span>Vos réparations en cours et passées</span></li><li>${I.doc}<span>Toutes vos factures et vos garanties</span></li></ul></div>
-   <small>IT Soluce · Tubize</small></section>
+   </section>
   <section class="auth-f"><div class="af">${form}</div></section></main>`;
 }
 const msgL=()=>L.msg?`<div class="alerte ${L.msg[0]}">${L.msg[0]==='ok'?I.ok:I.info}<span>${L.msg[1]}</span></div>`:'';
