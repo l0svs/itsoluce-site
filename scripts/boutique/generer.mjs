@@ -26,7 +26,7 @@ const SK = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI
 /* vues.js est un module ES du site : chargé tel quel (pas de package.json à publier) */
 const src = fs.readFileSync(path.join(RACINE, 'assets/boutique/vues.js'), 'utf8');
 const V = await import('data:text/javascript;base64,' + Buffer.from(src).toString('base64'));
-const { esc, eur0, nomTel, preparer, groupes, urlTel, urlGroupe, ficheTel, ficheAcc, nav, ldTel, ldGroupe, ldFil, minPh, etatsDe, SITE, CATN, slug } = V;
+const { esc, eur0, nomTel, preparer, groupes, urlTel, urlGroupe, ficheTel, ficheAcc, nav, ldTel, ldGroupe, ldFil, minPh, etatsDe, SITE, CATN, slug, infoAcc } = V;
 
 async function catalogue() {
   const r = await fetch(SB + '/rest/v1/rpc/boutique_catalogue', { method: 'POST', headers: { apikey: SK, Authorization: 'Bearer ' + SK, 'Content-Type': 'application/json' }, body: '{}' });
@@ -69,7 +69,7 @@ ${MARQUE}
 <link rel="apple-touch-icon" sizes="180x180" href="/favicon_io/apple-touch-icon.png">
 <link href="/assets/fonts/inter.css?v=20261116" rel="stylesheet">
 <link href="/assets/boutique/app.css?v=${version}" rel="stylesheet">
-<link rel="modulepreload" href="/assets/boutique/vues.js?v=20261218a">
+<link rel="modulepreload" href="/assets/boutique/vues.js?v=20261218c">
 ${ld.map(o => `<script type="application/ld+json">${json(o)}</script>`).join('\n')}
 <script>window.PAGE='boutique';window.FICHE={s:${json(s)}}</script>
 <script src="/assets/js/attente.js"></script>
@@ -109,7 +109,7 @@ for (const p of PH) {
 for (const g of groupes(AC)) {
   const url = urlGroupe(g), a = g.a;
   const titre = `${g.titre} · ${g.v.length > 1 ? 'dès ' : ''}${eur0(g.min)} · IT Soluce`;
-  const desc = coupe(`${g.titre}${g.cat === 'coques' ? '' : ' (' + a.mk + ')'}, ${g.v.length > 1 ? 'dès ' : ''}${eur0(g.min)}. ${String(a.d || '').split('\n')[0]} Livraison bpost en Belgique.`, 158);
+  const desc = coupe(`${g.titre}${g.cat === 'coques' ? '' : ' (' + a.mk + ')'}, ${g.v.length > 1 ? 'dès ' : ''}${eur0(g.min)}. ${String(infoAcc(a).d || '').split('\n')[0]} Livraison bpost en Belgique.`, 158);
   pages.push({ s: g.slug, url, html: page({ titre, desc, url, s: g.slug, image: a.gal[0] || a.img, app: nav(null) + ficheAcc(g, { id: a.id }, ctx),
     ld: [ldGroupe(g), ldFil([['Boutique', '/boutique.html'], [CATN[g.cat] || 'Accessoires', '/boutique.html#/?cat=' + g.cat], [g.titre, url]])] }) });
 }

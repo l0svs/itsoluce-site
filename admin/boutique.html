@@ -1268,7 +1268,7 @@ async function chargerStock(){
     const ach=id=>{const b=bpm[id]||{};return b.utopya_sku?um[b.utopya_sku]??null:b.foneday_id?fm[b.foneday_id]??null:null}
     const d=cat.data||{},L=[]
     for(const m of d.PH||[])for(const o of m.of||[])if(o.st>0)L.push({id:o.pid,nom:m.n,detail:[o.cap?o.cap+' Go':'',o.etat==='reco'?'Reconditionné':'Neuf',o.col].filter(Boolean).join(' · '),prix:Number(o.prix),st:o.st,achat:ach(o.pid),tel:true,cat:'phones',etat:o.etat,marque:m.m,img:o.img||m.img})
-    for(const a of d.AC||[])if(a.st>0)L.push({id:a.id,nom:a.cat==='coques'?'Coque de protection':a.n,detail:a.pour||'',prix:Number(a.p),st:a.st,achat:ach(a.id),cat:a.cat,marque:a.marque||a.mk||'',img:a.img})
+    for(const a of d.AC||[])if(a.st>0)L.push({id:a.id,nom:a.n||'Coque de protection',detail:a.pour||'',prix:Number(a.p),st:a.st,cmd:!!a.g,achat:ach(a.id),cat:a.cat,marque:a.marque||a.mk||'',img:a.img})
     return L
 }
 /* ═══ Onglet « Stock à vendre » ═══ */
@@ -1301,7 +1301,7 @@ window.stRendre=function(){
   r.forEach(p=>{const pr=p.detail.split(' · ').filter(x=>!/^(Neuf|Reconditionné)$/.test(x)),col=p.tel&&pr.length>1?pr.pop():'',k=p.tel?[p.nom,pr.join(' · '),p.etat].join('|'):p.id
     if(!M[k]){M[k]={k,base:p,sous:p.tel?pr.join(' · '):p.detail,v:[]};G.push(M[k])}M[k].v.push({p,col})})
   $('st-grid').innerHTML=G.length?G.slice(0,SV.n).map((g,i)=>{const s=Math.min(SVC[g.k]||0,g.v.length-1),p=g.v[s].p,m=p.achat!=null?p.prix-p.achat:null
-    return `<div class="st-c" style="animation-delay:${Math.min(i,20)*.02}s"><div class="st-im">${p.tel?`<span class="st-et ${p.etat==='neuf'?'n':'r'}">${p.etat==='neuf'?'Neuf':'Reco · Grade A'}</span>`:''}<span class="st-q ${p.st<=2?'bas':''}">${p.st>=9?'9+':p.st} en stock</span>${p.img?`<img src="${esc(imgU(p.img))}" alt="" loading="lazy">`:''}</div>
+    return `<div class="st-c" style="animation-delay:${Math.min(i,20)*.02}s"><div class="st-im">${p.tel?`<span class="st-et ${p.etat==='neuf'?'n':'r'}">${p.etat==='neuf'?'Neuf':'Reco · Grade A'}</span>`:''}<span class="st-q ${p.st<=2?'bas':''}">${p.cmd?'Sur commande':(p.st>=9?'9+':p.st)+' en stock'}</span>${p.img?`<img src="${esc(imgU(p.img))}" alt="" loading="lazy">`:''}</div>
     <div class="st-n">${esc(p.nom)}</div><div class="st-d">${esc(g.sous)}</div>
     ${g.v.length>1||g.v[0].col?`<div class="st-cols">${g.v.map((x,j)=>`<button class="${j===s?'on':''}" onclick="stCol('${esc(g.k).replace(/'/g,"\\'")}',${j})">${esc(x.col||'—')}</button>`).join('')}</div>`:''}
     <div class="st-p"><b>${eur(p.prix)}</b><small>${p.achat!=null?`achat ${eur(p.achat)}<br>marge <em>${eur(m)}</em>`:''}</small></div>
@@ -1327,7 +1327,7 @@ window.vCherProd=function(){
   if(q.length<2){box.innerHTML='';return}
   if(!V.cat){box.innerHTML='<div><button disabled>Chargement du stock…</button></div>';return}
   const mots=q.split(/\s+/),r=V.cat.filter(p=>!V.lignes.some(l=>l.id===p.id)&&mots.every(m=>nrm(p.nom+' '+p.detail).includes(m))).slice(0,10)
-  box.innerHTML=`<div>${r.length?r.map(p=>`<button onclick="vAjout('${esc(p.id)}')"><span>${esc(p.nom)}<small>${esc(p.detail)} · ${p.st>=9?'en stock':p.st+' en stock'}${p.achat!=null?' · achat '+eur(p.achat):''}</small></span><b>${eur(p.prix)}</b></button>`).join(''):'<button disabled>Aucun produit en stock pour cette recherche.</button>'}</div>`
+  box.innerHTML=`<div>${r.length?r.map(p=>`<button onclick="vAjout('${esc(p.id)}')"><span>${esc(p.nom)}<small>${esc(p.detail)} · ${p.cmd?'sur commande':p.st>=9?'en stock':p.st+' en stock'}${p.achat!=null?' · achat '+eur(p.achat):''}</small></span><b>${eur(p.prix)}</b></button>`).join(''):'<button disabled>Aucun produit en stock pour cette recherche.</button>'}</div>`
 }
 window.vAjout=function(id){const p=V.cat.find(x=>x.id===id);V.lignes.push({id:p.id,nom:p.nom,detail:p.detail,q:1,prix:p.prix,boutique:p.prix,achat:p.achat,st:p.st});$('v-prod').value='';$('v-prod-sug').innerHTML='';vRendre()}
 /* Prestations : les mêmes que dans Factures (table services) + protection d'écran.

@@ -437,7 +437,13 @@ html{overscroll-behavior-y:none}
 .pied{display:none}
 /* ── Navigation, accordéons, bouton retour ── */
 .nav{background:#fff!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
-.acc details>*:not(summary){animation:ouvre .3s cubic-bezier(.22,.61,.36,1) both}
+.acc details{overflow:hidden}
+.acc summary:after{transition:transform .35s cubic-bezier(.22,.61,.36,1)}
+.acc summary:hover{color:var(--a,#0052cc)}
+/* lignes du texte : apparition décalée, une phrase après l'autre */
+.acc .acc-l{display:block;opacity:0;transform:translateY(8px);filter:blur(2px);transition:opacity .45s ease,transform .5s cubic-bezier(.22,.61,.36,1),filter .45s ease;transition-delay:calc(var(--k,0)*55ms + 60ms)}
+.acc details.vu .acc-l{opacity:1;transform:none;filter:none}
+@media(prefers-reduced-motion:reduce){.acc .acc-l{transition:none;opacity:1;transform:none;filter:none}}
 .acc summary{transition:color .2s}
 .retour-h{display:inline-flex;align-items:center;gap:4px;background:none;border:0;color:var(--t2);font:inherit;font-size:13.5px;padding:10px 0 0;margin-left:max(22px,calc((100vw - 1080px)/2 + 22px));cursor:pointer;transition:color .2s}
 .retour-h:hover{color:var(--t1)}
@@ -513,6 +519,11 @@ html.fige{overflow:hidden}
 .bq-filtres{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
 .bq-filtres .segc{flex:0 0 auto;width:auto}
 .bq-filtres .chips{flex:1;min-width:0;margin:0;padding:0}
+/* coques : marque, type, puis modèle, chacun sur sa ligne */
+.bq-filtres.cq{flex-direction:column;align-items:stretch;gap:10px}
+.bq-filtres.cq .chips{flex:none;width:100%}
+.bq-filtres.cq .tri{align-self:flex-start;max-width:100%}
+.bq-filtres.cq .tri select{max-width:min(320px,70vw)}
 .bq-filtres .tri select{border:0;background:transparent;font-size:14px;font-weight:500;color:var(--t1);cursor:pointer;padding:4px 2px}
 .bq-plus{display:flex;align-items:center;justify-content:center;gap:8px;margin:22px auto 0;width:max-content;max-width:100%;padding:12px 22px;border-radius:99px;background:var(--bg);color:var(--t1);font-size:15px;font-weight:500;transition:background .2s}
 .bq-plus:hover{background:#e8e8ed}

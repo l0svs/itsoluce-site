@@ -6,7 +6,7 @@
    (commande et paiement Mollie, rétractation, comptes).
    ═══════════════════════════════════════════════════════════ */
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
-import { esc, eur, eur0, norm, I, HYD, CAB, im, ETAT, minPh, preparer, groupes, urlTel, urlAcc, coquesPour, carteTel, carteGroupe, nav as navHtml, offreP, ficheTel, ficheAcc, carnet, nomTel, expedition } from './vues.js?v=20261218a'
+import { esc, eur, eur0, norm, I, HYD, CAB, im, ETAT, minPh, preparer, groupes, urlTel, urlAcc, coquesPour, GAMMES, gammeF, carteTel, carteGroupe, nav as navHtml, offreP, ficheTel, ficheAcc, carnet, nomTel, expedition } from './vues.js?v=20261218c'
 const SB='https://esltsiutcjcwdbhkkvms.supabase.co';
 const SK='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVzbHRzaXV0Y2pjd2RiaGtrdm1zIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODE3NjM2OTEsImV4cCI6MjA5NzMzOTY5MX0.Sl2cdnqEr7VSBeq1wwMBpfQW9yBB0IG9RkOiZi9GXvo';
 const FN=SB+'/functions/v1/boutique';
@@ -235,7 +235,9 @@ const chargement=()=>nav()+`<main class="page"><div class="charge" role="status"
 /* Rayons : l'onglet actif est dans l'adresse (#/?cat=…) pour que le retour arrière et le partage fonctionnent. */
 const RAYONS=[['tout','Tout'],['phones','Smartphones'],['coques','Coques'],['charge','Chargeurs et câbles'],['montres','Montres']];
 const dansRayon=(g,r)=>r==='charge'?g.cat==='chargeurs'||g.cat==='cables':g.cat===r;
-let F={marque:'Toutes',etat:'tous',tri:'pop',q:'',bud:''};
+let F={marque:'Toutes',etat:'tous',tri:'pop',q:'',bud:'',cm:'',cg:'',ca:''};
+/* coques : marque du smartphone, catégorie de coque, appareil */
+const CQM=[['Apple','iPhone'],['Samsung','Samsung'],['Google','Google Pixel'],['Xiaomi','Xiaomi'],['Huawei','Huawei']];
 const BUD={petit:[0,250,'Moins de 250 €','Le fiable du quotidien'],moyen:[250,600,'250 à 600 €','Le meilleur rapport qualité-prix'],haut:[600,1e9,'Plus de 600 €','Le haut de gamme']};
 const ENGS=()=>`<ul class="bq-eng"><li>${I.shield}<span><b>Garantie 1 à 2 ans</b><small>1 an sur le reconditionné, 2 ans sur le neuf</small></span></li><li>${I.bat}<span><b>Batterie 80 % minimum</b><small>Sur chaque reconditionné, contrôlée à l’atelier</small></span></li><li>${I.truck}<span><b>Livraison offerte dès ${eur0(GRAT)}</b><small>bpost, avec suivi · ou remise en main propre</small></span></li><li>${I.back}<span><b>14 jours pour changer d’avis</b><small>Rétractation sans justification</small></span></li></ul>`;
 function vBoutique(q={}){
@@ -256,17 +258,29 @@ function vBoutique(q={}){
   const sections=[];
   if(cat==='tout'||cat==='phones'){
     const lim=tout&&!rech?8:999,vus=ph.slice(0,lim);
-    if(ph.length||!tout)sections.push(`<section class="bq-sec">${tete('phones','Smartphones','Neufs ou reconditionnés grade A, contrôlés avant l’envoi.',ph.length,lim)}${tout?'':filtresPh}${vus.length?`<div class="bq-g">${vus.map(carteTel).join('')}</div>`:'<p class="bq-vide">Aucun smartphone ne correspond à ces filtres.</p>'}${tout&&ph.length>lim?`<a class="bq-plus" href="#/?cat=phones">Voir les ${ph.length} smartphones ${I.fleche}</a>`:''}</section>`);
+    if(ph.length||!tout)sections.push(`<section class="bq-sec">${tete('phones','Smartphones','Neufs ou reconditionnés.<br>Chaque reconditionné passe sur l’établi avant de partir : écran, photos, réseau, batterie et autres.',ph.length,lim)}${tout?'':filtresPh}${vus.length?`<div class="bq-g">${vus.map(carteTel).join('')}</div>`:'<p class="bq-vide">Aucun smartphone ne correspond à ces filtres.</p>'}${tout&&ph.length>lim?`<a class="bq-plus" href="#/?cat=phones">Voir les ${ph.length} smartphones ${I.fleche}</a>`:''}</section>`);
   }
-  const blocs=[['coques','Coques de protection','Trouvez la coque de votre smartphone.'],['charge','Chargeurs et câbles','Accessoires d’origine Apple et Samsung, neufs.'],['montres','Montres connectées','Reconditionnées, contrôlées et garanties 1 an.']];
+  const blocs=[['coques','Coques de protection','Choisissez la marque, le type de coque et votre modèle.'],['charge','Chargeurs et câbles','Accessoires d’origine Apple et Samsung, neufs.'],['montres','Montres connectées','Reconditionnées, contrôlées et garanties 1 an.']];
   for(const [k,titre,sous] of blocs){
     if(!tout&&cat!==k)continue;
-    const gs=G.filter(g=>dansRayon(g,k)&&(!rech||norm(g.titre+' '+g.v.map(x=>x.pour+' '+x.n).join(' ')).includes(rech)));
+    let gs=G.filter(g=>dansRayon(g,k)&&(!rech||norm(g.titre+' '+g.v.map(x=>x.pour+' '+x.n).join(' ')).includes(rech)));
+    let filtresCq='';
+    if(k==='coques'&&!tout){
+      const ms=CQM.filter(([m])=>gs.some(g=>g.a.marque===m));if(!ms.some(([m])=>m===F.cm))F.cm='';
+      const gm=gs.filter(g=>!F.cm||g.a.marque===F.cm);
+      const cats=GAMMES.filter(([c])=>gm.some(g=>g.v.some(x=>gammeF(x.g)===c)));if(!cats.some(([c])=>c===F.cg))F.cg='';
+      const gc=gm.filter(g=>!F.cg||g.v.some(x=>gammeF(x.g)===F.cg));if(!gc.some(g=>g.slug===F.ca))F.ca='';
+      filtresCq=`<div class="bq-filtres cq"><div class="chips" role="group" aria-label="Marque du smartphone"><button type="button" class="${F.cm?'':'on'}" aria-pressed="${!F.cm}" onclick="filtre('cm','')">Toutes</button>${ms.map(([m,t])=>`<button type="button" class="${F.cm===m?'on':''}" aria-pressed="${F.cm===m}" onclick="filtre('cm','${esc(m)}')">${esc(t)}</button>`).join('')}</div>
+      <div class="chips" role="group" aria-label="Type de coque"><button type="button" class="${F.cg?'':'on'}" aria-pressed="${!F.cg}" onclick="filtre('cg','')">Tous les types</button>${cats.map(([c,t])=>`<button type="button" class="${F.cg===c?'on':''}" aria-pressed="${F.cg===c}" onclick="filtre('cg','${esc(c)}')">${esc(t)}</button>`).join('')}</div>
+      <label class="tri"><span>Mon smartphone</span><select onchange="filtre('ca',this.value)"><option value="">Tous les modèles (${gc.length})</option>${gc.map(g=>`<option value="${esc(g.slug)}" ${F.ca===g.slug?'selected':''}>${esc(g.a.pour)}</option>`).join('')}</select></label></div>`;
+      /* type choisi : la carte n'annonce que ce type et ouvre la fiche dessus */
+      gs=gc.filter(g=>!F.ca||g.slug===F.ca).map(g=>{if(!F.cg)return g;const v=g.v.filter(x=>gammeF(x.g)===F.cg);return Object.assign({},g,{v,a:v.find(x=>x.img)||v[0],min:Math.min(...v.map(x=>x.p)),q:'?t='+F.cg})});
+    }
     if(!gs.length&&(tout||rech&&cat!==k))continue;
     const lim=tout&&!rech?8:999;
-    sections.push(`<section class="bq-sec">${tete(k,titre,sous,gs.length,lim)}${gs.length?`<div class="bq-g">${gs.slice(0,lim).map(carteGroupe).join('')}</div>`:'<p class="bq-vide">Aucun article pour cette recherche.</p>'}${k==='coques'?'<p class="bq-aide">Vous ne trouvez pas la coque de votre smartphone ?<br><a href="/#contact">Contactez-moi</a> : je recherche le modèle adapté et je vous confirme sa disponibilité sous 24 heures.</p>':''}</section>`);
+    sections.push(`<section class="bq-sec">${tete(k,titre,sous,gs.length,lim)}${filtresCq}${gs.length?`<div class="bq-g">${gs.slice(0,lim).map(carteGroupe).join('')}</div>`:'<p class="bq-vide">Aucun article pour cette recherche.</p>'}${k==='coques'?'<p class="bq-aide">Vous ne trouvez pas la coque de votre smartphone ?<br><a href="/#contact">Contactez-moi</a> : je recherche le modèle adapté et je vous confirme sa disponibilité sous 24 heures.</p>':''}</section>`);
   }
-  const filtrant=F.bud||F.etat!=='tous'||F.marque!=='Toutes'||F.q;
+  const filtrant=F.bud||F.etat!=='tous'||F.marque!=='Toutes'||F.q||F.cm||F.cg||F.ca;
   return nav()+`<main class="page bq"><div class="wr">
   <header class="bq-tete"><h1>Trouvez le bon téléphone, sans vous tromper.</h1><p>Smartphones neufs et reconditionnés, montres connectées, chargeurs et câbles de charge.<br>Chaque appareil est contrôlé à l’atelier avant l’envoi et vendu avec une garantie.</p>${filtrant?`<button type="button" class="bq-raz" onclick="razF()">Effacer les filtres</button>`:''}${ENGS()}</header>
   <div class="bq-barre"><nav class="bq-onglets" aria-label="Rayons">${ray.map(([k,t])=>`<a href="#/?cat=${k}" class="${cat===k?'on':''}" ${cat===k?'aria-current="page"':''}>${t}</a>`).join('')}</nav>
@@ -276,8 +290,26 @@ function vBoutique(q={}){
   </div></main>`;
 }
 window.F=F;
-window.razF=function(){Object.assign(F,{marque:'Toutes',etat:'tous',tri:'pop',q:'',bud:''});rendre(true)};
-window.filtre=function(k,v){F[k]=v;rendre(true)};
+/* Accordéons (Livraison, Retours et garantie…) : hauteur animée à l'ouverture et à la fermeture,
+   puis lignes du texte qui apparaissent l'une après l'autre. Texte déjà échappé : seul le découpage change. */
+function accLignes(d){
+  if(d.dataset.l)return;d.dataset.l='1';
+  d.querySelectorAll(':scope>p').forEach(p=>{let k=0;p.innerHTML=p.innerHTML.split(/<br\s*\/?>/i).map(t=>`<span class="acc-l" style="--k:${k++}">${t}</span>`).join('')});
+}
+document.addEventListener('click',e=>{
+  const sm=e.target.closest('.acc summary');if(!sm)return;
+  const d=sm.parentElement;if(!d||d.tagName!=='DETAILS'||d.dataset.anim)return;
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches){accLignes(d);requestAnimationFrame(()=>d.classList.toggle('vu',!d.open));return}
+  e.preventDefault();accLignes(d);d.dataset.anim='1';
+  const h0=d.offsetHeight,ouvrir=!d.open;
+  if(ouvrir)d.open=true;
+  const h1=ouvrir?d.scrollHeight:sm.offsetHeight;
+  if(ouvrir)requestAnimationFrame(()=>d.classList.add('vu'));else d.classList.remove('vu');
+  const a=d.animate([{height:h0+'px'},{height:h1+'px'}],{duration:ouvrir?420:320,easing:'cubic-bezier(.22,.61,.36,1)'});
+  a.onfinish=a.oncancel=()=>{if(!ouvrir)d.open=false;delete d.dataset.anim};
+});
+window.razF=function(){Object.assign(F,{marque:'Toutes',etat:'tous',tri:'pop',q:'',bud:'',cm:'',cg:'',ca:''});rendre(true)};
+window.filtre=function(k,v){F[k]=v;if(k==='cm')F.ca='';rendre(true)};
 let rchT=null;
 window.chercher=function(v){F.q=String(v).slice(0,60);clearTimeout(rchT);rchT=setTimeout(()=>{const el=$('#rch'),pos=el?el.selectionStart:0;rendre(true);const n=$('#rch');if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch(e){}}},180)};
 
@@ -296,7 +328,7 @@ function vFiche(s){
   if(f.p){if(P.id!==f.p.id)P={id:f.p.id,coque:false,ch:false,prot:false};const h=nav()+ficheTel(f.p,P,ctx());const o=offreP(f.p,P).o;
     /* onglet du navigateur : toujours le prix affiché sur la page */
     document.title=`${nomTel(f.p)} ${o.etat==='neuf'?'neuf':'reconditionné'} · ${eur0(o.prix)} · IT Soluce`;return h}
-  if(!f.g.v.some(x=>x.id===A.id))A={id:f.g.v[0].id};
+  if(!f.g.v.some(x=>x.id===A.id)){const t=new URLSearchParams(location.search).get('t'),x=t&&f.g.v.find(y=>gammeF(y.g)===t);A={id:(x||f.g.a||f.g.v[0]).id}}
   const va=f.g.v.find(x=>x.id===A.id)||f.g.v[0];document.title=`${f.g.titre} · ${eur(va.p)} · IT Soluce`;
   return nav()+ficheAcc(f.g,A,ctx());
 }
