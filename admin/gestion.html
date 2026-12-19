@@ -880,14 +880,15 @@ setTimeout(function(){var v=document.getElementById('voile-nav');if(v)v.remove()
           <!-- ── GARANTIES ── -->
           <section class="sec large" id="sec-garanties">
             <h1 class="sec-title">Garanties</h1>
-            <p class="sec-desc" id="gar-desc">Suivi des réparations rendues ou prêtes.<br>La garantie court à partir de la date de fin d'intervention.</p>
+            <p class="sec-desc" id="gar-desc">Les garanties des factures encaissées, et seulement elles.</p>
             <div class="sec-bar">
               <div class="srch-wrap"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-                <input type="search" id="q-gar" placeholder="Rechercher un client ou un appareil…" oninput="renderGaranties()"/></div>
+                <input type="search" id="q-gar" placeholder="Rechercher un client, un appareil, une facture…" oninput="renderGaranties()"/></div>
               <div class="segf" id="seg-gar">
                 <button class="on" data-v="" onclick="filtreGar(this)">Toutes</button>
                 <button data-v="sous" onclick="filtreGar(this)">Sous garantie</button>
                 <button data-v="bientot" onclick="filtreGar(this)">Expirent bientôt</button>
+                <button data-v="attente" onclick="filtreGar(this)">En attente</button>
                 <button data-v="expiree" onclick="filtreGar(this)">Expirées</button>
               </div>
             </div>
@@ -1639,7 +1640,8 @@ window.resetMailPack=function(){if(!confirm('Revenir aux textes par défaut des 
 renderMailPack()
 /* Mails de la boutique : objet et texte modifiables, lus par la fonction « boutique » à chaque envoi. */
 const MAIL_MODELES_BTQ_DEFAUT={
- confirmation:{nom:'Confirmation de commande et facture',objet:'Votre commande {numero} est confirmée',corps:'Merci pour votre commande, le paiement de {montant} est bien reçu.\nVotre facture {facture} est jointe à cet e-mail en PDF.\nJe prépare votre commande et je la contrôle une dernière fois avant l’envoi.\nElle part sous 2 à 3 jours ouvrables.'},
+ confirmation:{nom:'Confirmation de commande et facture (envoi bpost)',objet:'Votre commande {numero} est confirmée',corps:'Merci pour votre commande, le paiement de {montant} est bien reçu.\nVotre facture {facture} est jointe à cet e-mail en PDF.\nJe prépare votre commande et je la contrôle une dernière fois avant l’envoi.\nElle part sous 2 à 3 jours ouvrables.'},
+ confirmation_main:{nom:'Confirmation de commande et facture (livraison à domicile + transfert)',objet:'Votre commande {numero} est confirmée',corps:'Merci pour votre commande, le paiement de {montant} est bien reçu.\nVotre facture {facture} est jointe à cet e-mail en PDF.\nJe prépare votre appareil et je le contrôle une dernière fois avant de vous le livrer.'},
  preparee:{nom:'Commande préparée',objet:'Votre commande {numero} est prête',corps:'Votre commande est préparée et contrôlée.\nElle sera remise à bpost au plus tard demain.'},
  expediee:{nom:'Colis expédié, avec le lien de suivi',objet:'Votre commande {numero} est en route',corps:'Votre commande {numero} vient d’être remise à bpost.\nNuméro de colis : {colis}.'},
  livree:{nom:'Colis livré',objet:'Votre commande {numero} est livrée',corps:'Votre commande {numero} a été livrée.\nLa garantie démarre aujourd’hui.\nVous disposez de 14 jours pour changer d’avis.\nUne question ? Répondez simplement à cet e-mail.'},
@@ -1827,7 +1829,7 @@ majDanger()
 const GARANTIE_MOIS=Math.max(1,parseInt(cfg['garantie_mois'],10)||3)
 const CATEGORIES_FOUR=['Pièces iPhone','Pièces Samsung / Android','Multi-appareils','Outillage & consommables','Composants PC','Autre']
 
-let _prest=[], _four=[], _gar=[], _factParRep={}
+let _prest=[], _four=[], _gar=[]
 let _selPrest=null, _selFour=null, _selGar=null
 let _fPrest='', _fFour='', _fGar=''
 const _charge={}
@@ -2933,40 +2935,17 @@ window.telechargerFactureFoneday=async function(numero){
   }catch(err){ showToast('Erreur : '+(err.message||err),'err') }
 }
 
-/* ══════════ GARANTIES ══════════ */
-/** Ajoute des mois sans déborder sur le mois suivant : setMonth(+3) sur le
- *  30 novembre donnait le 2 mars, soit deux jours de garantie offerts. */
-function ajouteMois(date,n){
-  const d=new Date(date)
-  const jour=d.getDate()
-  d.setDate(1)
-  d.setMonth(d.getMonth()+n)
-  const dernier=new Date(d.getFullYear(),d.getMonth()+1,0).getDate()
-  d.setDate(Math.min(jour,dernier))
-  return d
-}
-function calcGarantie(r){
-  const debut=r.date_fin?new Date(r.date_fin):new Date(r.created_at)
-  const expire=ajouteMois(debut,GARANTIE_MOIS)
-  const jz=x=>{const d=new Date(x);d.setHours(0,0,0,0);return d}
-  const joursRestants=Math.round((jz(expire)-jz(new Date()))/86400000)
-  const total=Math.max(1,Math.round((jz(expire)-jz(debut))/86400000))
-  // Le dernier jour compte encore : « joursRestants > 0 » excluait le jour
-  // même de l'échéance, alors que le client est toujours couvert.
-  return {debut,expire,joursRestants,sousGarantie:joursRestants>=0,
-          pct:Math.max(0,Math.min(100,(joursRestants/total)*100))}
-}
+/* ══════════ GARANTIES ══════════
+ * Source unique : la vue « garanties » (admin/assets/js/garanties.js).
+ * Une garantie = une facture encaissée : réparation (garantie commerciale),
+ * produit neuf ou reconditionné (garantie légale). Plus rien n'est déduit
+ * d'un dossier « prêt » ou « rendu » sans facture payée. */
+const fmtGar=x=>x?x.toLocaleDateString('fr-BE',{day:'2-digit',month:'long',year:'numeric'}):'—'
 async function loadGaranties(){
-  const [rRep,rFac]=await Promise.all([
-    sb.from('reparations').select('*').in('statut',['pret','rendu']).order('date_fin',{ascending:false,nullsFirst:false}).limit(2000),
-    sb.from('factures').select('id,numero,reparation_id').not('reparation_id','is',null).limit(2000)
-  ])
-  if(rRep.error)throw rRep.error
-  _gar=(rRep.data||[]).map(r=>({...r,_g:calcGarantie(r)}))
-  _factParRep={}
-  ;(rFac.data||[]).forEach(f=>{_factParRep[f.reparation_id]={id:f.id,numero:f.numero}})
-  document.getElementById('gar-desc').textContent=
-    `Suivi des réparations rendues ou prêtes. La garantie court ${GARANTIE_MOIS} mois à partir de la date de fin d'intervention.`
+  if(!window.Garanties)throw new Error('Module des garanties non chargé')
+  _gar=await Garanties.charger(sb)
+  document.getElementById('gar-desc').innerHTML=
+    `Les garanties des factures encaissées, et seulement elles.<br>Réparation : ${GARANTIE_MOIS} mois, à partir de la restitution de l’appareil.<br>Produit neuf : 2 ans. Reconditionné : 1 an. À partir de la livraison.`
   renderGaranties()
 }
 window.filtreGar=function(btn){
@@ -2974,65 +2953,80 @@ window.filtreGar=function(btn){
   btn.parentNode.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===btn))
   renderGaranties()
 }
+function tagGar(g){
+  if(g._etat==='attente')return `<span class="tag t-of">En attente</span>`
+  if(g._etat==='expiree')return `<span class="tag t-of">Expirée</span>`
+  return `<span class="tag ${g._bientot?'t-wn':'t-on'}">${g._jours===0?"Dernier jour":g._jours+' j restants'}</span>`
+}
 window.renderGaranties=function(){
   const q=norm(document.getElementById('q-gar').value.trim())
-  const bientot=_gar.filter(g=>g._g.sousGarantie&&g._g.joursRestants<=15).length
-  majCompteur('garanties',bientot||_gar.filter(g=>g._g.sousGarantie).length,bientot>0)
+  const actives=_gar.filter(g=>g._etat==='active'),bientot=actives.filter(g=>g._bientot).length
+  majCompteur('garanties',bientot||actives.length,bientot>0)
   let l=_gar.slice()
-  if(_fGar==='sous')l=l.filter(g=>g._g.sousGarantie)
-  if(_fGar==='bientot')l=l.filter(g=>g._g.sousGarantie&&g._g.joursRestants<=15)
-  if(_fGar==='expiree')l=l.filter(g=>!g._g.sousGarantie)
-  if(q)l=l.filter(g=>norm(g.client_nom).includes(q)||norm([g.modele,g.appareil].join(' ')).includes(q)||norm(g.numero).includes(q))
+  if(_fGar==='sous')l=l.filter(g=>g._etat==='active')
+  if(_fGar==='bientot')l=l.filter(g=>g._bientot)
+  if(_fGar==='attente')l=l.filter(g=>g._etat==='attente')
+  if(_fGar==='expiree')l=l.filter(g=>g._etat==='expiree')
+  if(q)l=l.filter(g=>norm([g.client_nom,g.objet,g.detail,g.facture_numero,g.reparation_numero,g.commande_numero].join(' ')).includes(q))
+  // Les plus urgentes d'abord, puis en attente, puis les expirées les plus récentes.
+  const rang=g=>g._etat==='active'?0:g._etat==='attente'?1:2
+  l.sort((a,b)=>rang(a)-rang(b)||(a._etat==='active'?a._jours-b._jours:(b._fin||0)-(a._fin||0)))
   const box=document.getElementById('liste-gar')
-  box.innerHTML=l.length?l.map(g=>{
-    const app=g.modele||g.appareil||'—'
-    const urgent=g._g.sousGarantie&&g._g.joursRestants<=15
-    const tag=g._g.sousGarantie
-      ? `<span class="tag ${urgent?'t-wn':'t-ok'}">${g._g.joursRestants} j restants</span>`
-      : `<span class="tag t-of">Expirée</span>`
-    return `<div class="lrow ${g._g.sousGarantie?'':'off'} ${String(g.id)===String(_selGar)?'sel':''}" onclick="voirGarantie('${escJsAttr(g.id)}')">
-      <div class="lrow-n"><b>${escHtml(g.client_nom||'—')}</b><em>${escHtml(app)}${g.numero?' · '+escHtml(g.numero):''}</em></div>
-      ${tag}
-    </div>`
-  }).join('')
-    : `<div class="vide-l"><h4>Aucune garantie${q||_fGar?' ne correspond':''}</h4><p>${_gar.length?'Change de filtre ou vide la recherche.':'Les réparations passées en « prêt » ou « rendu » apparaîtront ici.'}</p></div>`
-  if(_selGar&&!_gar.some(g=>String(g.id)===String(_selGar)))_selGar=null
+  box.innerHTML=l.length?l.map(g=>`<div class="lrow ${g._etat==='expiree'?'off':''} ${g.cle===_selGar?'sel':''}" onclick="voirGarantie('${escJsAttr(g.cle)}')">
+      <div class="lrow-n"><b>${escHtml(g.client_nom||'—')}</b><em>${escHtml(g._type.court)} · ${escHtml(g.objet||'—')} · ${escHtml(g.facture_numero||'')}</em></div>
+      ${tagGar(g)}
+    </div>`).join('')
+    : `<div class="vide-l"><h4>Aucune garantie${q||_fGar?' ne correspond':''}</h4><p>${_gar.length?'Change de filtre ou vide la recherche.':'Les garanties apparaissent ici dès qu’une facture de réparation ou de vente est encaissée.'}</p></div>`
+  if(_selGar&&!_gar.some(g=>g.cle===_selGar))_selGar=null
   dessinerDetailGar()
 }
-window.voirGarantie=function(id){_selGar=(String(_selGar)===String(id))?null:id;renderGaranties()}
+window.voirGarantie=function(cle){_selGar=_selGar===cle?null:cle;renderGaranties()}
 function dessinerDetailGar(){
   const box=document.getElementById('detail-gar')
-  if(!_selGar){
-    box.innerHTML='<div class="detail-vide">Choisis une réparation<br>pour voir l\'état de sa garantie.</div>'
-    return
-  }
-  const g=_gar.find(x=>String(x.id)===String(_selGar))
+  if(!_selGar){box.innerHTML='<div class="detail-vide">Choisis une garantie<br>pour voir son détail.</div>';return}
+  const g=_gar.find(x=>x.cle===_selGar)
   if(!g){_selGar=null;return dessinerDetailGar()}
-  const d=g._g
-  const app=g.modele||g.appareil||'—'
-  const fmt=x=>x.toLocaleDateString('fr-BE',{day:'2-digit',month:'long',year:'numeric'})
-  const urgent=d.sousGarantie&&d.joursRestants<=15
-  const couleur=d.sousGarantie?(urgent?'var(--w)':'var(--ok)'):'var(--t3)'
-  const fac=_factParRep[g.id]
+  const couleur=g._etat==='active'?(g._bientot?'var(--w)':'var(--a)'):'var(--t3)'
+  const s=n=>n>1?'s':''
+  const etat=g._etat==='attente'
+    ? (g.type==='reparation'?'En attente : la garantie démarre à la restitution de l’appareil (dossier « rendu »).':'En attente : la garantie démarre à la livraison du colis.')
+    : g._etat==='active'?`Sous garantie · ${g._jours} jour${s(g._jours)} restant${s(g._jours)}`
+    : `Expirée depuis ${Math.abs(g._jours)} jour${s(Math.abs(g._jours))}`
   box.innerHTML=`
     <div class="detail-h">${escHtml(g.client_nom||'—')}</div>
-    <div class="detail-s">${escHtml(app)}</div>
+    <div class="detail-s">${escHtml(g.objet||'—')}</div>
     <div style="margin:10px 0 16px;">
-      <div style="font-size:13.5px;font-weight:600;color:${couleur};">
-        ${d.sousGarantie?`Sous garantie · ${d.joursRestants} jour${d.joursRestants>1?'s':''} restant${d.joursRestants>1?'s':''}`:`Expirée depuis ${Math.abs(d.joursRestants)} jour${Math.abs(d.joursRestants)>1?'s':''}`}
-      </div>
-      <div class="jauge"><i style="width:${d.pct}%;background:${couleur};"></i></div>
+      <div style="font-size:13.5px;font-weight:600;color:${couleur};">${escHtml(etat)}</div>
+      ${g._etat==='attente'?'':`<div class="jauge"><i style="width:${g._pct}%;background:${couleur};"></i></div>`}
     </div>
-    <div class="dline"><span>Réparation</span><b>${escHtml(g.numero||'—')}</b></div>
-    <div class="dline"><span>Statut</span><b>${escHtml(g.statut==='rendu'?'Rendu':'Prêt')}</b></div>
-    <div class="dline"><span>Début</span><b>${escHtml(fmt(d.debut))}</b></div>
-    <div class="dline"><span>Échéance</span><b>${escHtml(fmt(d.expire))}</b></div>
-    <div class="dline"><span>Durée</span><b>${GARANTIE_MOIS} mois</b></div>
-    <div class="dline"><span>Facture</span><b>${fac?escHtml(fac.numero||'n° '+fac.id):'—'}</b></div>
+    <div class="dline"><span>Type</span><b>${escHtml(g._type.legal+' · '+g._type.l.toLowerCase())}</b></div>
+    <div class="dline"><span>Facture encaissée</span><b>${escHtml(g.facture_numero||'—')}${g.date_paiement?' · '+escHtml(fmtGar(new Date(g.date_paiement+'T12:00:00'))):''}</b></div>
+    ${g.reparation_numero?`<div class="dline"><span>Dossier</span><b>${escHtml(g.reparation_numero)}</b></div>`:''}
+    ${g.commande_numero?`<div class="dline"><span>Commande</span><b>${escHtml(g.commande_numero)}</b></div>`:''}
+    <div class="dline"><span>Couvre</span><b>${escHtml(g.detail||'—')}</b></div>
+    <div class="dline"><span>Montant</span><b>${escHtml(eur(g.montant))}</b></div>
+    <div class="dline"><span>Début</span><b>${escHtml(fmtGar(g._debut))}</b></div>
+    <div class="dline"><span>Échéance</span><b>${escHtml(fmtGar(g._fin))}</b></div>
+    <div class="dline"><span>Durée</span><b>${g.mois>=12&&g.mois%12===0?(g.mois/12)+' an'+s(g.mois/12):g.mois+' mois'}</b></div>
+    <div class="dline"><span>Retours sous garantie</span><b>${g.retours||0}</b></div>
+    ${g.credit_partiel?`<p style="font-size:12.5px;color:var(--w);margin:10px 0 0;">Une note de crédit partielle existe sur cette facture : vérifie ce qu’elle rembourse.</p>`:''}
     <div class="detail-f">
-      <a class="btn btn-secondary" href="/admin/reparations.html">Voir la réparation</a>
-      ${fac?`<a class="btn btn-primary" href="/admin/factures.html">Voir la facture</a>`:''}
+      ${g.reparation_id?`<a class="btn btn-secondary" href="/admin/reparations.html?dossier=${encodeURIComponent(g.reparation_id)}">Voir le dossier</a>`:''}
+      ${g.commande_numero?`<a class="btn btn-secondary" href="/admin/boutique.html?c=${encodeURIComponent(g.commande_numero)}">Voir la commande</a>`:''}
+      <a class="btn btn-secondary" href="/admin/factures.html?open=${encodeURIComponent(g.facture_id)}">Voir la facture</a>
+      ${g._etat==='active'?`<button class="btn btn-primary" onclick="retourGarantieGestion('${escJsAttr(g.cle)}')">Ouvrir un retour sous garantie</button>`:''}
     </div>`
+}
+window.retourGarantieGestion=async function(cle){
+  const g=_gar.find(x=>x.cle===cle)
+  if(!g)return
+  const symptome=prompt(`Retour sous garantie — ${g.objet||''} (facture ${g.facture_numero})\n\nQuel problème le client constate-t-il ?`)
+  if(symptome===null)return
+  try{
+    const r=await Garanties.ouvrirRetour(sb,g,symptome)
+    showToast(`Dossier ${r.numero||''} ouvert sous garantie`,'ok')
+    location.href='/admin/reparations.html?dossier='+encodeURIComponent(r.id)
+  }catch(e){showToast('Erreur : '+(e.message||e),'err')}
 }
 
 window.doLogout=async()=>{await sb.auth.signOut();window.location.href='/admin/login.html'}
@@ -3463,6 +3457,7 @@ document.addEventListener('click',function(e){
   }
 })
 </script>
+<script src="/admin/assets/js/garanties.js?v=20261219"></script>
 <script src="/admin/assets/js/mail-modeles.js?v=20261130"></script>
 <script src="/admin/assets/js/protection.js?v=20261206"></script>
 <script src="/admin/assets/js/signature-mail.js?v=20261117"></script>

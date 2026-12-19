@@ -1116,7 +1116,7 @@ function prixPiecePack(pc,packId){const a=Number(pc.cout)||0;const t=grillePrix.
 // Client Mobile, ou Famille / Pro dont l'intervention du mois est utilisée :
 // −20 % sur la main-d'œuvre (prix du dossier − prix de référence des pièces).
 function packRemiseMO(r){
-  if(!r||r.pack_id||r.converti_facture_id||r.garantie_de_id||r.statut==='non_reparable'||!r.client_id)return null
+  if(!r||r.pack_id||r.converti_facture_id||r.garantie_de_id||r.garantie_facture_id||r.statut==='non_reparable'||!r.client_id)return null
   const p=packDuClient(r.client_id);if(!p||ANCIENNES_FORMULES.includes(p.formule))return null
   if(p.formule==='mobile'||(p.par_mois&&(moisPackUtilise(p)||packRestantes(p)<=0)))return p
   return null
@@ -1610,7 +1610,7 @@ function ligne(r){
       onclick="selectRep(${r.id})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectRep(${r.id})}">
     <span class="ref">${escHtml(r.numero||'—')}</span>
     <span class="row-who">
-      <b>${escHtml(r.client_nom||'Client inconnu')}${r.garantie_de_id?' <span class="tag-gar">Garantie</span>':''}${estInter(r)?' <span class="tag-int">Intervention</span>':''}</b>
+      <b>${escHtml(r.client_nom||'Client inconnu')}${(r.garantie_de_id||r.garantie_facture_id)?' <span class="tag-gar">Garantie</span>':''}${estInter(r)?' <span class="tag-int">Intervention</span>':''}</b>
       <em>${escHtml(sous||'—')}</em>
     </span>
     <button class="statut ${st.cls}" onclick="event.stopPropagation();openStatusMenu(${r.id},this)" title="Changer le statut">${escHtml(st.court)}</button>
@@ -1737,9 +1737,9 @@ function renderDetail(){
         ${!r.client_id?'<span>Non rattaché à une fiche client</span>':''}
       </div>
     </div>
-    ${r.garantie_de_id?`<div class="gar-note">Retour <b>sous garantie</b> du dossier ${(()=>{const o=allReps.find(x=>x.id===r.garantie_de_id);return o?`<a onclick="selectRep(${o.id})">${escHtml(o.numero||'d\u2019origine')}</a>`:'d\u2019origine'})()} : rien à facturer, sauf si le problème n'est pas couvert (casse, oxydation…).</div>`:''}
+    ${r.garantie_de_id?`<div class="gar-note">Retour <b>sous garantie</b> du dossier ${(()=>{const o=allReps.find(x=>x.id===r.garantie_de_id);return o?`<a onclick="selectRep(${o.id})">${escHtml(o.numero||'d\u2019origine')}</a>`:'d\u2019origine'})()} : rien à facturer, sauf si le problème n'est pas couvert (casse, oxydation…).</div>`:r.garantie_facture_id?`<div class="gar-note">Retour <b>sous garantie</b> d’un produit vendu (<a href="/admin/factures.html?open=${r.garantie_facture_id}">voir la facture</a>) : rien à facturer, sauf si le problème n'est pas couvert (casse, oxydation…).</div>`:''}
     ${r.pack_id?`<div class="gar-note">Inclus dans le <b>Pack Sérénité</b> : pas de facture de main-d'œuvre. Seules les pièces éventuelles sont facturées${remisePiecesPack(r.pack_id)?', à −10 %':', au prix normal'}. <a href="/admin/packs.html?pack=${r.pack_id}">Voir le pack</a></div>`
-      :(()=>{const p=r.client_id&&!r.converti_facture_id&&!r.garantie_de_id&&r.statut!=='rendu'?packDuClient(r.client_id):null;if(!p)return ''
+      :(()=>{const p=r.client_id&&!r.converti_facture_id&&!r.garantie_de_id&&!r.garantie_facture_id&&r.statut!=='rendu'?packDuClient(r.client_id):null;if(!p)return ''
         const n=packRestantes(p),lien=`<a href="/admin/packs.html?pack=${p.id}&dossier=${r.id}">Inclure ce dossier dans le pack</a>`
         const btnRem=prixClient(r)>0?` <a onclick="factureRemisePack(${r.id})">Facturer avec −20 % main-d'œuvre</a>`:" Indique le prix du dossier pour pouvoir le facturer avec la remise."
         if(p.formule==='mobile')return `<div class="gar-note">Ce client a un <b>${escHtml(p.nom)}</b> actif : <b>−20 % sur la main-d'œuvre</b> de cette réparation (pièces au prix normal).${btnRem}${n>0?`<br>Transfert vers un nouveau smartphone offert : <a href="/admin/packs.html?pack=${p.id}&dossier=${r.id}">l'inclure dans le pack</a> s'il s'agit de ce transfert.`:''}</div>`
@@ -1830,23 +1830,15 @@ function etapeSuivante(r){
   if(S[r.statut])bouton=`<button class="btn btn-primary etape-btn" onclick="passerStatut(${r.id},'${S[r.statut].vers}')">${S[r.statut].label}</button>`
   else if(r.statut==='pret'&&r.pack_id&&!r.converti_facture_id)bouton=`<button class="btn btn-primary etape-btn" onclick="passerStatut(${r.id},'rendu')">Clôturer · rendu au client (pack)</button>`+((r.pieces||[]).length?` <button class="btn btn-secondary etape-btn" onclick="factureDepuisDossier(${r.id})">Facturer les pièces</button>`:'')
   else if(r.statut==='rendu'&&r.pack_id&&!r.converti_facture_id)bouton=(r.pieces||[]).length?`<button class="btn btn-secondary etape-btn" onclick="factureDepuisDossier(${r.id})">Facturer les pièces</button>`:''
-  else if(r.statut==='pret'&&r.garantie_de_id&&!r.converti_facture_id)bouton=`<button class="btn btn-primary etape-btn" onclick="passerStatut(${r.id},'rendu')">Clôturer · rendu (sous garantie)</button>`
-  else if((r.statut==='pret'||r.statut==='rendu')&&!r.converti_facture_id&&!r.garantie_de_id&&packRemiseMO(r)&&prixClient(r)>0)bouton=`<button class="btn btn-primary etape-btn" onclick="factureRemisePack(${r.id})">Créer la facture · ${escHtml(packRemiseMO(r).nom)} −20 % main-d'œuvre</button>`
-  else if((r.statut==='pret'||r.statut==='rendu')&&!r.converti_facture_id&&!r.garantie_de_id)bouton=`<button class="btn btn-primary etape-btn" onclick="factureDepuisDossier(${r.id})">Créer la facture</button>`
+  else if(r.statut==='pret'&&(r.garantie_de_id||r.garantie_facture_id)&&!r.converti_facture_id)bouton=`<button class="btn btn-primary etape-btn" onclick="passerStatut(${r.id},'rendu')">Clôturer · rendu (sous garantie)</button>`
+  else if((r.statut==='pret'||r.statut==='rendu')&&!r.converti_facture_id&&!r.garantie_de_id&&!r.garantie_facture_id&&packRemiseMO(r)&&prixClient(r)>0)bouton=`<button class="btn btn-primary etape-btn" onclick="factureRemisePack(${r.id})">Créer la facture · ${escHtml(packRemiseMO(r).nom)} −20 % main-d'œuvre</button>`
+  else if((r.statut==='pret'||r.statut==='rendu')&&!r.converti_facture_id&&!r.garantie_de_id&&!r.garantie_facture_id)bouton=`<button class="btn btn-primary etape-btn" onclick="factureDepuisDossier(${r.id})">Créer la facture</button>`
   else if(r.statut==='pret')bouton=`<button class="btn btn-primary etape-btn" onclick="passerStatut(${r.id},'rendu')">Clôturer · rendu au client</button>`
   return bouton?`<div class="etape">${bouton}</div>`:''
 }
 /* ─── Après-vente ───
    Prêt : relance si le client ne vient pas. Rendu : garantie (retour en un
    clic), demande d'avis Google une fois la facture payée. */
-let _garantieMois=null
-async function garantieMois(){
-  if(_garantieMois)return _garantieMois
-  const {data}=await sb.from('settings').select('cle,valeur').eq('cle','garantie_mois')
-  const n=parseInt(data&&data[0]&&data[0].valeur,10)
-  _garantieMois=n>0?n:3
-  return _garantieMois
-}
 async function majApresVente(r){
   const el=document.getElementById('apres-rep')
   if(!el)return
@@ -1858,11 +1850,17 @@ async function majApresVente(r){
     if(h.length)bouts.push(`<div class="apres-txt">Relances : ${h.map(x=>nomRel(x.canal)+' le '+dateCourte(x.fait_le)).join(', ')}</div>`)
   }
   if(r.statut==='rendu'&&!estInter(r)){
-    const mois=await garantieMois()
-    const fin=new Date(r.date_fin||r.updated_at||r.created_at);fin.setMonth(fin.getMonth()+mois)
-    const sous=fin>=new Date(new Date().toDateString())
-    bouts.push(`<div class="apres-txt ${sous?'ok':''}">${sous?`Sous garantie jusqu'au ${dateCourte(fin)} (${mois} mois)`:`Garantie terminée le ${dateCourte(fin)}`}</div>`)
-    if(sous)bouts.push(`<button class="btn btn-secondary" onclick="retourGarantie(${r.id})">Retour sous garantie</button>`)
+    // Garantie : uniquement si la facture du dossier est encaissée (vue « garanties »).
+    if(window.Garanties&&!Garanties.estRetour(r)){
+      let g=null
+      try{g=await Garanties.duDossier(sb,r.id)}catch(e){console.error('garantie',e)}
+      _garDossier[r.id]=g
+      if(!g)bouts.push(`<div class="apres-txt">Pas de garantie : aucune facture encaissée pour ce dossier.</div>`)
+      else if(g._etat==='active'){
+        bouts.push(`<div class="apres-txt" style="color:var(--a);font-weight:500">Sous garantie jusqu'au ${dateCourte(g._fin)} (${g.mois} mois, facture ${escHtml(g.facture_numero)})</div>`)
+        bouts.push(`<button class="btn btn-secondary" onclick="retourGarantie(${r.id})">Retour sous garantie</button>`)
+      }else if(g._etat==='expiree')bouts.push(`<div class="apres-txt">Garantie terminée le ${dateCourte(g._fin)}</div>`)
+    }
     if(window.Relances){
       const [a,h]=await Promise.all([Relances.pourDocument('avis',r.id),Relances.historique('avis',r.id)])
       if(a)bouts.push(`<button class="btn btn-secondary" onclick="relancerRep('avis',${r.id})">Demander un avis Google</button>`)
@@ -1883,28 +1881,21 @@ window.relancerRep=async function(type,id){
   if(!e){showToast('Rien à envoyer pour ce dossier','err');return}
   Relances.ouvrir(e,()=>renderDetail())
 }
+const _garDossier={}
 window.retourGarantie=async function(id){
   const r=allReps.find(x=>x.id===id)
-  if(!r)return
+  if(!r||!window.Garanties)return
+  let g=_garDossier[id]
+  try{if(!g)g=await Garanties.duDossier(sb,id)}catch(e){showToast('Erreur : '+(e.message||e),'err');return}
+  if(!g||g._etat!=='active'){showToast('Ce dossier n’est plus sous garantie','err');return}
   const symptome=prompt(`Retour sous garantie — ${r.numero}\n\nQuel problème le client constate-t-il ?`)
   if(symptome===null)return
-  const mois=await garantieMois()
-  const fin=new Date(r.date_fin||r.updated_at||r.created_at);fin.setMonth(fin.getMonth()+mois)
   try{
-    const res=await sb.from('reparations').insert({
-      garantie_de_id:r.id,
-      client_id:r.client_id||null, client_nom:r.client_nom, client_email:r.client_email||null, client_telephone:r.client_telephone||null,
-      appareil:r.appareil||null, modele:r.modele||null,
-      panne_description:`Retour sous garantie (dossier ${r.numero}) : ${symptome.trim()||'à préciser'}`,
-      statut:'recu', prix_devis:0, prix_final:0, piece_id:null, cout_pieces:0, pieces:[],
-      notes:`Dossier d'origine ${r.numero}, rendu le ${dateCourte(r.date_fin||r.updated_at)} — garantie jusqu'au ${dateCourte(fin)}.`,
-      updated_at:new Date().toISOString()
-    }).select().single()
-    if(res.error)throw new Error(res.error.message)
-    allReps.unshift(res.data)
+    const nv=await Garanties.ouvrirRetour(sb,g,symptome)
+    allReps.unshift(nv)
     renderAll()
-    selectRep(res.data.id)
-    showToast(`Dossier ${res.data.numero||''} ouvert sous garantie`,'ok')
+    selectRep(nv.id)
+    showToast(`Dossier ${nv.numero||''} ouvert sous garantie`,'ok')
   }catch(e){showToast('Erreur : '+(e.message||e),'err')}
 }
 window.passerStatut=function(id,statut){
@@ -2388,7 +2379,8 @@ document.addEventListener('click',function(e){
 </script>
 <script src="/admin/assets/js/admin-palette.js?v=20261116"></script>
 <script src="/admin/assets/js/admin-nav-badges.js?v=20261214"></script>
-<script src="/admin/assets/js/dossier-fil.js?v=20261124"></script>
-<script src="/admin/assets/js/relances.js?v=20261130"></script>
+<script src="/admin/assets/js/garanties.js?v=20261219"></script>
+<script src="/admin/assets/js/dossier-fil.js?v=20261219"></script>
+<script src="/admin/assets/js/relances.js?v=20261219"></script>
 </body>
 </html>

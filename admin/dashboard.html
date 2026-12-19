@@ -841,13 +841,15 @@ const aujourdhui=debutJour(maintenant)
    les six requêtes partaient en select('*') sans limite, et une réponse
    tronquée ou en erreur passait inaperçue derrière un « data || [] ». */
 const tables=[
-  ['reparations','id,numero,client_nom,appareil,modele,statut,attente_motif,prix_final,prix_devis,cout_pieces,date_fin,converti_facture_id,garantie_de_id,pack_id,created_at',3000],
+  ['reparations','id,numero,client_nom,appareil,modele,statut,attente_motif,prix_final,prix_devis,cout_pieces,date_fin,converti_facture_id,garantie_de_id,garantie_facture_id,pack_id,created_at',3000],
   ['factures','id,numero,client_nom,statut,total,acompte,type_document,date_emission,date_echeance,date_paiement,reparation_id,devis_id,created_at',3000],
   ['devis','id,numero,client_nom,statut,total,date_emission,date_validite,converti_facture_id,converti_reparation_id,reparation_id,created_at',3000],
   ['rendezvous','id,titre,type,date_debut,client_nom,lieu,termine',3000],
   ['stock','id,nom,modele,quantite,seuil_alerte,usage',5000],
   ['demandes_formulaire','id,prenom,nom,email,appareil,description,vue,en_attente_depuis,converti_reparation_id,created_at',3000],
-  ['settings','cle,valeur',500]
+  ['settings','cle,valeur',500],
+  // Garanties : vue calculée sur les factures encaissées (admin/assets/js/garanties.js).
+  ['garanties','cle,type,facture_numero,reparation_numero,client_nom,objet,debut,fin,etat',3000]
 ]
 const reponses=await Promise.all(tables.map(([t,cols,lim])=>
   sb.from(t).select(cols,{count:'exact'}).limit(lim)
@@ -886,10 +888,6 @@ const demandes=donnees.demandes_formulaire
 const reglages={}
 ;(donnees.settings||[]).forEach(r=>{const v=r.valeur==null?'':String(r.valeur).trim();if(v)reglages[r.cle]=v})
 const prenom=(reglages.proprietaire_prenom||'Linton')
-/* La durée de garantie était écrite en dur à trois mois ici, alors que
-   Devis, Factures et Gestion lisent ce réglage : le dashboard pouvait
-   annoncer une date différente de celle des documents envoyés. */
-const garantieMois=(()=>{const n=parseInt(reglages.garantie_mois,10);return n>0?n:3})()
 
 if(echecs.length||tronques.length){
   const bouts=[]
@@ -938,11 +936,11 @@ const demandesARelancer=demandesEnAttente.filter(d=>d._attente>=RELANCE_JOURS)
 // commandées au cas par cas pour un client ne sont jamais « à recommander ».
 const alertesStock=stock.filter(p=>p.usage==='reserve'&&Number(p.quantite)<=Number(p.seuil_alerte||0))
   .sort((a,b)=>Number(a.quantite)-Number(b.quantite))
-const garanties=reps.filter(r=>['pret','rendu'].includes(r.statut)).map(r=>{
-  const debut=new Date(r.date_fin||r.created_at)
-  const fin=new Date(debut); fin.setMonth(fin.getMonth()+garantieMois)
-  return {...r,_fin:fin,_jours:joursEntre(aujourdhui,fin)}
-}).filter(r=>r._jours>=0&&r._jours<=15).sort((a,b)=>a._jours-b._jours)
+const TYPE_GAR={reparation:'Réparation',vente_neuf:'Produit neuf',vente_reco:'Reconditionné'}
+const garanties=(donnees.garanties||[]).filter(g=>g.etat==='active'&&g.fin).map(g=>{
+  const [a,m,j]=String(g.fin).split('-').map(Number),fin=new Date(a,m-1,j)
+  return {...g,numero:g.reparation_numero||g.facture_numero,_fin:fin,_jours:joursEntre(aujourdhui,fin)}
+}).filter(g=>g._jours>=0&&g._jours<=15).sort((a,b)=>a._jours-b._jours)
 
 /* ─── Phrase de résumé ─── */
 ;(function(){
@@ -1078,7 +1076,7 @@ function rendreGrille(){
     const s=r.statut==='attente'&&MOTIF_REP[r.attente_motif]?{l:MOTIF_REP[r.attente_motif],c:'p-w'}:(STATUT_REP[r.statut]||{l:r.statut||'—',c:'p-off'})
     return ligne({href:`/admin/reparations.html?q=${encodeURIComponent(r.numero||'')}`,ico:'rep',cls:'i-rep',
       titre:`${escHtml(r.client_nom||'—')} <span class="dnum">${escHtml(r.numero||'')}</span>`,
-      sous:escHtml([r.appareil,r.modele].filter(Boolean).join(' ')||'—'),
+      sous:escHtml((TYPE_GAR[r.type]||'')+' · '+(r.objet||'—')),
       droite:`<span class="pill ${s.c}">${escHtml(s.l)}</span>`})
   }).join('')
   grid.appendChild(carte('c-rep','Réparations en cours','/admin/reparations.html',repsActives.length,'',corpsRep,'Aucune réparation en cours.'))
@@ -1126,7 +1124,7 @@ function rendreGrille(){
       titre:`${escHtml(r.client_nom||'—')} <span class="dnum">${escHtml(r.numero||'')}</span>`,
       sous:escHtml([r.appareil,r.modele].filter(Boolean).join(' ')||'—'),
       droite:`<span class="pill p-w">${r._jours===0?"expire aujourd'hui":'expire dans '+r._jours+' j'}</span>`})).join('')
-    grid.appendChild(carte('c-gar',`Garanties qui expirent (${garantieMois} mois)`,'/admin/gestion.html#garanties',garanties.length,'hot',corps,''))
+    grid.appendChild(carte('c-gar','Garanties qui expirent','/admin/gestion.html#garanties',garanties.length,'hot',corps,''))
   }
 
   if(alertesStock.length){
@@ -1244,7 +1242,7 @@ function compter(){
 function rendrePipe(){
   const facParRep=new Set(factures.filter(f=>f.reparation_id&&!['annulee','creditee'].includes(f.statut)).map(f=>f.reparation_id))
   const il90=new Date(aujourdhui); il90.setDate(il90.getDate()-90)
-  const aFacturer=reps.filter(r=>['pret','rendu'].includes(r.statut)&&!r.converti_facture_id&&!r.garantie_de_id&&!r.pack_id&&!facParRep.has(r.id)
+  const aFacturer=reps.filter(r=>['pret','rendu'].includes(r.statut)&&!r.converti_facture_id&&!r.garantie_de_id&&!r.garantie_facture_id&&!r.pack_id&&!facParRep.has(r.id)
     &&(r.statut==='pret'||new Date(r.date_fin||r.created_at)>=il90))
   const montantAFacturer=aFacturer.reduce((a,r)=>a+(Number(r.prix_final)||Number(r.prix_devis)||0),0)
   const enAtelier=repsActives.filter(r=>r.statut!=='pret')
@@ -1431,6 +1429,6 @@ document.addEventListener('click',function(e){
 </script>
 <script src="/admin/assets/js/admin-palette.js?v=20261116"></script>
 <script src="/admin/assets/js/admin-nav-badges.js?v=20261214"></script>
-<script src="/admin/assets/js/relances.js?v=20261130"></script>
+<script src="/admin/assets/js/relances.js?v=20261219"></script>
 </body>
 </html>

@@ -956,22 +956,27 @@ function etatFacture(f){
 
 
 /* ═══════════ Chargement ═══════════ */
-let allRelances=[], garantieMois=3
+let allRelances=[], garParRep=new Map(), garParClient=new Map()
 async function load(){
-  const [rCli,rRep,rDev,rFac,rRel,rSet]=await Promise.all([
+  const [rCli,rRep,rDev,rFac,rRel,gars]=await Promise.all([
     sb.from('clients').select('*',{count:'exact'}).order('nom',{ascending:true}).limit(5000),
-    sb.from('reparations').select('id,numero,client_id,appareil,modele,panne_description,statut,attente_motif,prix_final,date_fin,garantie_de_id,created_at',{count:'exact'}).limit(5000),
+    sb.from('reparations').select('id,numero,client_id,appareil,modele,panne_description,statut,attente_motif,prix_final,date_fin,garantie_de_id,garantie_facture_id,created_at',{count:'exact'}).limit(5000),
     sb.from('devis').select('id,numero,client_id,statut,total,date_emission,date_validite,created_at',{count:'exact'}).limit(5000),
     sb.from('factures').select('id,numero,client_id,statut,total,acompte,type_document,facture_origine_id,reparation_id,date_emission,date_echeance,date_paiement,created_at',{count:'exact'}).limit(5000),
     sb.from('relances').select('*').limit(5000),
-    sb.from('settings').select('cle,valeur').eq('cle','garantie_mois')
+    window.Garanties?Garanties.charger(sb).catch(e=>{console.error('garanties',e);return []}):Promise.resolve([])
   ])
   allRelances=rRel.error?[]:(rRel.data||[])
   // Packs Sérénité (facultatif : la fiche reste utilisable si la lecture échoue)
   {const [rp,ri]=await Promise.all([sb.from('packs').select('id,client_id,nom,formule,par_mois,statut,date_debut,date_fin,interventions_total,hydrogels_total,facture_id').limit(5000),
      sb.from('pack_interventions').select('pack_id,decompte,hydrogels,date_inter').limit(20000)])
    allPacks=rp.error?[]:(rp.data||[]);packInters=ri.error?[]:(ri.data||[])}
-  {const n=parseInt(rSet.data&&rSet.data[0]&&rSet.data[0].valeur,10);garantieMois=n>0?n:3}
+  // Garanties : vue « garanties » (factures encaissées uniquement).
+  garParRep=new Map();garParClient=new Map()
+  ;(gars||[]).forEach(g=>{
+    if(g.type==='reparation'&&g.reparation_id!=null)garParRep.set(g.reparation_id,g)
+    if(g.client_id!=null){if(!garParClient.has(g.client_id))garParClient.set(g.client_id,[]);garParClient.get(g.client_id).push(g)}
+  })
   if(rCli.error)throw new Error('Clients : '+rCli.error.message)
 
   allClients=rCli.data||[]
@@ -1161,7 +1166,7 @@ window.showDetail=function(id){
   const suivre=[]
   c._reps.filter(r=>!CLOS.includes(r.statut)).forEach(r=>{
     const e=etRep(r)||{l:r.statut,c:'p-off'}
-    suivre.push({h:lienRep(r),t:`${r.numero||'Réparation'} · ${[r.appareil,r.modele].filter(Boolean).join(' ')||'appareil'}`,s:r.garantie_de_id?'Retour sous garantie':'Réparation en cours',p:e})
+    suivre.push({h:lienRep(r),t:`${r.numero||'Réparation'} · ${[r.appareil,r.modele].filter(Boolean).join(' ')||'appareil'}`,s:(r.garantie_de_id||r.garantie_facture_id)?'Retour sous garantie':'Réparation en cours',p:e})
   })
   c._devis.filter(d=>d.statut==='envoye').forEach(d=>suivre.push({h:lienDev(d),t:`${d.numero||'Devis'} · ${eur(d.total)}`,s:'Devis en attente de réponse',p:etatDevis(d)}))
   c._devis.filter(d=>d.statut==='brouillon').forEach(d=>suivre.push({h:'/admin/devis.html',t:`Devis brouillon · ${eur(d.total)}`,s:'À finaliser et envoyer',p:ET_DEV.brouillon}))
@@ -1181,11 +1186,20 @@ window.showDetail=function(id){
   })
   const lignesApp=[...appareils.values()].map(({nom,r,n})=>{
     let gar=''
-    if(r.statut==='rendu'&&r.date_fin){
-      const fin=new Date(r.date_fin);fin.setMonth(fin.getMonth()+garantieMois)
-      gar=fin>=auj?`<span class="pill p-ok">garantie → ${dateCourte(fin)}</span>`:`<span class="pill p-off">garantie terminée</span>`
-    }else if(!CLOS.includes(r.statut))gar='<span class="pill p-a">en cours</span>'
+    const g=garParRep.get(r.id)
+    if(g&&g._etat==='active')gar=`<span class="pill p-a">garantie → ${dateCourte(g._fin)}</span>`
+    else if(g&&g._etat==='expiree')gar='<span class="pill p-off">garantie terminée</span>'
+    else if(g&&g._etat==='attente')gar='<span class="pill p-off">garantie à la restitution</span>'
+    else if(!CLOS.includes(r.statut))gar='<span class="pill p-a">en cours</span>'
     return `<div class="fi-ev"><span class="dt">${dateMini(r.created_at)}</span><a class="bd" href="${lienRep(r)}"><b>${escHtml(nom)}</b><em>${n>1?n+' passages · ':''}dernier : ${escHtml(r.numero||'')} — ${escHtml(r.panne_description||'')}</em></a>${gar}</div>`
+  }).join('')
+
+  // ── Garanties du client : réparations et produits vendus, factures encaissées uniquement
+  const lignesGar=(garParClient.get(c.id)||[]).map(g=>{
+    const p=g._etat==='active'?`<span class="pill ${g._bientot?'p-w':'p-a'}">jusqu’au ${dateCourte(g._fin)}</span>`
+      :g._etat==='attente'?`<span class="pill p-off">${g.type==='reparation'?'à la restitution':'à la livraison'}</span>`
+      :`<span class="pill p-off">terminée le ${dateCourte(g._fin)}</span>`
+    return `<div class="fi-ev"><span class="dt">${g._debut?dateMini(g._debut):'—'}</span><a class="bd" href="/admin/gestion.html#garanties"><b>${escHtml(g.objet||'—')}</b><em>${escHtml(g._type.l)} · facture ${escHtml(g.facture_numero||'')}</em></a>${p}</div>`
   }).join('')
 
   // ── Historique complet, cliquable, relances comprises
@@ -1193,7 +1207,7 @@ window.showDetail=function(id){
   c._reps.forEach(r=>{
     const e=etRep(r)||{l:r.statut||'—',c:'p-off'}
     const appareil=[r.appareil,r.modele].filter(Boolean).join(' ')
-    evts.push({d:r.created_at,h:lienRep(r),t:`${r.numero||'Réparation'}${appareil?' · '+appareil:''}`,s:r.garantie_de_id?'Retour sous garantie':(r.panne_description||'Réparation'),p:e})
+    evts.push({d:r.created_at,h:lienRep(r),t:`${r.numero||'Réparation'}${appareil?' · '+appareil:''}`,s:(r.garantie_de_id||r.garantie_facture_id)?'Retour sous garantie':(r.panne_description||'Réparation'),p:e})
   })
   c._devis.forEach(d=>evts.push({d:d.date_emission||d.created_at,h:lienDev(d),t:`${d.numero||'Devis brouillon'} · ${eur(d.total)}`,s:'Devis',p:etatDevis(d)}))
   c._factures.forEach(f=>evts.push({d:f.date_emission||f.created_at,h:lienFac(f),t:`${f.numero||'Brouillon'} · ${eur(f.total)}`,s:estNC(f)?'Note de crédit':'Facture',p:etatFacture(f)}))
@@ -1270,6 +1284,7 @@ window.showDetail=function(id){
     </div>
     ${c.notes?`<div><div class="fi-tt">Notes</div><div class="fi-note">${escHtml(c.notes)}</div></div>`:''}
     ${lignesApp?`<div><div class="fi-tt">Appareils confiés</div>${lignesApp}</div>`:''}
+    ${lignesGar?`<div><div class="fi-tt">Garanties (factures encaissées)</div>${lignesGar}</div>`:''}
     <div>
       <div class="fi-tt">Historique</div>
       ${evts.length?evts.map(ligneEv).join(''):'<div class="fi-ev"><span class="bd"><em>Aucun document enregistré pour ce client.</em></span></div>'}
@@ -1519,7 +1534,8 @@ document.addEventListener('click',function(e){
   }
 })
 </script>
-<script src="/admin/assets/js/relances.js?v=20261130"></script>
+<script src="/admin/assets/js/garanties.js?v=20261219"></script>
+<script src="/admin/assets/js/relances.js?v=20261219"></script>
 <script src="/admin/assets/js/admin-palette.js?v=20261116"></script>
 <script src="/admin/assets/js/admin-nav-badges.js?v=20261214"></script>
 </body>

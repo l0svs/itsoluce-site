@@ -6,7 +6,7 @@
    (commande et paiement Mollie, rétractation, comptes).
    ═══════════════════════════════════════════════════════════ */
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
-import { esc, eur, eur0, norm, I, HYD, CAB, im, ETAT, minPh, preparer, groupes, urlTel, urlAcc, coquesPour, GAMMES, gammeF, carteTel, carteGroupe, nav as navHtml, offreP, ficheTel, ficheAcc, carnet, nomTel, expedition } from './vues.js?v=20261219f'
+import { esc, eur, eur0, norm, I, HYD, CAB, im, ETAT, minPh, preparer, groupes, urlTel, urlAcc, coquesPour, GAMMES, gammeF, carteTel, carteGroupe, nav as navHtml, offreP, ficheTel, ficheAcc, carnet, nomTel, expedition } from './vues.js?v=20261219g'
 const SB='https://esltsiutcjcwdbhkkvms.supabase.co';
 const SK='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVzbHRzaXV0Y2pjd2RiaGtrdm1zIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODE3NjM2OTEsImV4cCI6MjA5NzMzOTY5MX0.Sl2cdnqEr7VSBeq1wwMBpfQW9yBB0IG9RkOiZi9GXvo';
 const FN=SB+'/functions/v1/boutique';
@@ -771,8 +771,11 @@ function vCompte(tab,sub,q){
   let c='';
   const ligneFac=f=>`<li><button class="ligne" onclick="voirFacture(${Number(f.id)})"><div class="ic g">${I.doc}</div><div class="c"><b>${f.type==='note_credit'?'Note de crédit':'Facture'} ${esc(f.numero)}</b><small>${dFr(f.date)}${f.notes&&/commande BTQ/.test(f.notes)?' · boutique':''}</small></div><span class="m">${eur(f.total)}</span><span class="chev">${I.chev}</span></button></li>`;
   const ligneRep=(r,avecLien)=>`<li><div class="ic${['rendu','non_reparable','annule'].includes(r.statut)?' g':''}">${I.tool}</div><div class="c"><b>${esc([r.appareil,r.modele].filter(Boolean).join(' '))}${r.panne?' · '+esc(String(r.panne).slice(0,60)):''}</b><small>${esc(r.numero||'')} · ${r.statut==='rendu'&&r.date_fin?'rendu le '+dFr(r.date_fin):'déposé le '+dFr(r.date)}${r.garantie_fin?` · <span class="${r.sous_garantie?'gar':''}">${r.sous_garantie?'garantie jusqu’au ':'garantie terminée le '}${dFr(r.garantie_fin)}</span>`:''}${avecLien&&r.numero?` · <a href="#/compte/demandes?rep=${encodeURIComponent(r.numero)}">Signaler un problème</a>`:''}</small></div><span class="pill ${(REP[r.statut]||['',''])[1]}">${esc((REP[r.statut]||[r.statut])[0])}</span></li>`;
+  // Garanties : calculées sur les factures payées (même source que l'atelier).
+  const TG={reparation:'Réparation',vente_neuf:'Produit neuf',vente_reco:'Reconditionné'},dureeG=m=>m>=12&&m%12===0?(m/12)+(m>12?' ans':' an'):m+' mois';
+  const ligneGar=g=>`<li><div class="ic${g.etat==='expiree'?' g':''}">${I.shield}</div><div class="c"><b>${esc(g.objet||'')}</b><small>${esc(TG[g.type]||'')} · ${esc(dureeG(Number(g.mois)||0))} · ${g.etat==='attente'?(g.type==='reparation'?'démarre quand l’appareil vous est rendu':'démarre à la livraison'):`<span class="${g.etat==='active'?'gar':''}">${g.etat==='active'?'garantie jusqu’au ':'garantie terminée le '}${dFr(g.fin)}</span>`}</small></div></li>`;
   if(tab==='apercu'){
-    const ec=enCours[0],reps=(d.reparations||[]);
+    const ec=enCours[0],reps=(d.reparations||[]),gars=(d.garanties||[]).filter(g=>g.etat!=='expiree');
     c=`<h1>Bonjour ${esc(u.prenom||'')}</h1><p class="lead">${ec?'Une commande est en cours.':'Tout est à jour.'}${pk?' Votre pack est actif.':''}</p>
     <div class="ec-g">
      ${ec?`<div class="cd p" style="--dl:0s"><div class="cd-t"><b>Commande ${esc(ec.numero)}</b><span class="pill ${st(ec.statut)[1]}">${st(ec.statut)[0]}</span></div>
@@ -782,6 +785,7 @@ function vCompte(tab,sub,q){
      ${packCarte(pk,.06)}
      <div class="cd" style="--dl:.12s"><div class="cd-t"><b>Réparations</b><a href="#/compte/reparations">Tout voir</a></div>${reps.length?`<ul class="lst">${reps.slice(0,2).map(r=>ligneRep(r)).join('')}</ul>`:'<p style="font-size:14px;color:var(--t2)">Aucune réparation pour l’instant.</p>'}</div>
      <div class="cd" style="--dl:.18s"><div class="cd-t"><b>Dernières factures</b><a href="#/compte/factures">Tout voir</a></div>${fs.length?`<ul class="lst">${fs.slice(0,3).map(ligneFac).join('')}</ul>`:'<p style="font-size:14px;color:var(--t2)">Aucune facture.</p>'}</div>
+     ${gars.length?`<div class="cd" style="--dl:.24s"><div class="cd-t"><b>Mes garanties</b></div><ul class="lst">${gars.slice(0,4).map(ligneGar).join('')}</ul></div>`:''}
     </div>`;
   }else if(tab==='commandes'&&sub){
     const k=mc.find(x=>x.numero===sub);
@@ -809,7 +813,7 @@ function vCompte(tab,sub,q){
      ${packs.length?`<div class="cd p"><div class="cd-t"><b>Mes packs</b></div><ul class="lst">${packs.map(p=>{const s=p.statut==='retracte'?['Rétracté','g']:p.statut==='annule'?['Annulé','g']:p.etat&&p.etat.expire?['Terminé','g']:['En cours','ok'];return `<li><div class="ic">${I.star}</div><div class="c"><b>${esc(p.nom)}</b><small>${p.date_debut?`Du ${dFr(p.date_debut)} au ${dFr(p.date_fin)}`:''}</small></div><span class="pill ${s[1]}">${s[0]}</span></li>`}).join('')}</ul></div>`:''}</div>`;
   }else if(tab==='reparations'){
     const reps=d.reparations||[];
-    c=`<h1>Réparations</h1><p class="lead">Les réparations faites à l’atelier, liées à votre e-mail.<br>Garantie de 3 mois sur chaque réparation, à partir du jour où l’appareil vous est rendu.</p><div class="cd" style="margin-top:20px">${reps.length?`<ul class="lst">${reps.map(r=>ligneRep(r,true)).join('')}</ul>`:'<p style="color:var(--t2);font-size:14px">Aucune réparation liée à cette adresse e-mail.</p>'}</div>`;
+    c=`<h1>Réparations</h1><p class="lead">Les réparations faites à l’atelier, liées à votre e-mail.<br>Garantie de 3 mois sur chaque réparation payée, à partir du jour où l’appareil vous est rendu.</p><div class="cd" style="margin-top:20px">${reps.length?`<ul class="lst">${reps.map(r=>ligneRep(r,true)).join('')}</ul>`:'<p style="color:var(--t2);font-size:14px">Aucune réparation liée à cette adresse e-mail.</p>'}</div>`;
   }else if(tab==='factures'){
     c=`<h1>Factures</h1><p class="lead">Boutique, réparations et pack, au même endroit.</p><div class="cd" style="margin-top:20px">${fs.length?`<ul class="lst">${fs.map(ligneFac).join('')}</ul>`:'<p style="color:var(--t2);font-size:14px">Aucune facture.</p>'}</div>`;
   }else if(tab==='demandes'){

@@ -383,6 +383,7 @@ async function demande(req: Request, c: Record<string, unknown>) {
 // Clé settings « mail_modeles_boutique » : { cle: { objet, corps } } (page Gestion). Une ligne du corps = une ligne du mail.
 const MODELES: Record<string, [string, string]> = {
   confirmation: ["Votre commande {numero} est confirmée", "Merci pour votre commande, le paiement de {montant} est bien reçu.\nVotre facture {facture} est jointe à cet e-mail en PDF.\nJe prépare votre commande et je la contrôle une dernière fois avant l’envoi.\nElle part sous 2 à 3 jours ouvrables."],
+  confirmation_main: ["Votre commande {numero} est confirmée", "Merci pour votre commande, le paiement de {montant} est bien reçu.\nVotre facture {facture} est jointe à cet e-mail en PDF.\nJe prépare votre appareil et je le contrôle une dernière fois avant de vous le livrer."],
   preparee: ["Votre commande {numero} est prête", "Votre commande est préparée et contrôlée.\nElle sera remise à bpost au plus tard demain."],
   expediee: ["Votre commande {numero} est en route", "Votre commande {numero} vient d’être remise à bpost.\nNuméro de colis : {colis}."],
   livree: ["Votre commande {numero} est livrée", "Votre commande {numero} a été livrée.\nLa garantie démarre aujourd’hui.\nVous disposez de 14 jours pour changer d’avis.\nUne question ? Répondez simplement à cet e-mail."],
@@ -533,7 +534,7 @@ async function mailConfirmation(cmd: any, fac: any, pieces: Piece[], espace = ""
   const main = cmd.livraison === "main";
   const adr = `${cmd.rue}, ${cmd.cp} ${cmd.ville}`;
   const aReco = (cmd.lignes || []).some((l: { tel?: boolean; etat?: string }) => l.tel && l.etat === "reco");
-  const m = await modele("confirmation", varsCmd(cmd, { facture: String(fac?.numero || "") }));
+  const m = await modele(main ? "confirmation_main" : "confirmation", varsCmd(cmd, { facture: String(fac?.numero || "") }));
   const corps =
     par(`Bonjour ${esc(cmd.prenom)},`) +
     par(...m.lignes) +

@@ -149,7 +149,7 @@
     var res = await Promise.all([
       lire(sb, 'devis', 'id,numero,client_id,client_nom,client_email,total,statut,date_emission,date_validite,date_envoi,emis_le,jeton_public', function (q) { return q.eq('statut', 'envoye'); }),
       lire(sb, 'factures', 'id,numero,client_id,client_nom,client_email,total,acompte,statut,type_document,date_emission,date_echeance,date_paiement,reparation_id'),
-      lire(sb, 'reparations', 'id,numero,client_id,client_nom,client_email,appareil,modele,statut,date_fin,converti_facture_id,garantie_de_id'),
+      lire(sb, 'reparations', 'id,numero,client_id,client_nom,client_email,appareil,modele,statut,date_fin,converti_facture_id,garantie_de_id,garantie_facture_id'),
       lire(sb, 'demandes_formulaire', 'id,prenom,nom,email,appareil,en_attente_depuis,converti_reparation_id,converti_devis_id'),
       lire(sb, 'relances', '*'),
       lire(sb, 'settings', 'cle,valeur')
@@ -253,7 +253,7 @@
         var p = prochain(d, 'pret', x.id, x.date_fin);
         if (p) out.push(construire(d, 'pret', x, p));
       }
-      if (x.statut === 'rendu' && x.date_fin && !x.garantie_de_id && jours(x.date_fin, aujourdhui) <= AVIS_FENETRE) {
+      if (x.statut === 'rendu' && x.date_fin && !x.garantie_de_id && !x.garantie_facture_id && jours(x.date_fin, aujourdhui) <= AVIS_FENETRE) {
         var payee = d.factures.some(function (f) { return f.reparation_id === x.id && f.statut === 'payee' && f.type_document !== 'note_credit'; })
           && !d.factures.some(function (f) { return f.reparation_id === x.id && f.statut === 'creditee'; });
         if (!payee) return;
