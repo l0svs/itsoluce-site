@@ -309,7 +309,6 @@ async function sha256(t: string): Promise<string> {
 async function invitation(email: string, origine: string, clientId: number | null = null): Promise<string> {
   const e = email.trim().toLowerCase();
   if (!emailOk(e)) throw new Error("Adresse e-mail invalide pour l'invitation");
-  if (!(await utilisateurParEmail(e))) await creerCompteConfirme(e);
   const o = new Uint8Array(24); crypto.getRandomValues(o);
   const jeton = [...o].map((b) => b.toString(16).padStart(2, "0")).join("");
   await rest("espace_invitations", { method: "POST", headers: { Prefer: "return=minimal" },
@@ -994,6 +993,16 @@ async function annulation(req: Request, c: Record<string, unknown>) {
 }
 
 // ═══ Comptes de l'espace client ═══════════════════════════
+/** Compte créé automatiquement (facture, pack) et jamais activé : aucun mot de passe, jamais connecté.
+ *  On le retire pour que le client puisse s'inscrire normalement ; ses factures et packs restent liés
+ *  à sa fiche client et sont rattachés à son nouveau compte dès sa connexion (même e-mail confirmé). */
+async function libererCompteInactive(email: string) {
+  const u = await utilisateurParEmail(email);
+  if (!u || u.mdp) return;
+  if ((await rest(`profils?id=eq.${u.id}&select=id`)).length) return;   // compte de gestion : jamais touché
+  const d = await fetch(`${SUPABASE_URL}/auth/v1/admin/users/${u.id}`, { method: "DELETE", headers: svc });
+  if (!d.ok && d.status !== 404) throw new Error(`Compte inactif : ${d.status}`);
+}
 async function inscrireCompte(c: Record<string, unknown>, depuisCommande = false) {
   const email = txt(c.email, 160).toLowerCase();
   const mdp = String(c.mdp || "");
@@ -1002,6 +1011,7 @@ async function inscrireCompte(c: Record<string, unknown>, depuisCommande = false
   if (!emailOk(email)) throw new ErreurClient("Adresse e-mail invalide.");
   if (!MDP_OK(mdp)) throw new ErreurClient(MSG_MDP);
   if (!depuisCommande && c.conditions !== true) throw new ErreurClient("Merci d’accepter les conditions d’utilisation.");
+  await libererCompteInactive(email);
   if (!(await quota(email, "boutique-compte", 3))) return { ok: true };
   const rue = txt(c.rue, 120), cp = txt(c.cp, 4), ville = txt(c.ville, 60);
   const data = {

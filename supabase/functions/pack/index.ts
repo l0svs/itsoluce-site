@@ -318,22 +318,16 @@ async function mailNotification(o: { cmd: any; pack: any; packId: number | null;
 // ── Compte espace client + lien de connexion ─────────────
 async function lienEspace(email: string, clientId: number): Promise<string> {
   const e = email.trim().toLowerCase();
+  // Compte sans mot de passe (jamais activé) : lien d'inscription, pas un lien d'une heure.
+  const u = await rest("rpc/espace_utilisateur_par_email", { method: "POST", body: JSON.stringify({ p_email: e }) }).catch(() => null);
+  if (!u?.mdp) return `${SITE}/espace.html#/inscription`;
   const r = await fetch(`${SUPABASE_URL}/auth/v1/admin/generate_link`, {
     method: "POST", headers: svc, body: JSON.stringify({ type: "magiclink", email: e }),
   });
-  let j = await r.json().catch(() => ({}));
-  if (!r.ok) {
-    // Pas encore de compte : on le crée (e-mail confirmé), puis on refait le lien.
-    const c = await fetch(`${SUPABASE_URL}/auth/v1/admin/users`, {
-      method: "POST", headers: svc, body: JSON.stringify({ email: e, email_confirm: true }),
-    });
-    if (!c.ok && c.status !== 422) throw new Error(`Création du compte : ${c.status}`);
-    const r2 = await fetch(`${SUPABASE_URL}/auth/v1/admin/generate_link`, {
-      method: "POST", headers: svc, body: JSON.stringify({ type: "magiclink", email: e }),
-    });
-    j = await r2.json().catch(() => ({}));
-    if (!r2.ok) throw new Error(`Lien de connexion : ${r2.status} ${j.msg || j.error_description || ""}`);
-  }
+  const j = await r.json().catch(() => ({}));
+  // Pas encore de compte : on n'en crée pas. Le client crée son espace lui-même avec cette adresse ;
+  // son pack et ses factures y sont rattachés automatiquement à sa première connexion.
+  if (!r.ok) return `${SITE}/espace.html#/inscription`;
   const userId = j.id || j.user?.id;
   const jeton = j.hashed_token || j.properties?.hashed_token;
   if (!userId || !jeton) throw new Error("Réponse inattendue du service de connexion");
