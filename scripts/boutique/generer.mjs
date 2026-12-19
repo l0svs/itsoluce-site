@@ -69,7 +69,7 @@ ${MARQUE}
 <link rel="apple-touch-icon" sizes="180x180" href="/favicon_io/apple-touch-icon.png">
 <link href="/assets/fonts/inter.css?v=20261219b" rel="stylesheet">
 <link href="/assets/boutique/app.css?v=${version}" rel="stylesheet">
-<link rel="modulepreload" href="/assets/boutique/vues.js?v=20261219h">
+<link rel="modulepreload" href="/assets/boutique/vues.js?v=20261219i">
 ${ld.map(o => `<script type="application/ld+json">${json(o)}</script>`).join('\n')}
 <script>window.PAGE='boutique';window.FICHE={s:${json(s)}}</script>
 <script src="/assets/js/attente.js"></script>

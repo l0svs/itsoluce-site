@@ -10,7 +10,8 @@
   const off=()=>{n=Math.max(0,n-1);if(!n){clearTimeout(t);t=null;el.classList.remove('on')}};
   window.attente={on,off};
   const f=window.fetch.bind(window);
-  window.fetch=function(u){const s=String(u&&u.url||u);if(/data\.json|\.(png|webp|jpg|svg|woff2?)$/.test(s))return f.apply(null,arguments);on();return f.apply(null,arguments).finally(off)};
+  /* window.attenteMuette : la page est déjà affichée (fiche produit générée), le chargement se fait sans voile */
+  window.fetch=function(u){const s=String(u&&u.url||u);if(window.attenteMuette||/data\.json|\.(png|webp|jpg|svg|woff2?)$/.test(s))return f.apply(null,arguments);on();return f.apply(null,arguments).finally(off)};
 })();
 /* Retour arrière par glissement depuis le bord gauche (téléphone) */
 (function(){
