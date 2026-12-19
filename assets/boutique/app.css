@@ -716,3 +716,13 @@ html.fige{overflow:hidden}
 @media(max-width:640px){.bq-barre{top:58px}.nav-l a,.nav-r>a{height:58px}}
 @media(max-width:480px){.bq-barre{top:54px}}
 @media(max-width:380px){.bq-barre{top:50px}}
+
+/* animations au choix d'une option (type de coque, couleur, état, capacité…) */
+.fx-ch,.fx-sw{transition:border-color .2s,box-shadow .2s,transform .2s}
+.fx-ch:active,.fx-sw:active{transform:scale(.97)}
+@keyframes choixPop{0%{transform:scale(.94)}55%{transform:scale(1.03)}100%{transform:scale(1)}}
+@keyframes choixAnneau{0%{box-shadow:0 0 0 1px var(--a),0 0 0 0 rgba(0,82,204,.35)}100%{box-shadow:0 0 0 1px var(--a),0 0 0 10px rgba(0,82,204,0)}}
+@keyframes choixApparait{from{opacity:0;transform:translateY(6px) scale(.985);filter:blur(3px)}to{opacity:1;transform:none;filter:none}}
+.bq-anim .fx-ch.on,.bq-anim .fx-sw.on{animation:choixPop .42s cubic-bezier(.3,1.4,.5,1),choixAnneau .6s ease-out}
+.bq-anim .fx-gal,.bq-anim .fx-prix,.bq-anim .fx-info h1,.bq-anim .fx-lab span,.bq-anim .fx-barre{animation:choixApparait .45s cubic-bezier(.2,.8,.2,1) both}
+@media (prefers-reduced-motion:reduce){.bq-anim *{animation:none!important}}
