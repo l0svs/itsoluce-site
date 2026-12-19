@@ -5,6 +5,8 @@
 //  - JPEG ou WebP, au moins 500 px, sur fond blanc (bords de l'image vérifiés pixel par pixel).
 // Rien de valable : la fiche reste en « Photo à venir », nouvel essai 30 jours plus tard.
 // Quota SerpAPI : RESERVE recherches toujours laissées à la veille des prix.
+//  { "action": "telephones" } : appareils sans photo iServices, une recherche par modèle et couleur
+//    (photos copiées dans tel/web/, appliquées à toutes les offres de ce modèle dans cette couleur).
 import { createClient, SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { decoder as decWebp } from "./webp.ts";
 
@@ -74,9 +76,8 @@ async function chercher(cle: string, q: string): Promise<any[]> {
   return Array.isArray(j.images_results) ? j.images_results : [];
 }
 
-async function traiter(sb: SupabaseClient, cle: string, p: any) {
-  const marque = String(p.marque_txt || p.marque || "").replace(/it soluce/i, "").trim();
-  const q = `${p.nom}`.replace(/[<>"]/g, "").slice(0, 120) + " fond blanc";
+async function images(sb: SupabaseClient, cle: string, q0: string, marque: string, prefixe: string): Promise<string[]> {
+  const q = q0.replace(/[<>"]/g, "").slice(0, 120) + " fond blanc";
   const res = await chercher(cle, q);
   const pub: string[] = [];
   for (const r of res.slice(0, 40)) {
@@ -84,22 +85,70 @@ async function traiter(sb: SupabaseClient, cle: string, p: any) {
     const u = String(r.original ?? "");
     if (!hoteOk(u, marque)) continue;
     if (Number(r.original_width) && (Number(r.original_width) < 500 || Number(r.original_height) < 500)) continue;
+    // trop grande pour être décodée dans la limite de mémoire de la fonction
+    if (Number(r.original_width) * Number(r.original_height) > 9_000_000) continue;
     try {
       const x = await fetch(u, { headers: { "User-Agent": UA }, redirect: "follow", signal: AbortSignal.timeout(15_000) });
       const type = (x.headers.get("content-type") || "").split(";")[0];
       if (!x.ok || !/^image\/(jpeg|webp)$/.test(type)) { await x.body?.cancel(); continue; }
       const oct = new Uint8Array(await x.arrayBuffer());
       if (!oct.length || oct.length > IMG_MAX_OCTETS) continue;
+      if (oct.length > 2_500_000) continue;
       const im = type === "image/webp" ? await decWebp(oct) : await decJpeg(oct);
       if (im.width < 500 || im.height < 500 || !fondBlanc(im)) continue;
-      const chemin = `acc/${p.id}-${pub.length + 1}.${type === "image/webp" ? "webp" : "jpg"}`;
+      const chemin = `${prefixe}-${pub.length + 1}.${type === "image/webp" ? "webp" : "jpg"}`;
       const up = await sb.storage.from("boutique").upload(chemin, oct, { contentType: type, upsert: true });
       if (up.error) throw up.error;
       pub.push(sb.storage.from("boutique").getPublicUrl(chemin).data.publicUrl + "?v=" + Date.now());
     } catch { /* image suivante */ }
   }
+  return pub;
+}
+
+async function traiter(sb: SupabaseClient, cle: string, p: any) {
+  const marque = String(p.marque_txt || p.marque || "").replace(/it soluce/i, "").trim();
+  const pub = await images(sb, cle, `${p.nom}`, marque, `acc/${p.id}`);
   await sb.from("boutique_produits").update({ galerie: pub, image: pub[0] ?? null, photo_essai: new Date().toISOString() }).eq("id", p.id);
   return { id: p.id, photos: pub.length };
+}
+
+// appareils sans photo iServices : regroupés par modèle et couleur (une recherche par groupe)
+async function telephones(sb: SupabaseClient) {
+  const cle = Deno.env.get("SERPAPI_KEY");
+  if (!cle) return { erreur: "secret SERPAPI_KEY absent" };
+  const limite = new Date(Date.now() - 30 * 86400e3).toISOString();
+  const { data, error } = await sb.from("boutique_produits").select("id, couleur, image, galerie, photo_essai, boutique_modeles(nom, marque)")
+    .eq("actif", true).eq("type", "telephone").limit(500);
+  if (error) throw error;
+  const isv = (u: unknown) => typeof u === "string" && u.includes("/boutique/tel/isv/");
+  const web = (u: unknown) => typeof u === "string" && u.includes("/boutique/tel/web/");
+  const groupes = new Map<string, any[]>();
+  for (const p of (data ?? []) as any[]) {
+    if (isv(p.image) || (Array.isArray(p.galerie) && p.galerie.some(isv))) continue;
+    if (web(p.image)) continue;
+    if (p.photo_essai && p.photo_essai > limite) continue;
+    const m = p.boutique_modeles ?? {};
+    const k = `${m.marque ?? ""}|${m.nom ?? ""}|${p.couleur ?? ""}`;
+    if (!m.nom) continue;
+    (groupes.get(k) ?? groupes.set(k, []).get(k)!).push(p);
+  }
+  const g = [...groupes.entries()].slice(0, 1); // photos d'appareils lourdes : un groupe par appel (limite de calcul)
+  if (!g.length) return { rien: true };
+  const reste = await quota(cle);
+  if (reste - g.length < RESERVE) return { pause: "quota SerpAPI réservé à la veille des prix", reste };
+  const out = [];
+  for (const [k, ps] of g) {
+    const [marque, nom, couleur] = k.split("|");
+    try {
+      const pub = await images(sb, cle, `${marque} ${nom} ${couleur}`, marque, `tel/web/${ps[0].id}`);
+      const maj: Record<string, unknown> = { photo_essai: new Date().toISOString() };
+      if (pub.length) { maj.image = pub[0]; maj.galerie = pub; }
+      const { error: e } = await sb.from("boutique_produits").update(maj).in("id", ps.map((p) => p.id));
+      if (e) throw e;
+      out.push({ groupe: k, offres: ps.length, photos: pub.length });
+    } catch (e) { out.push({ groupe: k, erreur: String((e as Error).message).slice(0, 150) }); }
+  }
+  return { out, reste: reste - g.length };
 }
 
 async function auto(sb: SupabaseClient) {
@@ -127,6 +176,7 @@ Deno.serve(async (req) => {
     if (recu.length < 32 || !lj || !egal(recu, String(lj.jeton))) return json({ erreur: "non autorisé" }, 401);
     const corps = await req.json().catch(() => ({}));
     if (corps.action === "auto") return json(await auto(sb));
+    if (corps.action === "telephones") return json(await telephones(sb));
     return json({ erreur: "action inconnue" }, 400);
   } catch (e) {
     return json({ erreur: String((e as Error).message ?? e) }, 500);

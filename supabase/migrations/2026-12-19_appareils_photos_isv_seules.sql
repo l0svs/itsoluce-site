@@ -19,3 +19,8 @@ AS $function$
    from boutique_produits p cross join lateral (select boutique_dispo(p.id) as st) d where p.actif and p.type = 'accessoire' and (p.isv_ref is null or d.st > 0)
      and (p.categorie is distinct from 'coques' or coalesce(photo_sure(p.image), gal_sure(p.galerie)->>0) is not null)), '[]'::jsonb),
  'parametres', boutique_parametres()); $function$;
+
+-- Appareils absents d'iServices : photos web (tel/web/) admises seulement après contrôle visuel (photo_controle.ok).
+create or replace function public.tel_isv(u text) returns text language sql stable security definer set search_path to 'public'
+as $f$ select case when u ~ '/storage/v1/object/public/boutique/tel/isv/' then photo_sure(u)
+  when u ~ '/storage/v1/object/public/boutique/tel/web/' and exists (select 1 from photo_controle c where c.url=u and c.ok) then u end $f$;
