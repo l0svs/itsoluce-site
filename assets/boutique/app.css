@@ -519,16 +519,10 @@ html.fige{overflow:hidden}
 .bq-filtres{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
 .bq-filtres .segc{flex:0 0 auto;width:auto}
 .bq-filtres .chips{flex:1;min-width:0;margin:0;padding:0}
-/* coques : marque, type, puis modèle, chacun sur sa ligne */
-.bq-filtres.cq{flex-direction:column;align-items:stretch;gap:10px}
-.bq-filtres.cq .chips{flex:none;width:100%}
-.bq-filtres.cq .tri{align-self:flex-start;max-width:100%}
-.bq-filtres.cq .tri select{max-width:min(320px,70vw)}
 .bq-filtres .tri select{border:0;background:transparent;font-size:14px;font-weight:500;color:var(--t1);cursor:pointer;padding:4px 2px}
 .bq-plus{display:flex;align-items:center;justify-content:center;gap:8px;margin:22px auto 0;width:max-content;max-width:100%;padding:12px 22px;border-radius:99px;background:var(--bg);color:var(--t1);font-size:15px;font-weight:500;transition:background .2s}
 .bq-plus:hover{background:#e8e8ed}
 .bq-vide{padding:36px 0;text-align:center;color:var(--t2);font-size:15px;line-height:1.6}
-.bq-aide{font-size:14px;color:var(--t2);margin-top:16px}
 #res{padding-bottom:56px}
 /* grille et cartes */
 .bq-g{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px 16px}
@@ -623,11 +617,6 @@ html.fige{overflow:hidden}
 .fx-pf{list-style:none;display:grid;gap:10px;margin-top:18px;padding:16px 18px;background:var(--bg);border-radius:16px}
 .fx-pf li{display:flex;gap:10px;font-size:14px;line-height:1.45;color:#3a3a3c}
 .fx-pf svg{flex-shrink:0;width:18px;height:18px;color:var(--a);margin-top:1px}
-.fx-lien{display:flex;align-items:center;gap:12px;margin-top:16px;border:1px solid var(--ln2);border-radius:14px;padding:10px 14px 10px 10px;color:var(--t1);font-size:13px;transition:border-color .2s}
-.fx-lien:hover{border-color:var(--t3)}
-.fx-lien .pi{width:48px;height:48px;object-fit:contain}
-.fx-lien span{flex:1;color:var(--t2)}
-.fx-lien b{display:block;color:var(--t1);font-size:14px}
 /* fiche : sections sous l'achat */
 .fx-sec{padding:40px 0 0}
 .fx-sec h2{font-size:24px;font-weight:600;letter-spacing:-.4px;margin-bottom:14px}
@@ -717,7 +706,7 @@ html.fige{overflow:hidden}
 @media(max-width:480px){.bq-barre{top:54px}}
 @media(max-width:380px){.bq-barre{top:50px}}
 
-/* animations au choix d'une option (type de coque, couleur, état, capacité…) */
+/* animations au choix d'une option (couleur, état, capacité…) */
 .fx-ch,.fx-sw{transition:border-color .2s,box-shadow .2s,transform .2s}
 .fx-ch:active,.fx-sw:active{transform:scale(.97)}
 @keyframes choixPop{0%{transform:scale(.94)}55%{transform:scale(1.03)}100%{transform:scale(1)}}

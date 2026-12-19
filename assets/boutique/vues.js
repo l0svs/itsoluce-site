@@ -58,25 +58,8 @@ export const im = (src, cl, alt, eager) => urlOk(src) ? `<img class="pi ${cl || 
 /* ── Référentiels ── */
 export const ETAT = { reco: ['Reconditionné, très bon état', 'Grade A : l’appareil a déjà servi. De légères traces d’usage peuvent être présentes sur le châssis de l’appareil.'], neuf: ['Neuf', 'Appareil neuf, dans son emballage d’origine.'] };
 export const GAR = { reco: '1 an', neuf: '2 ans' };
-export const CATN = { phones: 'Smartphones', coques: 'Coques de protection', chargeurs: 'Chargeurs', cables: 'Câbles', montres: 'Montres connectées', tablettes: 'Tablettes' };
+export const CATN = { phones: 'Smartphones', chargeurs: 'Chargeurs', cables: 'Câbles', montres: 'Montres connectées', tablettes: 'Tablettes' };
 export const COULH = { noir: '#1d1d1f', blanc: '#f5f5f0', rose: '#e9a7c4', rouge: '#c9302c', vert: '#3d6b52', 'bleu nuit': '#1f2b47', gris: '#8e8e93', graphite: '#3a3a3c', titane: '#b9b4ab', 'blanc titane': '#e4e1dc' };
-/* Coques : catégories du rayon (filtres) et textes par catégorie (une seule source pour toutes les coques) */
-export const GAMMES = [['ring', 'Ring holder'], ['transp_coloree', 'Transparente colorée'], ['cuir', 'Cuir MagSafe'], ['transp', 'Transparente'], ['silicone', 'Silicone']];
-export const gammeF = g => g === 'transp_magsafe' ? 'transp' : g;
-const rangG = x => { const i = GAMMES.findIndex(k => k[0] === gammeF(x.g)); return i < 0 ? 99 : i; };
-const GAM = {
-  ring: { d: 'Coque transparente avec anneau de maintien magnétique, compatible MagSafe.\nL’anneau pivote à 360° : il sert de poignée et de support pour regarder une vidéo ou passer un appel vidéo.\nLes aimants restent compatibles avec les chargeurs et accessoires MagSafe.', pf: ['Anneau de maintien pivotant à 360°, sert aussi de support', 'Aimants MagSafe : chargeurs et accessoires magnétiques compatibles', 'Coque transparente : le design du smartphone reste visible'], mat: '' },
-  transp_coloree: { d: 'Coque transparente aux contours colorés, en TPU souple.\nElle laisse voir le design du smartphone et s’ajuste aux boutons.\nLes aimants intégrés restent compatibles avec les chargeurs MagSafe et Qi2 et les accessoires magnétiques.', pf: ['Contours colorés, dos transparent', 'Aimants MagSafe : chargeurs MagSafe et Qi2 compatibles', 'Découpes ajustées aux boutons et aux appareils photo'], mat: 'TPU souple' },
-  cuir: { d: 'Coque en cuir synthétique au toucher soigné, avec aimants MagSafe intégrés.\nElle protège le dos et les bords du smartphone.\nElle reste compatible avec les chargeurs et accessoires magnétiques.', pf: ['Cuir synthétique au toucher soigné', 'Aimants MagSafe : chargeurs et accessoires magnétiques compatibles', 'Protège le dos et les bords des chocs du quotidien'], mat: 'Cuir synthétique' },
-  transp_magsafe: { d: 'Coque transparente avec aimants MagSafe intégrés.\nElle laisse voir la couleur du smartphone et le protège des rayures et des chocs du quotidien.\nElle reste compatible avec les chargeurs et accessoires magnétiques.', pf: ['Transparente : la couleur du smartphone reste visible', 'Aimants MagSafe : chargeurs et accessoires magnétiques compatibles', 'Protège des rayures et des chocs du quotidien'], mat: 'TPU' },
-  transp: { d: 'Coque transparente, fine et légère.\nElle laisse voir la couleur du smartphone et le protège des rayures et des chocs du quotidien.', pf: ['Transparente : la couleur du smartphone reste visible', 'Fine et légère', 'Découpes ajustées aux boutons, au port de charge et aux appareils photo'], mat: 'TPU' },
-  silicone: { d: 'Coque en silicone, douce au toucher et antidérapante.\nElle protège le dos, les bords et les coins du smartphone des chutes et des rayures.', dms: 'Coque en silicone liquide, douce au toucher et antidérapante, avec aimants MagSafe intégrés.\nElle protège le dos, les bords et les coins du smartphone des chutes du quotidien.', pf: ['Silicone doux au toucher, prise en main sûre', 'Protège le dos, les bords et les coins', 'Découpes ajustées aux boutons et aux appareils photo'], mat: 'Silicone' }
-};
-/* modèle de smartphone comparable entre la boutique et les coques (« Samsung Galaxy A56 5G » = « Samsung Galaxy A56 ») */
-/* « Apple iPhone 16 » = « iPhone 16 » ; un 4G et un 5G du même nom restent distincts (dimensions différentes) */
-export const cleMod = t => norm(t).replace(/^apple\s+/, '').replace(/\bgalaxy\b/g, '').replace(/\+/g, ' plus').replace(/[^a-z0-9]+/g, '');
-const sansReseau = k => k.replace(/[45]g$/, '');
-export const memeModele = (a, b) => { const x = cleMod(a), y = cleMod(b); return !!x && (x === y || sansReseau(x) === y || x === sansReseau(y)); };
 export const etatsDe = p => [...new Set(p.of.map(o => o.etat))];
 export const etatTxt = p => { const e = etatsDe(p); return e.length > 1 ? 'Neuf ou reconditionné' : e[0] === 'neuf' ? 'Neuf' : 'Reconditionné'; };
 export const minPh = p => Math.min(...p.of.map(o => o.prix));
@@ -100,7 +83,7 @@ export function preparer(data) {
   const PH = (data && data.PH || []).filter(m => idOk(m.id)).map(m => Object.assign({}, m, m.m === 'Samsung' ? { n: avecMarque('Samsung', m.n) } : {}, {
     of: (m.of || []).filter(o => o.st > 0 && idOk(o.pid) && prixOk(o.prix)).map(o => Object.assign({}, o, { hex: hexOk(o.hex), img: o.img || m.img, prix: Number(o.prix), gal: Array.isArray(o.gal) ? o.gal.filter(urlOk) : [] }))
   })).filter(m => m.of.length);
-  const AC = (data && data.AC || []).filter(a => a.st > 0 && idOk(a.id) && prixOk(a.p)).map(a => Object.assign({}, a, { p: Number(a.p), hex: a.hex ? hexOk(a.hex) : '', g: GAM[a.g] ? a.g : '', gal: Array.isArray(a.gal) ? a.gal.filter(urlOk) : [] }));
+  const AC = (data && data.AC || []).filter(a => a.st > 0 && idOk(a.id) && prixOk(a.p)).map(a => Object.assign({}, a, { p: Number(a.p), hex: a.hex ? hexOk(a.hex) : '', gal: Array.isArray(a.gal) ? a.gal.filter(urlOk) : [] }));
   return { PH, AC, par };
 }
 
@@ -109,21 +92,6 @@ export function infoAcc(a) {
   const out = { type: '', col: '', base: a.n || '', grade: '', pf: [], sp: [], d: a.d || '' };
   const m = (a.n || '').match(/^(.*?)\s·\s(.+)$/);
   if (m) { out.base = m[1]; out.col = m[2]; }
-  if (a.cat === 'coques' && a.g) {
-    const t = out.base.match(/^Coque de protection\s*(.*)$/), G = GAM[a.g], ms = /MagSafe/.test(out.base);
-    out.type = t ? t[1].trim() : '';
-    out.d = ms && G.dms ? G.dms : G.d;
-    out.pf = ms && a.g === 'silicone' ? [G.pf[0], G.pf[1], 'Aimants MagSafe : chargeurs et accessoires magnétiques compatibles'] : G.pf;
-    out.sp = [...(G.mat ? [['Matière', ms && a.g === 'silicone' ? 'Silicone liquide' : G.mat]] : []), ['Pour', a.pour], ['Couleur', out.col || 'Transparente'], ['MagSafe', ms ? 'Oui' : 'Non'], ['Livraison', 'Sans boîte']];
-  } else if (a.cat === 'coques') {
-    const t = out.base.match(/^Coque de protection\s*(.*)$/);
-    out.type = t ? t[1].trim() : '';
-    const ms = /MagSafe/.test(out.type), si = /silicone/i.test(out.type);
-    out.pf = [si ? 'Silicone doux au toucher, prise en main sûre' : 'Transparente : la couleur du smartphone reste visible',
-      'Découpes ajustées aux boutons, au port de charge et aux appareils photo',
-      ms ? 'Aimants MagSafe : chargeurs et accessoires magnétiques restent compatibles' : 'Protège le dos, les bords et les coins des chocs du quotidien'];
-    out.sp = [['Matière', si ? 'Silicone' : 'TPU souple'], ['Pour', a.pour], ['Couleur', out.col ? maj1(out.col) : 'Transparente'], ...(/^iPhone/.test(a.pour) ? [['MagSafe', ms ? 'Oui' : 'Non']] : []), ['Livraison', 'Sans boîte']];
-  }
   const g = String(a.pour || '').match(/grade\s+([A-D])/i);
   if (a.cat === 'montres' && g) out.grade = g[1].toUpperCase();
   if (a.c && typeof a.c === 'object') { if (Array.isArray(a.c.pf)) out.pf = a.c.pf; if (Array.isArray(a.c.sp)) out.sp = a.c.sp; }
@@ -132,7 +100,7 @@ export function infoAcc(a) {
 /* marque + nom, sans répéter la marque quand le nom la contient déjà (« Xiaomi 17 Ultra ») */
 export const hexAcc = x => x.hex || COULH[norm(infoAcc(x).col)] || '';
 /* « S24+ » et « S24 » : deux pages distinctes (le « + » disparaît des adresses) */
-export const cleGroupe = a => a.cat === 'coques' ? 'Coques ' + String(a.pour || '').replace(/\+/g, ' Plus') : avecMarque(a.mk, infoAcc(a).base);
+export const cleGroupe = a => avecMarque(a.mk, infoAcc(a).base);
 export function groupes(AC) {
   const G = new Map();
   for (const a of AC) {
@@ -141,11 +109,9 @@ export function groupes(AC) {
     G.get(k).v.push(a);
   }
   for (const g of G.values()) {
-    /* coques : la moins chère d'abord (prix « dès » = prix affiché à l'ouverture), puis l'ordre des catégories */
-    if (g.cat === 'coques') g.v.sort((x, y) => x.p - y.p || rangG(x) - rangG(y));
     g.a = g.v.find(x => x.img) || g.v[0];
     g.min = Math.min(...g.v.map(x => x.p));
-    g.titre = g.cat === 'coques' ? 'Coques pour ' + g.a.pour : infoAcc(g.a).base;
+    g.titre = infoAcc(g.a).base;
   }
   return [...G.values()];
 }
@@ -155,8 +121,6 @@ export const groupeDe = (AC, id) => { const a = AC.find(x => x.id === id); retur
 export const urlTel = p => '/boutique/' + slug(avecMarque(p.m, p.n)) + '/';
 export const urlGroupe = g => '/boutique/' + g.slug + '/';
 export const urlAcc = (AC, a) => { const g = groupeDe(AC, a.id); return g ? urlGroupe(g) : '/boutique.html'; };
-/* coques vendues pour un smartphone de la boutique */
-export const coquesPour = (AC, p) => AC.filter(a => a.cat === 'coques' && (memeModele(a.pour, p.n) || memeModele(a.pour, nomTel(p))));
 
 /* ── Cartes produit (liens réels : ouverture dans un nouvel onglet, partage, référencement) ── */
 export function carteTel(p, i) {
@@ -170,15 +134,13 @@ export function carteTel(p, i) {
     <span class="bq-px">${plusieurs ? '<small>dès</small> ' : ''}${eur0(minPh(p))}</span></div></a>`;
 }
 export function carteGroupe(g, i) {
-  const a = g.a, f = infoAcc(a), cq = g.cat === 'coques';
-  const hex = [...new Set(g.v.map(x => hexAcc(x) || (cq ? '#e9eef5' : '')).filter(Boolean))].slice(0, 8);
+  const a = g.a;
+  const hex = [...new Set(g.v.map(x => hexAcc(x)).filter(Boolean))].slice(0, 8);
   const plusieurs = new Set(g.v.map(x => x.p)).size > 1;
-  const nt = cq ? new Set(g.v.map(x => infoAcc(x).type)).size : 0;
-  const dt = cq ? (nt > 1 ? nt + ' modèles de coque' : f.type ? 'Coque ' + f.type : 'Coque de protection')
-    : g.cat === 'montres' ? (g.v.length > 1 ? 'Grades ' + g.v.map(x => infoAcc(x).grade).filter(Boolean).sort().join(', ') : a.pour)
+  const dt = g.cat === 'montres' ? (g.v.length > 1 ? 'Grades ' + g.v.map(x => infoAcc(x).grade).filter(Boolean).sort().join(', ') : a.pour)
     : a.pour;
   return `<a class="bq-c" href="${urlGroupe(g)}${g.q || ''}" style="--i:${Math.min(i || 0, 12)}"><div class="bq-im ac">${g.cat === 'montres' ? '<span class="bq-badge">Reconditionnée</span>' : ''}${im(a.img, '', g.titre)}</div>
-    <div class="bq-tx"><span class="bq-mk">${cq ? 'Coque de protection' : esc(a.mk)}</span><b class="bq-nm">${esc(cq ? a.pour : g.titre)}</b><span class="bq-dt">${esc(dt)}</span>
+    <div class="bq-tx"><span class="bq-mk">${esc(a.mk)}</span><b class="bq-nm">${esc(g.titre)}</b><span class="bq-dt">${esc(dt)}</span>
     ${hex.length > 1 ? `<span class="bq-pts">${hex.map(h => `<i style="background:${esc(h)}"></i>`).join('')}</span>` : ''}
     <span class="bq-px">${plusieurs ? '<small>dès</small> ' : ''}${eur(g.min)}</span></div></a>`;
 }
@@ -247,8 +209,8 @@ export function carnet() {
 export function ficheTel(p, P, ctx) {
   const { o, E, C, oe, oc } = offreP(p, P);
   const neuf = o.etat === 'neuf', e = ETAT[o.etat];
-  const coques = coquesPour(ctx.AC, p), k = ctx.AC.find(a => a.id === p.coque) || coques[0], c = ctx.AC.find(a => a.id === p.ch);
-  const total = o.prix + (P.coque && k ? k.p : 0) + (P.ch && c ? c.p : 0) + (P.prot ? ctx.PROT : 0);
+  const c = ctx.AC.find(a => a.id === p.ch);
+  const total = o.prix + (P.ch && c ? c.p : 0) + (P.prot ? ctx.PROT : 0);
   const minE = et => Math.min(...p.of.filter(x => x.etat === et).map(x => x.prix));
   const minC = cp => Math.min(...oe.filter(x => x.cap === cp).map(x => x.prix));
   const propre = o.gal.length > 0 || (o.img && o.img !== p.img);
@@ -270,7 +232,6 @@ export function ficheTel(p, P, ctx) {
     <div class="fx-opt"><p class="fx-lab"><span class="fx-n">3</span>Couleur · <span>${esc(o.col)}</span></p><div class="fx-coul">${oc.map((x, i) => `<button type="button" class="fx-sw ${P.col === x.col ? 'on' : ''}" onclick="setCol(${i})" aria-pressed="${P.col === x.col}"><i style="background:${esc(x.hex)}"></i><span>${esc(x.col)}</span></button>`).join('')}</div>${oe.length > oc.length ? '<p class="fx-note">D’autres couleurs existent dans une autre capacité.</p>' : ''}</div>
     <div class="fx-equipe"><p class="fx-lab"><span class="fx-n">4</span>Équipez-le dès le premier jour</p>
      ${eq('prot', HYD, 'Protection d’écran hydrogel posée', `Découpée sur mesure pour ${de(p.n)}${esc(p.n)}, posée avant l’envoi, sans bulle.`, ctx.PROT)}
-     ${k ? eq('coque', im(k.img), esc('Coque ' + (infoAcc(k).type || 'de protection') + (infoAcc(k).col ? ' · ' + infoAcc(k).col : '')), coques.length > 1 ? `<a href="${urlAcc(ctx.AC, k)}">Voir les ${coques.length} coques pour ${esc(p.n)}</a>` : 'Ajustée au millimètre pour ' + esc(p.n) + '.', k.p) : ''}
      ${c ? eq('ch', im(c.img), esc(c.n), 'Le chargeur n’est pas fourni avec le smartphone.', c.p) : ''}
     </div>
     <p class="fx-dispo ${!neuf && o.st <= 1 ? 'w' : ''}"><i></i><span><b>${!neuf && o.st <= 1 ? 'Dernière pièce dans cette version' : 'En stock'}</b><span data-exp>${expedition()}</span></span></p>
@@ -298,29 +259,25 @@ export function ficheTel(p, P, ctx) {
 /* ── Fiche accessoire (une fiche par groupe, variantes au choix) ── */
 export function varianteA(g, A) { return g.v.find(x => x.id === A.id) || g.v[0]; }
 export function ficheAcc(g, A, ctx) {
-  const a = varianteA(g, A), f = infoAcc(a), cq = g.cat === 'coques', reco = a.etat === 'reco' || /^Reconditionn/.test(a.pour || '');
-  const types = cq ? [...new Map([...g.v].sort((x, y) => rangG(x) - rangG(y)).map(x => [infoAcc(x).type, x])).entries()] : [];
-  const memeType = cq ? g.v.filter(x => infoAcc(x).type === f.type) : g.v.filter(x => infoAcc(x).grade === f.grade);
+  const a = varianteA(g, A), f = infoAcc(a), reco = a.etat === 'reco' || /^Reconditionn/.test(a.pour || '');
+  const memeType = g.v.filter(x => infoAcc(x).grade === f.grade);
   const couleurs = [...new Map(memeType.map(x => [infoAcc(x).col, x])).entries()].filter(([c]) => c);
   const grades = g.cat === 'montres' ? g.v.filter(x => infoAcc(x).col === f.col) : [];
-  const titre = cq ? 'Coque ' + (f.type || 'de protection') + ' pour ' + a.pour : g.titre;
+  const titre = g.titre;
   const imgs = a.gal.length ? a.gal : [a.img];
-  const tel = cq ? ctx.PH.find(p => memeModele(a.pour, p.n) || memeModele(a.pour, nomTel(p))) : null;
-  const assortis = cq ? [] : ctx.AC.filter(x => x.cat !== 'coques' && x.cat !== 'montres' && x.cat !== a.cat && x.mk === a.mk && infoAcc(x).col === f.col).slice(0, 2);
+  const assortis = ctx.AC.filter(x => x.cat !== 'montres' && x.cat !== a.cat && x.mk === a.mk && infoAcc(x).col === f.col).slice(0, 2);
   const autres = groupes(ctx.AC).filter(x => x.cat === g.cat && x.cle !== g.cle).sort((x, y) => (y.a.marque === a.marque) - (x.a.marque === a.marque)).slice(0, 4);
   return `<main class="page fx"><div class="wr">
-  ${fil([[CATN[g.cat] || 'Accessoires', '/boutique.html#/?cat=' + g.cat], [cq ? a.pour : g.titre]])}
+  ${fil([[CATN[g.cat] || 'Accessoires', '/boutique.html#/?cat=' + g.cat], [g.titre]])}
   <div class="fx-haut">
    ${galerie(imgs, titre, '', 'ac')}
    <div class="fx-info">
     ${g.cat === 'montres' || g.cat === 'tablettes' ? `<p class="fx-mk">${esc(a.mk)} · ${reco ? 'reconditionné' : 'neuf'}</p>` : ''}
     <h1>${esc(titre)}</h1>
     <div class="fx-prix"><b>${eur(a.p)}</b></div>
-    ${types.length > 1 ? `<div class="fx-opt"><p class="fx-lab">Modèle de coque</p><div class="fx-choix">${types.map(([t, x]) => `<button type="button" class="fx-ch ${t === f.type ? 'on' : ''}" onclick="setA('${esc(x.id)}')" aria-pressed="${t === f.type}"><b>${esc(maj1(t) || 'Standard')}</b><em>${eur(x.p)}</em></button>`).join('')}</div></div>` : ''}
     ${couleurs.length > 1 ? `<div class="fx-opt"><p class="fx-lab">Couleur · <span>${esc(maj1(f.col))}</span></p><div class="fx-coul">${couleurs.map(([c, x]) => `<button type="button" class="fx-sw ${x.id === a.id ? 'on' : ''}" onclick="setA('${esc(x.id)}')" aria-pressed="${x.id === a.id}"><i style="background:${esc(hexAcc(x) || '#e5e5ea')}"></i><span>${esc(maj1(c))}</span></button>`).join('')}</div></div>` : ''}
     ${grades.length > 1 ? `<div class="fx-opt"><p class="fx-lab">État</p><div class="fx-choix">${grades.sort((x, y) => infoAcc(x).grade.localeCompare(infoAcc(y).grade)).map(x => `<button type="button" class="fx-ch ${x.id === a.id ? 'on' : ''}" onclick="setA('${esc(x.id)}')" aria-pressed="${x.id === a.id}"><b>Grade ${esc(infoAcc(x).grade)}</b><em>${eur(x.p)}</em></button>`).join('')}</div><p class="fx-note" data-l="1">Grade A : traces d’usage légères.<br>Le fonctionnement est identique à celui d’un appareil neuf.</p></div>` : ''}
     ${f.pf.length ? `<ul class="fx-pf">${f.pf.map(t => `<li>${I.ok}<span>${esc(t)}</span></li>`).join('')}</ul>` : ''}
-    ${tel ? `<a class="fx-lien" href="${urlTel(tel)}">${im(tel.img)}<span><b>${esc(tel.n)}</b>Disponible dans la boutique · dès ${eur0(minPh(tel))}</span>${I.chev}</a>` : ''}
     <p class="fx-dispo ${a.st <= 2 ? 'w' : ''}"><i></i><span><b>${a.st <= 2 ? 'Plus que ' + a.st + ' en stock' : 'En stock'}</b><span data-exp>${expedition()}</span></span></p>
     <div class="fx-cta"><button type="button" class="btn l" onclick="ajoutAcc('${esc(a.id)}')">Ajouter au panier · ${eur(a.p)}</button></div>
     ${engagements(!reco, ctx, a.p)}
@@ -335,9 +292,9 @@ export function ficheAcc(g, A, ctx) {
    <details><summary>Livraison</summary><p data-l="1">${a.p >= ctx.GRAT ? 'La livraison est offerte pour cet article, à domicile ou en point relais bpost.' : `Livraison bpost en Belgique : ${eur(ctx.LIVACC)} à domicile, ${eur(ctx.LIVPTACC)} en point relais.<br>Elle est offerte dès ${eur0(ctx.GRAT)} d’achat.`}<br>Votre commande est préparée et expédiée sous 3 jours ouvrés.<br>Le numéro de suivi vous est envoyé par e-mail dès l’expédition.</p></details>
    <details><summary>Retours et garantie</summary><p data-l="1">Vous disposez de 14 jours après la réception pour exercer votre droit de rétractation, sans avoir à vous justifier.<br>Les frais de renvoi restent à votre charge.<br>${reco ? 'Cet article reconditionné est un bien d’occasion.<br>Il bénéficie de la garantie légale de conformité de 1 an.' : 'Cet article neuf bénéficie de la garantie légale de conformité de 2 ans.'}<br><a href="javascript:legal('cgv')">Conditions générales de vente</a></p></details>
   </section>
-  ${autres.length ? `<section class="fx-sec"><h2>${cq ? 'Coques pour d’autres modèles' : 'Dans la même catégorie'}</h2><div class="bq-g">${autres.map(carteGroupe).join('')}</div></section>` : ''}
+  ${autres.length ? `<section class="fx-sec"><h2>Dans la même catégorie</h2><div class="bq-g">${autres.map(carteGroupe).join('')}</div></section>` : ''}
   </div>
-  <div class="fx-barre"><div><b>${eur(a.p)}</b><small>${esc(cq ? (f.col ? maj1(f.col) : f.type) : f.col ? maj1(f.col) : g.titre)}</small></div><button type="button" class="btn" onclick="ajoutAcc('${esc(a.id)}')">Ajouter au panier</button></div>
+  <div class="fx-barre"><div><b>${eur(a.p)}</b><small>${esc(f.col ? maj1(f.col) : g.titre)}</small></div><button type="button" class="btn" onclick="ajoutAcc('${esc(a.id)}')">Ajouter au panier</button></div>
   </main>`;
 }
 
@@ -349,6 +306,6 @@ export function ldTel(p) {
 }
 export function ldGroupe(g) {
   const a = g.a;
-  return { '@context': 'https://schema.org', '@type': 'Product', name: g.titre, ...(g.cat === 'coques' ? {} : { brand: { '@type': 'Brand', name: a.mk } }), image: [...new Set(g.v.flatMap(x => x.gal.length ? x.gal : [x.img]).filter(urlOk).map(u => u[0] === '/' ? SITE + u : u))], description: (infoAcc(a).d || g.titre).replace(/\n/g, ' '), offers: g.v.map(x => ({ '@type': 'Offer', sku: x.id, price: x.p.toFixed(2), priceCurrency: 'EUR', availability: dispoLd, itemCondition: x.etat === 'reco' ? 'https://schema.org/RefurbishedCondition' : 'https://schema.org/NewCondition', url: SITE + urlGroupe(g) })) };
+  return { '@context': 'https://schema.org', '@type': 'Product', name: g.titre, brand: { '@type': 'Brand', name: a.mk }, image: [...new Set(g.v.flatMap(x => x.gal.length ? x.gal : [x.img]).filter(urlOk).map(u => u[0] === '/' ? SITE + u : u))], description: (infoAcc(a).d || g.titre).replace(/\n/g, ' '), offers: g.v.map(x => ({ '@type': 'Offer', sku: x.id, price: x.p.toFixed(2), priceCurrency: 'EUR', availability: dispoLd, itemCondition: x.etat === 'reco' ? 'https://schema.org/RefurbishedCondition' : 'https://schema.org/NewCondition', url: SITE + urlGroupe(g) })) };
 }
 export const ldFil = items => ({ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: items.map(([n, u], i) => ({ '@type': 'ListItem', position: i + 1, name: n, item: SITE + u })) });

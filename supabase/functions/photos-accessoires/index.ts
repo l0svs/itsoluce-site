@@ -156,7 +156,7 @@ async function auto(sb: SupabaseClient) {
   if (!cle) return { erreur: "secret SERPAPI_KEY absent" };
   const limite = new Date(Date.now() - 30 * 86400e3).toISOString();
   const { data, error } = await sb.from("boutique_produits").select("id, nom, marque, marque_txt, galerie")
-    .eq("actif", true).eq("type", "accessoire").is("isv_ref", null)
+    .eq("actif", true).eq("type", "accessoire")
     .or(`photo_essai.is.null,photo_essai.lt.${limite}`).limit(200);
   if (error) throw error;
   const a = (data ?? []).filter((p: any) => !Array.isArray(p.galerie) || p.galerie.length === 0).slice(0, ARTICLES_PAR_APPEL);
@@ -179,6 +179,7 @@ Deno.serve(async (req) => {
     if (corps.action === "telephones") return json(await telephones(sb));
     return json({ erreur: "action inconnue" }, 400);
   } catch (e) {
-    return json({ erreur: String((e as Error).message ?? e) }, 500);
+    console.error("photos-accessoires", (e as Error).message ?? e);
+    return json({ erreur: "erreur interne" }, 500);
   }
 });

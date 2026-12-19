@@ -6,7 +6,7 @@
    (commande et paiement Mollie, rétractation, comptes).
    ═══════════════════════════════════════════════════════════ */
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
-import { esc, eur, eur0, norm, I, HYD, CAB, im, ETAT, minPh, preparer, groupes, urlTel, urlAcc, coquesPour, GAMMES, gammeF, carteTel, carteGroupe, nav as navHtml, offreP, ficheTel, ficheAcc, carnet, nomTel, expedition } from './vues.js?v=20261219i'
+import { esc, eur, eur0, norm, I, HYD, CAB, im, ETAT, minPh, preparer, groupes, urlTel, urlAcc, carteTel, carteGroupe, nav as navHtml, offreP, ficheTel, ficheAcc, carnet, nomTel, expedition } from './vues.js?v=20261219j'
 const SB='https://esltsiutcjcwdbhkkvms.supabase.co';
 const SK='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVzbHRzaXV0Y2pjd2RiaGtrdm1zIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODE3NjM2OTEsImV4cCI6MjA5NzMzOTY5MX0.Sl2cdnqEr7VSBeq1wwMBpfQW9yBB0IG9RkOiZi9GXvo';
 const FN=SB+'/functions/v1/boutique';
@@ -187,7 +187,7 @@ window.fermer=function(){$('#tiroir').classList.remove('on');document.documentEl
 addEventListener('hashchange',()=>{if(!$('#tiroir')?.classList.contains('on'))document.documentElement.classList.remove('fige')});
 function recos(){
   const out=[];
-  S.panier.filter(l=>l.tel).forEach(l=>{const p=PH.find(x=>x.id===l.tel);if(!p)return;[p.ch,(coqueDe(p)||{}).id].forEach(id=>{const a=acc(id);if(a&&!S.panier.some(x=>x.key===id)&&!out.some(x=>x.id===id))out.push(a)})});
+  S.panier.filter(l=>l.tel).forEach(l=>{const p=PH.find(x=>x.id===l.tel);if(!p)return;[p.ch].forEach(id=>{const a=acc(id);if(a&&!S.panier.some(x=>x.key===id)&&!out.some(x=>x.id===id))out.push(a)})});
   return out;
 }
 function ligneAcc(a){return {key:a.id,n:a.n,d:a.pour,p:a.p,max:Math.min(9,a.st),v:['img',a.img]}}
@@ -234,11 +234,9 @@ const chargement=()=>nav()+`<main class="page"><div class="charge" role="status"
 
 /* ═════════ BOUTIQUE ═════════ */
 /* Rayons : l'onglet actif est dans l'adresse (#/?cat=…) pour que le retour arrière et le partage fonctionnent. */
-const RAYONS=[['tout','Tout'],['phones','Smartphones'],['coques','Coques'],['charge','Chargeurs et câbles'],['montres','Montres']];
+const RAYONS=[['tout','Tout'],['phones','Smartphones'],['charge','Chargeurs et câbles'],['montres','Montres']];
 const dansRayon=(g,r)=>r==='charge'?g.cat==='chargeurs'||g.cat==='cables':g.cat===r;
-let F={marque:'Toutes',etat:'tous',tri:'pop',q:'',bud:'',cm:'',cg:'',ca:''};
-/* coques : marque du smartphone, catégorie de coque, appareil */
-const CQM=[['Apple','iPhone'],['Samsung','Samsung'],['Google','Google Pixel'],['Xiaomi','Xiaomi'],['Huawei','Huawei']];
+let F={marque:'Toutes',etat:'tous',tri:'pop',q:'',bud:''};
 const BUD={petit:[0,250,'Moins de 250 €','Le fiable du quotidien'],moyen:[250,600,'250 à 600 €','Le meilleur rapport qualité-prix'],haut:[600,1e9,'Plus de 600 €','Le haut de gamme']};
 const ENGS=()=>`<ul class="bq-eng"><li>${I.shield}<span><b>Garantie 1 à 2 ans</b><small>1 an sur le reconditionné, 2 ans sur le neuf</small></span></li><li>${I.bat}<span><b>Batterie 80 % minimum</b><small>Sur chaque reconditionné, contrôlée à l’atelier</small></span></li><li>${I.truck}<span><b>Livraison offerte dès ${eur0(GRAT)}</b><small>bpost, avec suivi · ou livraison avec transfert de données</small></span></li><li>${I.back}<span><b>14 jours pour changer d’avis</b><small>Rétractation sans justification</small></span></li></ul>`;
 function vBoutique(q={}){
@@ -261,27 +259,15 @@ function vBoutique(q={}){
     const lim=tout&&!rech?8:999,vus=ph.slice(0,lim);
     if(ph.length||!tout)sections.push(`<section class="bq-sec">${tete('phones','Smartphones','',ph.length,lim)}${tout?'':filtresPh}${vus.length?`<div class="bq-g">${vus.map(carteTel).join('')}</div>`:'<p class="bq-vide">Aucun smartphone ne correspond à ces filtres.</p>'}${tout&&ph.length>lim?`<a class="bq-plus" href="#/?cat=phones">Voir les ${ph.length} smartphones ${I.fleche}</a>`:''}</section>`);
   }
-  const blocs=[['coques','Coques de protection','Choisissez la marque, le type de coque et votre modèle.'],['charge','Chargeurs et câbles','Accessoires d’origine Apple et Samsung, neufs.'],['montres','Montres connectées','Reconditionnées, contrôlées et garanties 1 an.']];
+  const blocs=[['charge','Chargeurs et câbles','Accessoires d’origine Apple et Samsung, neufs.'],['montres','Montres connectées','Reconditionnées, contrôlées et garanties 1 an.']];
   for(const [k,titre,sous] of blocs){
     if(!tout&&cat!==k)continue;
-    let gs=G.filter(g=>dansRayon(g,k)&&(!rech||norm(g.titre+' '+g.v.map(x=>x.pour+' '+x.n).join(' ')).includes(rech)));
-    let filtresCq='';
-    if(k==='coques'&&!tout){
-      const ms=CQM.filter(([m])=>gs.some(g=>g.a.marque===m));if(!ms.some(([m])=>m===F.cm))F.cm='';
-      const gm=gs.filter(g=>!F.cm||g.a.marque===F.cm);
-      const cats=GAMMES.filter(([c])=>gm.some(g=>g.v.some(x=>gammeF(x.g)===c)));if(!cats.some(([c])=>c===F.cg))F.cg='';
-      const gc=gm.filter(g=>!F.cg||g.v.some(x=>gammeF(x.g)===F.cg));if(!gc.some(g=>g.slug===F.ca))F.ca='';
-      filtresCq=`<div class="bq-filtres cq"><div class="chips" role="group" aria-label="Marque du smartphone"><button type="button" class="${F.cm?'':'on'}" aria-pressed="${!F.cm}" onclick="filtre('cm','')">Toutes</button>${ms.map(([m,t])=>`<button type="button" class="${F.cm===m?'on':''}" aria-pressed="${F.cm===m}" onclick="filtre('cm','${esc(m)}')">${esc(t)}</button>`).join('')}</div>
-      <div class="chips" role="group" aria-label="Type de coque"><button type="button" class="${F.cg?'':'on'}" aria-pressed="${!F.cg}" onclick="filtre('cg','')">Tous les types</button>${cats.map(([c,t])=>`<button type="button" class="${F.cg===c?'on':''}" aria-pressed="${F.cg===c}" onclick="filtre('cg','${esc(c)}')">${esc(t)}</button>`).join('')}</div>
-      <label class="tri"><span>Mon smartphone</span><select onchange="filtre('ca',this.value)"><option value="">Tous les modèles (${gc.length})</option>${gc.map(g=>`<option value="${esc(g.slug)}" ${F.ca===g.slug?'selected':''}>${esc(g.a.pour)}</option>`).join('')}</select></label></div>`;
-      /* type choisi : la carte n'annonce que ce type et ouvre la fiche dessus */
-      gs=gc.filter(g=>!F.ca||g.slug===F.ca).map(g=>{if(!F.cg)return g;const v=g.v.filter(x=>gammeF(x.g)===F.cg);return Object.assign({},g,{v,a:v.find(x=>x.img)||v[0],min:Math.min(...v.map(x=>x.p)),q:'?t='+F.cg})});
-    }
+    const gs=G.filter(g=>dansRayon(g,k)&&(!rech||norm(g.titre+' '+g.v.map(x=>x.pour+' '+x.n).join(' ')).includes(rech)));
     if(!gs.length&&(tout||rech&&cat!==k))continue;
     const lim=tout&&!rech?8:999;
-    sections.push(`<section class="bq-sec">${tete(k,titre,sous,gs.length,lim)}${filtresCq}${gs.length?`<div class="bq-g">${gs.slice(0,lim).map(carteGroupe).join('')}</div>`:'<p class="bq-vide">Aucun article pour cette recherche.</p>'}${k==='coques'?'<p class="bq-aide">Vous ne trouvez pas la coque de votre smartphone ?<br><a href="/#contact">Contactez-moi</a> : je recherche le modèle adapté et je vous confirme sa disponibilité sous 24 heures.</p>':''}</section>`);
+    sections.push(`<section class="bq-sec">${tete(k,titre,sous,gs.length,lim)}${gs.length?`<div class="bq-g">${gs.slice(0,lim).map(carteGroupe).join('')}</div>`:'<p class="bq-vide">Aucun article pour cette recherche.</p>'}</section>`);
   }
-  const filtrant=F.bud||F.etat!=='tous'||F.marque!=='Toutes'||F.q||F.cm||F.cg||F.ca;
+  const filtrant=F.bud||F.etat!=='tous'||F.marque!=='Toutes'||F.q;
   return nav()+`<main class="page bq"><div class="wr">
   <header class="bq-tete"><h1>Trouvez le bon téléphone, sans vous tromper.</h1><p>Smartphones neufs et reconditionnés, montres connectées, chargeurs et câbles de charge.<br>Chaque appareil est contrôlé à l’atelier avant l’envoi et vendu avec une garantie.</p>${filtrant?`<button type="button" class="bq-raz" onclick="razF()">Effacer les filtres</button>`:''}${ENGS()}</header>
   <div class="bq-barre"><nav class="bq-onglets" aria-label="Rayons">${ray.map(([k,t])=>`<a href="#/?cat=${k}" class="${cat===k?'on':''}" ${cat===k?'aria-current="page"':''}>${t}</a>`).join('')}</nav>
@@ -309,8 +295,8 @@ document.addEventListener('click',e=>{
   const a=d.animate([{height:h0+'px'},{height:h1+'px'}],{duration:ouvrir?420:320,easing:'cubic-bezier(.22,.61,.36,1)'});
   a.onfinish=a.oncancel=()=>{if(!ouvrir)d.open=false;delete d.dataset.anim};
 });
-window.razF=function(){Object.assign(F,{marque:'Toutes',etat:'tous',tri:'pop',q:'',bud:'',cm:'',cg:'',ca:''});rendre(true)};
-window.filtre=function(k,v){F[k]=v;if(k==='cm')F.ca='';rendre(true)};
+window.razF=function(){Object.assign(F,{marque:'Toutes',etat:'tous',tri:'pop',q:'',bud:''});rendre(true)};
+window.filtre=function(k,v){F[k]=v;rendre(true)};
 let rchT=null;
 window.chercher=function(v){F.q=String(v).slice(0,60);clearTimeout(rchT);rchT=setTimeout(()=>{const el=$('#rch'),pos=el?el.selectionStart:0;rendre(true);const n=$('#rch');if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch(e){}}},180)};
 
@@ -326,12 +312,12 @@ function vFiche(s){
   if(!CAT_OK)return CAT_ERR?vBoutique({}):chargement();
   const f=trouver(s);
   if(!f)return indispo('Cet article n’est plus disponible');
-  if(f.p){if(P.id!==f.p.id)P={id:f.p.id,coque:false,ch:false,prot:false};const h=nav()+ficheTel(f.p,P,ctx());const o=offreP(f.p,P).o;
+  if(f.p){if(P.id!==f.p.id)P={id:f.p.id,ch:false,prot:false};const h=nav()+ficheTel(f.p,P,ctx());const o=offreP(f.p,P).o;
     /* onglet du navigateur : toujours le prix affiché sur la page */
     document.title=`${nomTel(f.p)} ${o.etat==='neuf'?'neuf':'reconditionné'} · ${eur0(o.prix)} · IT Soluce`;return h}
-  /* nouvelle adresse (autre modèle ou autre type cliqué) : on repart de la coque demandée, jamais de la précédente */
+  /* nouvelle adresse (autre article) : on repart de la variante par défaut, jamais de la précédente */
   const u=location.pathname+location.search+location.hash;
-  if(A.u!==u||!f.g.v.some(x=>x.id===A.id)){const t=new URLSearchParams(location.search).get('t')||new URLSearchParams(location.hash.split('?')[1]||'').get('t'),x=t&&(f.g.v.find(y=>gammeF(y.g)===t&&y.img)||f.g.v.find(y=>gammeF(y.g)===t));A={id:(x||f.g.a||f.g.v[0]).id,u}}
+  if(A.u!==u||!f.g.v.some(x=>x.id===A.id))A={id:(f.g.a||f.g.v[0]).id,u};
   const va=f.g.v.find(x=>x.id===A.id)||f.g.v[0];document.title=`${f.g.titre} · ${eur(va.p)} · IT Soluce`;
   return nav()+ficheAcc(f.g,A,ctx());
 }
@@ -341,14 +327,12 @@ window.setP=function(k,v){P[k]=v;animChoix();rendre(true)};
 window.setCol=function(i){const p=PH.find(x=>x.id===P.id);if(!p)return;const {oc}=offreP(p,P);if(oc[i]){P.col=oc[i].col;rendre(true)}};
 window.setA=function(id){A.id=id;animChoix();rendre(true)};
 window.voirImg=function(b,i){const g=b.closest('[data-gal]'),big=g&&g.querySelector('.fx-big img');if(!big)return;big.src=b.dataset.src;g.querySelectorAll('.fx-vues button').forEach((x,k)=>x.classList.toggle('on',k===i))};
-const coqueDe=p=>acc(p.coque)||coquesPour(AC,p)[0];
 window.ajoutPhone=function(){
   const p=PH.find(x=>x.id===P.id);if(!p)return;const {o}=offreP(p,P);
   const l=ligneTel(p,o);
   if(!ajouter(l))return;
   if(P.prot&&!S.panier.some(x=>x.lie===l.key)){const t=S.panier.find(x=>x.key===l.key);S.panier.push(ligneProt(p,o,l.key,t.q));panierSauver()}
-  const k=coqueDe(p),c=acc(p.ch);
-  if(P.coque&&k)ajouter(ligneAcc(k),true);
+  const c=acc(p.ch);
   if(P.ch&&c)ajouter(ligneAcc(c),true);
   ouvrirPanier();
 };
