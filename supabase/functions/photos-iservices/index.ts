@@ -1,6 +1,6 @@
 // IT Soluce — Photos des appareils de la boutique (source : iservices.be, fond blanc, sans filigrane)
 // Edge Function Supabase : photos-iservices. Protégée par l'en-tête x-sync-jeton (table sync_jeton).
-//  { "action": "auto" }            : traite les appareils sans photo ou avec moins de 2 photos (PAR_APPEL par appel).
+//  { "action": "auto" }            : traite les appareils sans photo iServices ou avec moins de 2 photos (PAR_APPEL par appel).
 //  { "action": "auto", "ids": [] } : traite ces articles-là (au plus PAR_APPEL).
 // Ordre de recherche : fiche boutique iServices (galerie dans la couleur de l'article), sinon page
 // réparation du modèle (une photo). Les images sont copiées dans le stockage Supabase : aucun lien
@@ -109,7 +109,9 @@ async function auto(sb: SupabaseClient, ids: unknown) {
   const { data: lus, error } = await q.order("image", { ascending: true, nullsFirst: true }).limit(500);
   if (error) throw error;
   // une seule photo ne suffit pas : la fiche doit montrer plusieurs vues
-  const tous = (lus ?? []).filter((p: any) => choix.length || !p.image || !Array.isArray(p.galerie) || p.galerie.length < 2);
+  // seules les photos iServices copiées (tel/isv) sont admises : toute autre source est remplacée
+  const isv = (u: unknown) => typeof u === "string" && u.includes("/boutique/tel/isv/");
+  const tous = (lus ?? []).filter((p: any) => choix.length || !isv(p.image) || !Array.isArray(p.galerie) || p.galerie.length < 2 || !p.galerie.every(isv));
   const limite = Date.now() - REESSAI_J * 86400e3;
   const prods = (tous ?? []).filter((p: any) => choix.length || !p.photos_isv_le || new Date(p.photos_isv_le).getTime() < limite).slice(0, PAR_APPEL);
   if (!prods?.length) return { rien: true };
@@ -147,8 +149,9 @@ async function auto(sb: SupabaseClient, ids: unknown) {
       }
       if (!pub.length) throw new Error("images illisibles");
       const maj: Record<string, unknown> = { photos_isv_le: new Date().toISOString() };
-      if (!p.image) maj.image = pub[0];
-      if (!Array.isArray(p.galerie) || p.galerie.length < pub.length) maj.galerie = pub;
+      const galIsv = Array.isArray(p.galerie) && p.galerie.length && p.galerie.every(isv);
+      if (!isv(p.image)) maj.image = pub[0];
+      if (!galIsv || p.galerie.length < pub.length) maj.galerie = pub;
       await sb.from("boutique_produits").update(maj).eq("id", p.id);
       res.push({ id: p.id, source, photos: pub.length });
     } catch (e) {
