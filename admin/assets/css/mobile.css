@@ -10,8 +10,6 @@
   html body input:not([type=checkbox]):not([type=radio]):not([type=range]),
   html body select, html body textarea{font-size:16px !important;}
   html body{-webkit-text-size-adjust:100%;text-size-adjust:100%;}
-  /* ── Jamais plus large que l'écran : sinon l'iPhone dézoome toute la page ── */
-  html,html body{max-width:100%;overflow-x:clip !important;}
 
   /* ── Barre du haut : identique sur toutes les pages ── */
   html body .topbar{
