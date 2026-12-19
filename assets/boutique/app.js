@@ -6,7 +6,7 @@
    (commande et paiement Mollie, rétractation, comptes).
    ═══════════════════════════════════════════════════════════ */
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
-import { esc, eur, eur0, norm, I, HYD, CAB, im, ETAT, minPh, preparer, groupes, urlTel, urlAcc, coquesPour, GAMMES, gammeF, carteTel, carteGroupe, nav as navHtml, offreP, ficheTel, ficheAcc, carnet, nomTel, expedition } from './vues.js?v=20261218d'
+import { esc, eur, eur0, norm, I, HYD, CAB, im, ETAT, minPh, preparer, groupes, urlTel, urlAcc, coquesPour, GAMMES, gammeF, carteTel, carteGroupe, nav as navHtml, offreP, ficheTel, ficheAcc, carnet, nomTel, expedition } from './vues.js?v=20261219a'
 const SB='https://esltsiutcjcwdbhkkvms.supabase.co';
 const SK='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVzbHRzaXV0Y2pjd2RiaGtrdm1zIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODE3NjM2OTEsImV4cCI6MjA5NzMzOTY5MX0.Sl2cdnqEr7VSBeq1wwMBpfQW9yBB0IG9RkOiZi9GXvo';
 const FN=SB+'/functions/v1/boutique';
@@ -328,7 +328,9 @@ function vFiche(s){
   if(f.p){if(P.id!==f.p.id)P={id:f.p.id,coque:false,ch:false,prot:false};const h=nav()+ficheTel(f.p,P,ctx());const o=offreP(f.p,P).o;
     /* onglet du navigateur : toujours le prix affiché sur la page */
     document.title=`${nomTel(f.p)} ${o.etat==='neuf'?'neuf':'reconditionné'} · ${eur0(o.prix)} · IT Soluce`;return h}
-  if(!f.g.v.some(x=>x.id===A.id)){const t=new URLSearchParams(location.search).get('t'),x=t&&f.g.v.find(y=>gammeF(y.g)===t);A={id:(x||f.g.a||f.g.v[0]).id}}
+  /* nouvelle adresse (autre modèle ou autre type cliqué) : on repart de la coque demandée, jamais de la précédente */
+  const u=location.pathname+location.search+location.hash;
+  if(A.u!==u||!f.g.v.some(x=>x.id===A.id)){const t=new URLSearchParams(location.search).get('t')||new URLSearchParams(location.hash.split('?')[1]||'').get('t'),x=t&&(f.g.v.find(y=>gammeF(y.g)===t&&y.img)||f.g.v.find(y=>gammeF(y.g)===t));A={id:(x||f.g.a||f.g.v[0]).id,u}}
   const va=f.g.v.find(x=>x.id===A.id)||f.g.v[0];document.title=`${f.g.titre} · ${eur(va.p)} · IT Soluce`;
   return nav()+ficheAcc(f.g,A,ctx());
 }
