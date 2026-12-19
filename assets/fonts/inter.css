@@ -7,6 +7,6 @@
 
 /* Échelle d'affichage sur téléphone : tout le site (vitrine, boutique, ERP) un peu plus compact,
    plus proche des standards (Apple, etc.) : textes, boutons et photos réduits de 12 %. */
-@media (max-width: 820px) { html { zoom: .88; } }
+@media (max-width: 820px) { html { zoom: .94; } }
 /* panneaux plein écran : compensent l'échelle pour couvrir toute la hauteur */
-@media (max-width: 820px) { .tiroir { height: calc(100dvh / .88) !important; } }
+@media (max-width: 820px) { .tiroir { height: calc(100dvh / .94) !important; } }
