@@ -6,7 +6,7 @@
    (commande et paiement Mollie, rétractation, comptes).
    ═══════════════════════════════════════════════════════════ */
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
-import { esc, eur, eur0, norm, I, HYD, CAB, im, ETAT, minPh, preparer, groupes, urlTel, urlAcc, coquesPour, GAMMES, gammeF, carteTel, carteGroupe, nav as navHtml, offreP, ficheTel, ficheAcc, carnet, nomTel, expedition } from './vues.js?v=20261219g'
+import { esc, eur, eur0, norm, I, HYD, CAB, im, ETAT, minPh, preparer, groupes, urlTel, urlAcc, coquesPour, GAMMES, gammeF, carteTel, carteGroupe, nav as navHtml, offreP, ficheTel, ficheAcc, carnet, nomTel, expedition } from './vues.js?v=20261219h'
 const SB='https://esltsiutcjcwdbhkkvms.supabase.co';
 const SK='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVzbHRzaXV0Y2pjd2RiaGtrdm1zIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODE3NjM2OTEsImV4cCI6MjA5NzMzOTY5MX0.Sl2cdnqEr7VSBeq1wwMBpfQW9yBB0IG9RkOiZi9GXvo';
 const FN=SB+'/functions/v1/boutique';
@@ -258,7 +258,7 @@ function vBoutique(q={}){
   const sections=[];
   if(cat==='tout'||cat==='phones'){
     const lim=tout&&!rech?8:999,vus=ph.slice(0,lim);
-    if(ph.length||!tout)sections.push(`<section class="bq-sec">${tete('phones','Smartphones','Neufs ou reconditionnés.<br>Chaque reconditionné passe sur l’établi avant de partir : écran, photos, réseau, batterie et autres.',ph.length,lim)}${tout?'':filtresPh}${vus.length?`<div class="bq-g">${vus.map(carteTel).join('')}</div>`:'<p class="bq-vide">Aucun smartphone ne correspond à ces filtres.</p>'}${tout&&ph.length>lim?`<a class="bq-plus" href="#/?cat=phones">Voir les ${ph.length} smartphones ${I.fleche}</a>`:''}</section>`);
+    if(ph.length||!tout)sections.push(`<section class="bq-sec">${tete('phones','Smartphones','',ph.length,lim)}${tout?'':filtresPh}${vus.length?`<div class="bq-g">${vus.map(carteTel).join('')}</div>`:'<p class="bq-vide">Aucun smartphone ne correspond à ces filtres.</p>'}${tout&&ph.length>lim?`<a class="bq-plus" href="#/?cat=phones">Voir les ${ph.length} smartphones ${I.fleche}</a>`:''}</section>`);
   }
   const blocs=[['coques','Coques de protection','Choisissez la marque, le type de coque et votre modèle.'],['charge','Chargeurs et câbles','Accessoires d’origine Apple et Samsung, neufs.'],['montres','Montres connectées','Reconditionnées, contrôlées et garanties 1 an.']];
   for(const [k,titre,sous] of blocs){
