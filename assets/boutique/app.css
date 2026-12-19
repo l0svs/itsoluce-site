@@ -736,3 +736,5 @@ html.fige{overflow:hidden}
 @media(max-width:640px){.bq-barre{top:58px}}
 @media(max-width:480px){.bq-barre{top:54px}}
 @media(max-width:380px){.bq-barre{top:50px}}
+/* Fiche produit sur téléphone : la galerie ne doit jamais dépasser la largeur de l'écran */
+@media(max-width:900px){.fx-haut,.fx-desc{grid-template-columns:minmax(0,1fr)}.fx-haut>*,.fx-desc>*,.fx-gal{min-width:0;max-width:100%}}
