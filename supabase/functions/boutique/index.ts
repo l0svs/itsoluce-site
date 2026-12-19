@@ -823,6 +823,8 @@ async function etape(req: Request, c: Record<string, unknown>) {
     return { ok: true, mails: cmd.mails };
   } else {
     if (!e.de.includes(cmd.statut)) throw new ErreurClient(`Impossible depuis le statut « ${cmd.statut} ».`);
+    // Je ne livre moi-même que les commandes avec livraison à domicile et transfert de données.
+    if (quoi === "remise" && cmd.livraison !== "main") throw new ErreurClient("Cette commande part par bpost : pas de livraison par mes soins.");
     if (quoi === "expediee") {
       const colis = txt(c.colis, 40).toUpperCase().replace(/\s+/g, "");
       if (!/^[A-Z0-9]{8,40}$/.test(colis)) throw new ErreurClient("Numéro de colis invalide.");
