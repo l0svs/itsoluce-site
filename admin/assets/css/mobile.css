@@ -82,7 +82,7 @@
   }
   html body :is(.mo,.tr-box,.email-box,.modal,.cmd-box,.calc-box,#rl-box){
     box-sizing:border-box !important;width:100% !important;max-width:100% !important;margin:0 !important;
-    max-height:calc(100dvh - 10px - env(safe-area-inset-top)) !important;
+    max-height:calc(100dvh / .94 - 10px - env(safe-area-inset-top)) !important;
     border-radius:20px 20px 0 0 !important;border-left:0 !important;border-right:0 !important;border-bottom:0 !important;
     overflow-y:auto !important;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;
     animation:m-sheet .3s cubic-bezier(.32,.72,0,1);
@@ -135,4 +135,13 @@
 @media (max-width:900px){
   html body .segf{flex-wrap:wrap !important;overflow-x:visible !important;}
   html body .segf button{flex:1 1 auto !important;}
+}
+
+/* ── Échelle 0,94 du téléphone (assets/fonts/inter.css, html{zoom:.94}) :
+      les largeurs « 100vw » et hauteurs « 100dvh » des pages ne tiennent pas
+      compte de cette échelle et laissaient une bande vide à droite et en bas.
+      On remplit l'écran sans ces unités. ── */
+@media (max-width:820px){
+  html:root,html:root body{max-width:none !important;}
+  html body:has(> .login-container){min-height:calc(100vh / .94) !important;}
 }
