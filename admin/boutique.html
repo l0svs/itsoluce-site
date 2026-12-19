@@ -706,14 +706,24 @@ setTimeout(function(){var v=document.getElementById('voile-nav');if(v)v.remove()
 #pageBody{overflow-y:auto!important}#pageBody .pk-wrap{overflow:visible!important;flex:none!important}
 .b-rch{width:100%;background:var(--bg3);border:1px solid var(--ln);border-radius:9px;padding:8px 11px;font:inherit;color:var(--t1);outline:none}
 .b-rch:focus{border-color:var(--a)}
-.b-steps{display:flex;margin:4px 0 16px;position:relative}
-.b-steps div{flex:1;text-align:center;font-size:11.5px;color:var(--t3);position:relative}
-.b-steps div:before{content:"";display:block;width:12px;height:12px;border-radius:50%;margin:0 auto 6px;background:var(--bg4);border:2px solid var(--bg4);position:relative;z-index:1;transition:background .3s,border-color .3s}
-.b-steps div:after{content:"";position:absolute;top:6px;left:-50%;width:100%;height:2px;background:var(--bg4)}
+.b-steps{display:grid;margin:6px 0 14px;padding:0 4px}
+.b-steps div{position:relative;text-align:center;font-size:12px;color:var(--t3);animation:ligIn .35s ease both}
+.b-steps div:nth-child(2){animation-delay:.05s}.b-steps div:nth-child(3){animation-delay:.1s}.b-steps div:nth-child(4){animation-delay:.15s}
+.b-steps div:after{content:"";position:absolute;top:15px;left:calc(-50% + 19px);right:calc(50% + 19px);height:2px;border-radius:2px;background:var(--bg4)}
 .b-steps div:first-child:after{display:none}
-.b-steps div.ok{color:var(--t1)}.b-steps div.ok:before{background:var(--a);border-color:var(--a)}.b-steps div.ok:after{background:var(--a)}
-.b-steps div.cur:before{box-shadow:0 0 0 4px var(--ad)}
-.b-steps small{display:block;color:var(--t3);font-size:10.5px}
+.b-steps div.ok:after,.b-steps div.cur:after{background:var(--a)}
+.b-steps i{width:32px;height:32px;margin:0 auto 7px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--bg3);color:var(--t3);transition:background .3s,box-shadow .3s}
+.b-steps i svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.b-steps div.ok i{background:var(--a);color:#fff}
+.b-steps div.cur i{background:var(--bg2);color:var(--a);box-shadow:0 0 0 2px var(--a),0 0 0 7px var(--ad)}
+.b-steps b{display:block;font-weight:500}.b-steps div.ok,.b-steps div.cur{color:var(--t1)}
+.b-steps small{display:block;color:var(--t2);font-size:11px;margin-top:2px;min-height:14px}
+.b-next{display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:var(--ad);border-radius:12px;padding:13px 15px;margin-bottom:10px}
+.b-next>div:first-child{flex:1;min-width:200px}.b-next small{display:block;font-size:10.5px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--a);margin-bottom:3px}
+.b-next span{font-size:13px;color:var(--t1);line-height:1.45}.b-next .pk-acts{margin:0}
+.b-trk{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:12.5px;color:var(--t2);border:1px solid var(--ln2);border-radius:10px;padding:9px 12px;margin-bottom:10px}
+.b-trk b{color:var(--t1)}.b-trk a{color:var(--a);text-decoration:none;font-weight:500}
+@keyframes ligIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 .b-sec{border-top:1px solid var(--ln);padding:14px 16px}
 .b-sec h3{font-size:12px;font-weight:600;color:var(--t2);text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px}
 .b-cli{display:grid;grid-template-columns:1fr 1fr;gap:6px 16px;font-size:12.5px}.b-cli small{color:var(--t2);display:block;font-size:11px}
@@ -1074,11 +1084,29 @@ window.rendreListe=function(){
   $('liste').innerHTML=L.length?`<table class="pk-t"><thead><tr><th>Commande</th><th>Client</th><th>Total</th><th>Statut</th></tr></thead><tbody>${L.map(c=>{const na=(c.lignes||[]).filter(l=>l.type!=='inclus').length;return `<tr class="cl ${sel===c.id?'sel':''}" onclick="choisir('${c.id}')"><td><b>${esc(c.numero)}</b><div class="pk-sub">${dF(c.created_at)}</div></td><td>${esc(c.prenom+' '+c.nom)}<div class="pk-sub">${c.livraison==='place'?'Sur place':c.livraison==='main'?'Main propre':'bpost'} · ${na} article${na>1?'s':''}</div></td><td>${eur(c.total)}</td><td><span class="pill ${(ST[c.statut]||['','g'])[1]}">${esc((ST[c.statut]||[c.statut])[0])}</span></td></tr>`}).join('')}</tbody></table>`:`<div class="pk-vide">${C.length?'Aucune commande ici.':'Aucune commande pour le moment.<br>Les commandes payées sur la boutique apparaîtront ici.'}</div>`
 }
 window.choisir=function(id){sel=id;rendreListe();rendreDetail();if(innerWidth<900)$('detail').scrollIntoView({behavior:'smooth'})}
+const ICO_E={ok:'<polyline points="20 6 9 17 4 12"/>',prep:'<path d="M21 8l-9-5-9 5 9 5 9-5zM3 8v8l9 5 9-5V8"/>',bpost:'<rect x="1" y="6" width="14" height="11" rx="1"/><path d="M15 9h4l3 3v5h-7"/>',livre:'<path d="M3 11l9-7 9 7v9H3z"/>',rdv:'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',main:'<path d="M7 11V7a5 5 0 0 1 10 0v4M5 11h14v10H5z"/>',pay:'<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/>'}
+/* Étapes communes à l'ERP et à la page de suivi du client (suivi.html) */
+function etapesListe(c){
+  const main=c.livraison==='main',place=c.livraison==='place',enMain=!main&&!place&&c.livree_le&&!c.expediee_le
+  if(place)return [['Payée','pay',c.paye_le],['Remise','main',c.livree_le]]
+  if(main)return [['Payée','pay',c.paye_le],['Préparée','prep',c.preparee_le],['Rendez-vous','rdv',c.rdv_le],['Remise','main',c.livree_le]]
+  if(enMain)return [['Payée','pay',c.paye_le],['Préparée','prep',c.preparee_le],['Remis en main propre','main',c.livree_le]]
+  return [['Payée','pay',c.paye_le],['Préparée','prep',c.preparee_le],['Chez bpost','bpost',c.expediee_le],['Livrée','livre',c.livree_le]]
+}
 function etapes(c){
+  const E=etapesListe(c),dH=x=>x?new Date(x).toLocaleString('fr-BE',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}).replace(' ',' · '):''
+  let i=-1;E.forEach((e,k)=>{if(e[2])i=k})
+  const fini=i===E.length-1
+  return `<div class="b-steps" style="grid-template-columns:repeat(${E.length},1fr)">${E.map((e,k)=>{const cur=!fini&&k===i+1
+    return `<div class="${k<=i?'ok':''} ${cur?'cur':''}"><i><svg viewBox="0 0 24 24">${k<=i?ICO_E.ok:ICO_E[e[1]]}</svg></i><b>${e[0]}</b><small>${k<=i&&e[2]?dH(e[2]):cur?(e[1]==='livre'?'automatique':'à faire'):''}</small></div>`}).join('')}</div>`
+}
+function prochaine(c){
   const m=c.livraison==='main'
-  const E=c.livraison==='place'?[['Payée sur place',c.paye_le],['Remise',c.livree_le]]:m?[['Payée',c.paye_le],['Préparée',c.preparee_le],['RDV fixé',c.rdv_le],['Remise',c.livree_le]]:[['Payée',c.paye_le],['Préparée',c.preparee_le||c.expediee_le],['Expédiée',c.expediee_le],['Livrée',c.livree_le]]
-  let i=-1;E.forEach((e,k)=>{if(e[1])i=k})
-  return `<div class="b-steps">${E.map((e,k)=>`<div class="${k<=i?'ok':''} ${k===i?'cur':''}">${e[0]}<small>${k<=i&&e[1]?dF(e[1]):''}</small></div>`).join('')}</div>`
+  return ({payee:m?'Préparer et contrôler l’appareil, puis fixer le rendez-vous de remise.':c.livraison==='place'?'Remettre la commande au client.':'Contrôler et emballer, puis valider la préparation.',
+    preparee:m?'Fixer le rendez-vous de remise et de transfert des données.':'Créer l’étiquette bpost et déposer le colis.',
+    rdv:'Remettre l’appareil et transférer les données'+(c.rdv_le?' le '+new Date(c.rdv_le).toLocaleString('fr-BE',{weekday:'long',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'')+'.',
+    expediee:'bpost confirme la livraison : la commande passe en « Livrée » et le client reçoit l’e-mail automatiquement.',
+    retract:'Rembourser le client dès réception du produit.'})[c.statut]||''
 }
 function actions(c,L){
   const A=[]
@@ -1087,12 +1115,13 @@ function actions(c,L){
   if(c.statut==='preparee'&&['dom','pt'].includes(c.livraison)&&!c.sendcloud_colis)A.push(`<button class="btn btn-primary" onclick="etiquetteBpost(this)">Créer l’étiquette bpost et expédier</button><button class="btn btn-secondary" onclick="ouvrirExp()">N° de colis manuel</button>`)
   else if(c.statut==='preparee'&&c.livraison!=='main')A.push(`<button class="btn btn-primary" onclick="ouvrirExp()">Expédier</button>`)
   if(c.sendcloud_colis)A.push(`<button class="btn btn-secondary" onclick="reimprimer(this)">Réimprimer l’étiquette</button>`)
-  if(c.statut==='rdv')A.push(`<button class="btn btn-primary" onclick="etape('remise')">Remise effectuée</button>`)
+  if(c.statut==='rdv')A.push(`<button class="btn btn-secondary" onclick="ouvrirRdv()">Déplacer le RDV</button><button class="btn btn-primary" onclick="etape('remise')">Remise effectuée</button>`)
   if(['payee','preparee'].includes(c.statut))A.push(`<button class="btn btn-secondary" onclick="if(confirm('Confirmer que tu as remis la commande en main propre au client ?\n\nLa commande passe en « Livrée » et le client reçoit l’e-mail de remerciement (début de la garantie).'))etape('remise')">Remis en main propre</button>`)
   if(c.statut==='expediee')A.push(`<button class="btn btn-primary" onclick="etape('livree')">Marquer livrée</button>`)
   if(c.statut==='retract')A.push(`<button class="btn btn-danger" onclick="ouvrirRetr()">Rembourser</button>`)
   if(c.facture_id)A.push(`<a class="btn btn-secondary" href="/admin/factures.html?open=${c.facture_id}">Facture ${esc((FAC[c.facture_id]||{}).numero||'')}</a>`)
-  return `<div class="pk-acts">${A.join('')}</div>`
+  const t=prochaine(c),suivi=''
+  return (t?`<div class="b-next"><div><small>Prochaine étape</small><span>${esc(t)}</span></div><div class="pk-acts">${A.join('')}</div></div>`:`<div class="pk-acts">${A.join('')}</div>`)+suivi
 }
 const lienSuivi=c=>`${SITE}/suivi.html#${c.id}.${c.jeton}`
 function rendreDetail(){
@@ -1226,7 +1255,7 @@ window.renvoyerMail=async function(){
 window.ouvrirExp=function(){const c=C.find(x=>x.id===sel);$('e-sous').textContent=`${c.numero} · ${c.prenom} ${c.nom} · ${c.rue}, ${c.cp} ${c.ville}`;$('e-colis').value='';majExp();ouvrir('moExp');setTimeout(()=>$('e-colis').focus(),50)}
 window.majExp=function(){const c=C.find(x=>x.id===sel);if(!c)return;const v=$('e-colis').value.trim().replace(/\s+/g,''),ok=/^[A-Z0-9]{8,40}$/i.test(v);$('e-ok').disabled=!ok;$('e-apercu').innerHTML='<b style="font-family:Inter,sans-serif;font-size:12px;color:#5b6570">Aperçu de l’e-mail</b><br><br>'+corpsMail(c,'expediee',v.toUpperCase()||'…').html}
 window.confirmerExp=async function(){const v=$('e-colis').value.trim().replace(/\s+/g,'');if(!/^[A-Z0-9]{8,40}$/i.test(v))return;if(await etape('expediee',{colis:v}))fermer('moExp')}
-window.ouvrirRdv=function(){const d=new Date();d.setDate(d.getDate()+2);$('r-date').value=d.toISOString().slice(0,10);ouvrir('moRdv')}
+window.ouvrirRdv=function(){const c=C.find(x=>x.id===sel);const d=c&&c.rdv_le?new Date(c.rdv_le):new Date(Date.now()+2*864e5);$('r-date').value=d.toLocaleDateString('sv');if(c&&c.rdv_le)$('r-heure').value=d.toTimeString().slice(0,5);ouvrir('moRdv')}
 window.confirmerRdv=async function(){const d=$('r-date').value,h=$('r-heure').value;if(!d||!h){toast('Indique la date et l’heure','err');return}if(await etape('rdv',{rdv:new Date(d+'T'+h).toISOString()}))fermer('moRdv')}
 window.ouvrirRetr=function(){
   const c=C.find(x=>x.id===sel);$('rt-sous').textContent=`${c.numero} · ${c.prenom} ${c.nom}`;$('rt-recu').checked=false;$('rt-ok').disabled=true
