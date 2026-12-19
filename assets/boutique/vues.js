@@ -187,7 +187,7 @@ export function carteGroupe(g, i) {
 export function nav(user) {
   return `<header class="nav"><div class="nav-i">
   <nav class="nav-l"><a href="/#services">Services</a><a href="/#tarifs">Tarifs</a><a href="/boutique.html" class="on">Boutique</a></nav>
-  <a class="nav-logo" href="/"><img src="/img/logo-full.png" alt="IT Soluce" width="120" height="30"></a>
+  <a class="nav-logo" href="/"><img src="/img/logo-nav.png" alt="IT Soluce" width="85" height="36"></a>
   <div class="nav-r"><a href="/#contact">Contact</a><a href="/#about">À propos</a><button class="nav-cart" onclick="ouvrirPanier()" aria-label="Panier">${I.cart}<i></i></button>
   <button class="nav-esp" onclick="go(S.user?'#/compte':'#/connexion')">${user ? esc(user.prenom || 'Mon espace') : 'Espace client'}</button>
   <button class="nav-burger" onclick="menuMob(true)" aria-label="Menu">${I.burger}</button></div></div></header>`;

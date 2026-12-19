@@ -726,3 +726,13 @@ html.fige{overflow:hidden}
 .bq-anim .fx-ch.on,.bq-anim .fx-sw.on{animation:choixPop .42s cubic-bezier(.3,1.4,.5,1),choixAnneau .6s ease-out}
 .bq-anim .fx-gal,.bq-anim .fx-prix,.bq-anim .fx-info h1,.bq-anim .fx-lab span,.bq-anim .fx-barre{animation:choixApparait .45s cubic-bezier(.2,.8,.2,1) both}
 @media (prefers-reduced-motion:reduce){.bq-anim *{animation:none!important}}
+/* En-tête calqué sur la vitrine : même hauteur, même largeur, même logo */
+.nav{height:48px}.nav-i{max-width:980px;padding:0 22px}.nav-l a,.nav-r>a{height:48px}
+@media(max-width:760px){.nav-i{padding:0 22px}}
+@media(max-width:640px){.nav{height:58px}}
+@media(max-width:480px){.nav{height:54px}}
+@media(max-width:380px){.nav{height:50px}}
+.bq-barre{top:48px}
+@media(max-width:640px){.bq-barre{top:58px}}
+@media(max-width:480px){.bq-barre{top:54px}}
+@media(max-width:380px){.bq-barre{top:50px}}
