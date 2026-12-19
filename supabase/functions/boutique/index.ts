@@ -487,7 +487,7 @@ async function commande(req: Request, c: Record<string, unknown>) {
     lignes, livraison: txt(c.livraison, 4), cgv: c.cgv === true, consentement: c.consentement === true || pro,
     prenom: txt(c.prenom, 60), nom: txt(c.nom, 60), email, telephone: txt(c.telephone, 30),
     rue: txt(c.rue, 120), cp: txt(c.cp, 4), ville: txt(c.ville, 60),
-    creer_compte: c.creer_compte === true && !u, user_id: u?.confirme ? u.id : null,
+    creer_compte: c.creer_compte === true && !u?.mdp, user_id: u?.confirme && u.mdp ? u.id : null,
     point_id: pt?.id ?? null, point_nom: pt?.nom ?? null, point_adresse: pt?.adresse ?? null,
     societe: societe || null, tva: tva || null,
   } });
@@ -511,7 +511,7 @@ async function commande(req: Request, c: Record<string, unknown>) {
   }
   await rest(`boutique_commandes?id=eq.${cmd.id}`, { method: "PATCH", body: JSON.stringify({ mollie_payment_id: p.id, updated_at: new Date().toISOString() }) });
   // Espace client demandé au moment de la commande : créé maintenant, confirmé par e-mail.
-  if (c.creer_compte === true && !u && MDP_OK(String(c.mdp || ""))) {
+  if (c.creer_compte === true && !u?.mdp && MDP_OK(String(c.mdp || ""))) {
     try { await inscrireCompte({ prenom: c.prenom, nom: c.nom, email, telephone: c.telephone, mdp: c.mdp, rue: c.rue, cp: c.cp, ville: c.ville }, true); }
     catch (e) { console.error("compte à la commande", e instanceof Error ? e.message : e); }
   }
