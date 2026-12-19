@@ -69,7 +69,7 @@ ${MARQUE}
 <link rel="apple-touch-icon" sizes="180x180" href="/favicon_io/apple-touch-icon.png">
 <link href="/assets/fonts/inter.css?v=20261219b" rel="stylesheet">
 <link href="/assets/boutique/app.css?v=${version}" rel="stylesheet">
-<link rel="modulepreload" href="/assets/boutique/vues.js?v=20261219d">
+<link rel="modulepreload" href="/assets/boutique/vues.js?v=20261219e">
 ${ld.map(o => `<script type="application/ld+json">${json(o)}</script>`).join('\n')}
 <script>window.PAGE='boutique';window.FICHE={s:${json(s)}}</script>
 <script src="/assets/js/attente.js"></script>
@@ -102,7 +102,7 @@ for (const p of PH) {
   const url = urlTel(p), s = url.split('/')[2];
   const E = etatsDe(p), etat = E.length > 1 ? 'neuf ou reconditionné' : E[0] === 'neuf' ? 'neuf' : 'reconditionné';
   const titre = `${nomTel(p)} ${etat} dès ${eur0(minPh(p))} · IT Soluce`;
-  const desc = coupe(`${nomTel(p)} ${etat}, dès ${eur0(minPh(p))}. ${p.pitch || ''} Garantie ${E.includes('neuf') && E.length === 1 ? '2 ans' : '1 an (reconditionné) ou 2 ans (neuf)'}, livraison bpost en Belgique ou remise en main propre.`, 158);
+  const desc = coupe(`${nomTel(p)} ${etat}, dès ${eur0(minPh(p))}. ${p.pitch || ''} Garantie ${E.includes('neuf') && E.length === 1 ? '2 ans' : '1 an (reconditionné) ou 2 ans (neuf)'}, livraison bpost en Belgique ou livraison à domicile avec transfert de données.`, 158);
   pages.push({ s, url, html: page({ titre, desc, url, s, image: (p.of[0].gal[0] || p.of[0].img || p.img), app: nav(null) + ficheTel(p, { id: p.id }, ctx),
     ld: [ldTel(p), ldFil([['Boutique', '/boutique.html'], [CATN.phones, '/boutique.html#/?cat=phones'], [p.n, url]])] }) });
 }

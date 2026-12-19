@@ -386,7 +386,7 @@ const MODELES: Record<string, [string, string]> = {
   preparee: ["Votre commande {numero} est prête", "Votre commande est préparée et contrôlée.\nElle sera remise à bpost au plus tard demain."],
   expediee: ["Votre commande {numero} est en route", "Votre commande {numero} vient d’être remise à bpost.\nNuméro de colis : {colis}."],
   livree: ["Votre commande {numero} est livrée", "Votre commande {numero} a été livrée.\nLa garantie démarre aujourd’hui.\nVous disposez de 14 jours pour changer d’avis.\nUne question ? Répondez simplement à cet e-mail."],
-  rdv: ["Votre rendez-vous est confirmé", "Votre rendez-vous de remise en main propre est confirmé le {date_rdv}.\nLe jour du rendez-vous, prévoyez votre ancien appareil chargé et son code de déverrouillage."],
+  rdv: ["Votre rendez-vous est confirmé", "Votre rendez-vous de livraison à domicile est confirmé le {date_rdv}.\nLe jour du rendez-vous, prévoyez votre ancien appareil chargé et son code de déverrouillage."],
   remise: ["Merci pour votre confiance", "Merci pour votre confiance.\nLa garantie démarre aujourd’hui.\nVous disposez de 14 jours pour changer d’avis."],
   retractation: ["Votre demande de rétractation est reçue", "Votre demande de rétractation pour la commande {numero} est bien reçue.\nRenvoyez le produit dans son état d’origine, les frais de renvoi restent à votre charge.\nJe vous rembourse dès réception du colis."],
   vente: ["Votre facture {facture} — IT Soluce", "Merci pour votre achat, le paiement de {montant} est bien reçu.\nVotre facture {facture} est jointe à cet e-mail en PDF.\nLa garantie démarre aujourd’hui."],
@@ -524,7 +524,7 @@ function tableauLignes(lignes: any[], port: number, livraison: string, total: nu
   const l = lignes.map((x) => `<tr><td style="${td}"><b>${esc(x.nom)}${x.q > 1 ? " × " + x.q : ""}</b><br><span style="color:#5a6b7b;font-size:13px">${esc(x.detail || "")}</span></td>` +
     `<td style="${td}text-align:right;white-space:nowrap;">${x.type === "inclus" ? "inclus" : eur(Number(x.prix) * Number(x.q))}</td></tr>`).join("");
   return `<table cellpadding="0" cellspacing="0" border="0" role="presentation" style="border-collapse:collapse;width:100%;max-width:520px;margin:4px 0 14px;">${l}` +
-    (livraison === "place" ? "" : `<tr><td style="${td}">${livraison === "main" ? "Remise en main propre et transfert de données" : livraison === "pt" ? "Livraison en point relais bpost" : "Livraison via bpost"}</td><td style="${td}text-align:right;">${eur(port)}</td></tr>`) +
+    (livraison === "place" ? "" : `<tr><td style="${td}">${livraison === "main" ? "Livraison à domicile et transfert de données" : livraison === "pt" ? "Livraison en point relais bpost" : "Livraison via bpost"}</td><td style="${td}text-align:right;">${eur(port)}</td></tr>`) +
     `<tr><td style="padding:10px 0;font-size:15px;"><b>Total payé</b></td><td style="padding:10px 0;font-size:15px;text-align:right;"><b>${eur(total)}</b></td></tr></table>`;
 }
 
@@ -540,7 +540,7 @@ async function mailConfirmation(cmd: any, fac: any, pieces: Piece[], espace = ""
     tableauLignes(cmd.lignes || [], cmd.port, cmd.livraison, cmd.total) +
     (viaPeppolOk ? par(`Votre facture ${esc(fac?.numero || "")} (payée) a été transmise à ${esc(cmd.societe || "votre entreprise")} via Peppol.`, "Vous la retrouvez aussi dans votre espace client.") : "") +
     (main
-      ? par("Je vous contacte par téléphone sous 24 heures pour convenir du rendez-vous de remise en main propre et de transfert de vos données.", `Adresse indiquée : ${esc(adr)}.`)
+      ? par("Je vous contacte par téléphone sous 24 heures pour convenir du rendez-vous de livraison et de transfert de vos données.", `Adresse indiquée : ${esc(adr)}.`)
       : cmd.livraison === "pt"
       ? par("Point relais bpost choisi :", `<b>${esc(cmd.point_nom)}</b>`, esc(cmd.point_adresse || ""), "Vous recevrez le numéro de colis bpost par e-mail, puis un avis de bpost dès que le colis vous attend.")
       : par("Adresse de livraison :", `<b>${esc(adr)}</b>`, "Vous recevrez le numéro de colis bpost par e-mail.")) +
@@ -572,7 +572,7 @@ async function mailNotification(cmd: any, info: { facture?: string; envoiOk: boo
     ligne("Entreprise", cmd.societe ? `<b>${esc(cmd.societe)}</b> · TVA ${esc(cmd.tva || "")}` : "") +
     ligne("E-mail", `<a href="mailto:${esc(cmd.email)}" style="color:#0052CC;text-decoration:none;">${esc(cmd.email)}</a>`) +
     ligne("Téléphone", tel ? `<a href="tel:${esc(tel.replace(/[^0-9+]/g, ""))}" style="color:#0052CC;text-decoration:none;">${esc(tel)}</a>` : "") +
-    ligne("Mode", cmd.livraison === "main" ? "<b>Remise en main propre + transfert</b> : appeler le client sous 24 h" : cmd.livraison === "pt" ? `Point relais bpost : <b>${esc(cmd.point_nom)}</b>, ${esc(cmd.point_adresse || "")}` : "Livraison via bpost à domicile") +
+    ligne("Mode", cmd.livraison === "main" ? "<b>Livraison à domicile + transfert</b> : appeler le client sous 24 h" : cmd.livraison === "pt" ? `Point relais bpost : <b>${esc(cmd.point_nom)}</b>, ${esc(cmd.point_adresse || "")}` : "Livraison via bpost à domicile") +
     ligne("Adresse", esc(`${cmd.rue}, ${cmd.cp} ${cmd.ville}`)) +
     ligne("Montant payé", `<b>${eur(cmd.total)}</b> · ${esc(NOM_METHODE[info.methode || ""] || info.methode || "")} · ${esc(info.paiement)}`) +
     ligne("Facture", esc(info.facture || "")) +

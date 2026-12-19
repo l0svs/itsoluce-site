@@ -6,7 +6,7 @@
    (commande et paiement Mollie, rétractation, comptes).
    ═══════════════════════════════════════════════════════════ */
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
-import { esc, eur, eur0, norm, I, HYD, CAB, im, ETAT, minPh, preparer, groupes, urlTel, urlAcc, coquesPour, GAMMES, gammeF, carteTel, carteGroupe, nav as navHtml, offreP, ficheTel, ficheAcc, carnet, nomTel, expedition } from './vues.js?v=20261219d'
+import { esc, eur, eur0, norm, I, HYD, CAB, im, ETAT, minPh, preparer, groupes, urlTel, urlAcc, coquesPour, GAMMES, gammeF, carteTel, carteGroupe, nav as navHtml, offreP, ficheTel, ficheAcc, carnet, nomTel, expedition } from './vues.js?v=20261219e'
 const SB='https://esltsiutcjcwdbhkkvms.supabase.co';
 const SK='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVzbHRzaXV0Y2pjd2RiaGtrdm1zIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODE3NjM2OTEsImV4cCI6MjA5NzMzOTY5MX0.Sl2cdnqEr7VSBeq1wwMBpfQW9yBB0IG9RkOiZi9GXvo';
 const FN=SB+'/functions/v1/boutique';
@@ -49,7 +49,7 @@ const BP='<img src="/img/transport/bpost.svg" alt="bpost" class="bp" width="48" 
 const LIVR={
  dom:{n:'Livraison à domicile via bpost',d:'Avec signature à la remise · numéro de suivi par e-mail',p:4.95},
  pt:{n:'Point relais bpost',d:'Bureau de poste, point poste ou distributeur bbox 24/7 au choix · numéro de suivi par e-mail',p:3.95},
- main:{n:'Remise en main propre et transfert de vos données',d:'Je vous remets le smartphone en main propre.<br>Je transfère vos données depuis votre ancien appareil.',p:85,tel:true}
+ main:{n:'Livraison à domicile et transfert de vos données',d:'Je vous livre le smartphone à domicile.<br>Je transfère vos données depuis votre ancien appareil.',p:85,tel:true}
 };
 async function chargerCatalogue(){
   const {data,error}=await sb.rpc('boutique_catalogue');
@@ -66,7 +66,7 @@ const acc=id=>AC.find(a=>a.id===id);
 const S={panier:[],user:null,d:null};
 const STAT={cree:['Paiement en attente','w'],echouee:['Paiement non abouti','g'],annulee:['Annulée','g'],payee:['Payée · en préparation','w'],preparee:['Préparée','b'],expediee:['Expédiée','b'],rdv:['Rendez-vous fixé','b'],livree:['Livrée','ok'],retract:['Rétractation demandée','w'],remboursee:['Remboursée','g']};
 const st=s=>STAT[s]||[s,'g'];
-const modeCourt=l=>l==='main'?'remise en main propre':'livraison à domicile';
+const modeCourt=l=>l==='main'?'livraison et transfert de données':'livraison à domicile';
 
 /* ── Panier (ce navigateur, et le compte quand on est connecté) ── */
 const K_PANIER='itsoluce-panier';
@@ -239,7 +239,7 @@ let F={marque:'Toutes',etat:'tous',tri:'pop',q:'',bud:'',cm:'',cg:'',ca:''};
 /* coques : marque du smartphone, catégorie de coque, appareil */
 const CQM=[['Apple','iPhone'],['Samsung','Samsung'],['Google','Google Pixel'],['Xiaomi','Xiaomi'],['Huawei','Huawei']];
 const BUD={petit:[0,250,'Moins de 250 €','Le fiable du quotidien'],moyen:[250,600,'250 à 600 €','Le meilleur rapport qualité-prix'],haut:[600,1e9,'Plus de 600 €','Le haut de gamme']};
-const ENGS=()=>`<ul class="bq-eng"><li>${I.shield}<span><b>Garantie 1 à 2 ans</b><small>1 an sur le reconditionné, 2 ans sur le neuf</small></span></li><li>${I.bat}<span><b>Batterie 80 % minimum</b><small>Sur chaque reconditionné, contrôlée à l’atelier</small></span></li><li>${I.truck}<span><b>Livraison offerte dès ${eur0(GRAT)}</b><small>bpost, avec suivi · ou remise en main propre</small></span></li><li>${I.back}<span><b>14 jours pour changer d’avis</b><small>Rétractation sans justification</small></span></li></ul>`;
+const ENGS=()=>`<ul class="bq-eng"><li>${I.shield}<span><b>Garantie 1 à 2 ans</b><small>1 an sur le reconditionné, 2 ans sur le neuf</small></span></li><li>${I.bat}<span><b>Batterie 80 % minimum</b><small>Sur chaque reconditionné, contrôlée à l’atelier</small></span></li><li>${I.truck}<span><b>Livraison offerte dès ${eur0(GRAT)}</b><small>bpost, avec suivi · ou livraison avec transfert de données</small></span></li><li>${I.back}<span><b>14 jours pour changer d’avis</b><small>Rétractation sans justification</small></span></li></ul>`;
 function vBoutique(q={}){
   if(CAT_ERR)return nav()+`<main class="page"><div class="wr"><div class="merci"><h1>La boutique est momentanément indisponible</h1><p>Réessayez dans quelques minutes, ou appelez-moi au +32 474 05 66 59.</p></div></div></main>`;
   if(!CAT_OK)return chargement();
@@ -369,7 +369,7 @@ function vCommande(){
   const s=sousTotal(),port=prixLivr(C.livr,sousTotal()),u=S.user,e=C.err,hyd=aProt();
   const etapes=['Coordonnées','Livraison','Paiement'];
   const recap=`<aside class="recap"><b>Récapitulatif</b>${S.panier.map(l=>`<div class="li"><div class="im">${visu(l.v)}</div><div class="c"><b>${esc(l.n)}${l.q>1?' × '+l.q:''}</b><small>${esc(l.d)}</small>${l.tel?'<small>Câble USB-C fourni</small>':''}</div><span class="pr" style="font-size:14px;font-weight:600">${eur(l.p*l.q)}</span></div>`).join('')}
-    <div class="tot" style="margin-top:12px"><span>Sous-total</span><span>${eur(s)}</span></div><div class="tot"><span>${C.livr==='main'?'Remise en main propre et transfert':LIVR[C.livr].n}</span><span>${txtLivr(C.livr,s)}</span></div><div class="tot g"><span>Total</span><span>${eur(s+port)}</span></div>${C.livr==='dom'||C.livr==='pt'?resteGrat(s):''}
+    <div class="tot" style="margin-top:12px"><span>Sous-total</span><span>${eur(s)}</span></div><div class="tot"><span>${C.livr==='main'?'Livraison et transfert de données':LIVR[C.livr].n}</span><span>${txtLivr(C.livr,s)}</span></div><div class="tot g"><span>Total</span><span>${eur(s+port)}</span></div>${C.livr==='dom'||C.livr==='pt'?resteGrat(s):''}
     <div class="paie"><span>Bancontact</span><span>Visa</span><span>Mastercard</span><span>Apple Pay</span><span>Google Pay</span><span>Belfius</span></div></aside>`;
   const coord=u?`<div class="cpt"><div class="av">${esc((u.prenom||'?')[0])}${esc((u.nom||' ')[0])}</div><div><b>${esc((u.prenom+' '+u.nom).trim())}</b><small>${esc(u.email)}${u.tel?' · '+esc(u.tel):''}</small></div></div>
     ${!u.tel||!u.prenom||!u.nom?`<div class="fg" style="margin-top:12px">${!u.prenom?`<div class="f"><label for="c-pr">Prénom</label><input id="c-pr" value="${esc(C.pr||'')}" class="${e.pr?'err':''}" autocomplete="given-name"></div>`:''}${!u.nom?`<div class="f"><label for="c-nm">Nom</label><input id="c-nm" value="${esc(C.nm||'')}" class="${e.nm?'err':''}" autocomplete="family-name"></div>`:''}${!u.tel?`<div class="f"><label for="c-tl">Téléphone</label><input id="c-tl" type="tel" value="${esc(C.tl||'')}" class="${e.tl?'err':''}" placeholder="0470 12 34 56" autocomplete="tel"></div>`:''}</div>`:''}`
@@ -791,8 +791,8 @@ function vCompte(tab,sub,q){
      <div class="det-h"><div><h1>Commande ${esc(k.numero)}</h1><p class="lead">Passée le ${dFr(jourDe(k.date))} · ${eur(k.total)}</p></div><span class="pill ${st(k.statut)[1]}">${st(k.statut)[0]}</span></div>
      <div class="ec-g"><div class="cd p">${suivi(k)}${k.suivi?`<div class="trk"><span>Colis n° <b>${esc(k.suivi)}</b></span><a href="${lienSuivi(k.suivi)}" target="_blank" rel="noopener">Suivre le colis</a></div>`:''}${re&&k.statut==='rdv'?`<div class="alerte ok" style="margin:14px 0 0">${I.ok}<span>Rendez-vous fixé : je vous apporte le smartphone et je transfère vos données sur place.</span></div>`:''}</div>
      <div class="cd p"><div class="cd-t"><b>Articles</b></div>${lignesAff(k).map(l=>`<div class="li" style="border-color:var(--ln3)"><div class="im">${visuL(l)}</div><div class="c"><b>${esc(l.nom)}${l.q>1?' × '+l.q:''}</b><small>${esc(l.detail||'')}</small></div>${l.type==='inclus'?'<span class="inclus">Inclus</span>':`<span class="pr" style="font-weight:600;font-size:14px">${eur(l.prix*l.q)}</span>`}</div>`).join('')}
-      ${k.livraison==='place'?'':`<div class="tot" style="margin-top:12px"><span>${re?'Remise en main propre et transfert':k.livraison==='pt'?'Point relais bpost':'Livraison via bpost'}</span><span>${eur(k.port)}</span></div>`}<div class="tot g" style="margin-bottom:0"><span>Total payé</span><span>${eur(k.total)}</span></div></div>
-     ${k.livraison==='place'?`<div class="cd"><div class="cd-t"><b>Achat sur place</b></div><p style="font-size:14px">Remis en main propre et payé sur place le ${dFr(jourDe(k.paye_le||k.date))}.</p></div>`:''}<div class="cd" ${k.livraison==='place'?'hidden':''}><div class="cd-t"><b>${re?'Rendez-vous':'Livraison'}</b></div><p style="font-size:14px">${esc(k.adresse)}${re?'<br><span style="color:var(--t2)">Remise du smartphone et transfert de vos données sur place.</span>':''}</p></div>
+      ${k.livraison==='place'?'':`<div class="tot" style="margin-top:12px"><span>${re?'Livraison et transfert de données':k.livraison==='pt'?'Point relais bpost':'Livraison via bpost'}</span><span>${eur(k.port)}</span></div>`}<div class="tot g" style="margin-bottom:0"><span>Total payé</span><span>${eur(k.total)}</span></div></div>
+     ${k.livraison==='place'?`<div class="cd"><div class="cd-t"><b>Achat sur place</b></div><p style="font-size:14px">Remis et payé sur place le ${dFr(jourDe(k.paye_le||k.date))}.</p></div>`:''}<div class="cd" ${k.livraison==='place'?'hidden':''}><div class="cd-t"><b>${re?'Rendez-vous':'Livraison'}</b></div><p style="font-size:14px">${esc(k.adresse)}${re?'<br><span style="color:var(--t2)">Remise du smartphone et transfert de vos données sur place.</span>':''}</p></div>
      <div class="cd"><div class="cd-t"><b>Documents et aide</b></div><ul class="lst">${k.facture_id?`<li><button class="ligne" onclick="voirFacture(${Number(k.facture_id)})"><div class="ic g">${I.doc}</div><div class="c"><b>Facture</b><small>Télécharger le PDF</small></div><span class="chev">${I.chev}</span></button></li>`:''}
       <li><button class="ligne" onclick="go('#/compte/demandes?cmd=${esc(k.numero)}')"><div class="ic g">${I.chat}</div><div class="c"><b>Signaler un problème</b><small>Sur un appareil reçu, ou pour demander une réparation</small></div><span class="chev">${I.chev}</span></button></li>
       ${annulable(k)?`<li><button class="ligne" onclick="annulerCmd('${esc(k.numero)}',this)"><div class="ic g">${I.x}</div><div class="c"><b>Annuler ma commande</b><small>Possible tant que le colis n’est pas parti · remboursement automatique</small></div><span class="chev">${I.chev}</span></button></li>`:''}
