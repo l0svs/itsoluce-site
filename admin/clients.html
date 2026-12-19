@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fr" data-mode="dark">
+<html lang="fr" data-mode="light">
 <head>
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
@@ -741,7 +741,7 @@ const root=document.documentElement
 function hex2rgb(h){h=String(h||'').replace('#','');if(h.length===3)h=h.split('').map(c=>c+c).join('');if(!/^[0-9a-f]{6}$/i.test(h))h='0052cc';return [parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)]}
 function rgb2hex(r,g,b){return '#'+[r,g,b].map(v=>Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,'0')).join('')}
 function eclaircir(hex,ratio){const [r,g,b]=hex2rgb(hex);return rgb2hex(r+(255-r)*ratio,g+(255-g)*ratio,b+(255-b)*ratio)}
-let accentBase=localStorage.getItem('erp-accent')||localStorage.getItem('erp-a')||ACCENT_DEFAUT
+let accentBase=ACCENT_DEFAUT
 function applyAccent(base){
   accentBase=base||ACCENT_DEFAUT
   const sombre=root.getAttribute('data-mode')==='dark'
@@ -765,8 +765,7 @@ function applyMode(m){
   document.querySelectorAll('.mbtn').forEach(b=>b.classList.toggle('on',b.dataset.m===(localStorage.getItem('erp-m')||'auto')))
 }
 function setMode(m){try{localStorage.setItem('erp-m',m)}catch(e){};applyMode(m)}
-applyMode(localStorage.getItem('erp-m')||'auto')
-setInterval(()=>{if((localStorage.getItem('erp-m')||'auto')==='auto')applyMode('auto')},60000)
+applyMode('light') // ERP toujours en clair, bleu IT Soluce
 
 function showToast(msg,type='ok'){
   const t=document.getElementById('toast')

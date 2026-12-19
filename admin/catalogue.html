@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fr" data-mode="dark">
+<html lang="fr" data-mode="light">
 <head>
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
@@ -862,12 +862,11 @@ function setMode(m){
   document.querySelectorAll('.mbtn').forEach(b=>b.classList.toggle('on',b.dataset.m===m))
   applyMode(m)
 }
-const sm=localStorage.getItem('erp-m')||'auto'
+const sm='light'
 document.querySelectorAll('.mbtn').forEach(b=>b.classList.toggle('on',b.dataset.m===sm))
 applyMode(sm)
-setInterval(()=>{if((localStorage.getItem('erp-m')||'auto')==='auto')applyMode('auto')},60000)
 
-const sa=localStorage.getItem('erp-a'),sd=localStorage.getItem('erp-d')
+const sa='#0052CC',sd='rgba(0,82,204,0.12)'
 if(sa){document.documentElement.style.setProperty('--a',sa);document.documentElement.style.setProperty('--ad',sd)}
 
 function showToast(msg,type='ok'){

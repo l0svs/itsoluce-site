@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fr" data-mode="dark">
+<html lang="fr" data-mode="light">
 <head>
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
@@ -199,7 +199,7 @@ body{font-size:14px;}
 /* ── Intégrations ── */
 .int-row{display:flex; align-items:center; gap:14px; padding:15px 0; border-bottom:1px solid var(--ln);}
 .int-row:last-child{border-bottom:none;}
-.int-ico{width:36px; height:36px; border-radius:11px; background:var(--bg3); display:flex; align-items:center; justify-content:center; font-size:17px; flex-shrink:0;}
+.int-ico{width:36px; height:36px; border-radius:11px; background:var(--bg3); display:flex; align-items:center; justify-content:center; font-size:11.5px; font-weight:700; letter-spacing:.02em; color:var(--a); flex-shrink:0;}
 .int-info{flex:1; min-width:0;}
 .int-name{font-size:13.5px; font-weight:500; color:var(--t1);}
 .int-desc{font-size:12px; color:var(--t3); margin-top:1px; word-break:break-word;}
@@ -774,7 +774,6 @@ setTimeout(function(){var v=document.getElementById('voile-nav');if(v)v.remove()
 
         <div class="sn-group">Réglages</div>
         <button class="sn-item" data-sec="entreprise" onclick="showSec(this)"><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>Entreprise</button>
-        <button class="sn-item" data-sec="apparence" onclick="showSec(this)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="4"/><line x1="21.17" y1="8" x2="12" y2="8"/><line x1="3.95" y1="6.06" x2="8.54" y2="14"/><line x1="10.88" y1="21.94" x2="15.46" y2="14"/></svg>Apparence</button>
         <button class="sn-item" data-sec="compte" onclick="showSec(this)"><svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Compte</button>
 
         <button class="sn-item" data-sec="utilisateurs" id="sn-utilisateurs" style="display:none;" onclick="showSec(this)"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>Utilisateurs<span class="cnt" id="cnt-utilisateurs"></span></button>
@@ -964,43 +963,6 @@ setTimeout(function(){var v=document.getElementById('voile-nav');if(v)v.remove()
               <div class="row"><div class="row-l"><b>Email professionnel</b></div><div class="row-f"><input type="email" id="s-email" data-cle="entreprise_email" placeholder="contact@itsoluce.be"/></div></div>
               <div class="row"><div class="row-l"><b>Téléphone</b></div><div class="row-f"><input type="tel" id="s-telephone" data-cle="entreprise_telephone" placeholder="+32 474 05 66 59"/></div></div>
               <div class="row"><div class="row-l"><b>Site web</b></div><div class="row-f"><input type="url" id="s-site" data-cle="entreprise_site" placeholder="https://itsoluce.be"/></div></div>
-            </div>
-          </section>
-
-          <!-- ── APPARENCE ── -->
-          <section class="sec" id="sec-apparence">
-            <h1 class="sec-title">Apparence</h1>
-            <p class="sec-desc">La couleur d'accent et le thème s'appliquent à toutes les pages de l'ERP, sur cet appareil comme sur les autres une fois enregistrés.</p>
-
-            <div class="card">
-              <div class="card-lbl">Couleur d'accent</div>
-              <div class="row">
-                <div class="row-l"><b>Couleur principale</b><em>Boutons, liens et éléments actifs</em></div>
-                <div class="row-f auto">
-                  <div class="color-grid">
-                    <div class="color-opt on" data-c="#0052CC" style="background:#0052CC;" onclick="pickColor(this)" title="Bleu IT Soluce"></div>
-                    <div class="color-opt" data-c="#25D366" style="background:#25D366;" onclick="pickColor(this)" title="Vert"></div>
-                    <div class="color-opt" data-c="#6e56cf" style="background:#6e56cf;" onclick="pickColor(this)" title="Violet"></div>
-                    <div class="color-opt" data-c="#d97706" style="background:#d97706;" onclick="pickColor(this)" title="Ambre"></div>
-                    <div class="color-opt" data-c="#c8362c" style="background:#c8362c;" onclick="pickColor(this)" title="Rouge"></div>
-                    <div class="color-opt" data-c="#0891b2" style="background:#0891b2;" onclick="pickColor(this)" title="Cyan"></div>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div class="card">
-              <div class="card-lbl">Thème</div>
-              <div class="row">
-                <div class="row-l"><b>Mode d'affichage</b><em>Auto : clair de 7h à 20h, sombre le reste du temps</em></div>
-                <div class="row-f">
-                  <select id="s-mode" data-cle="apparence_mode" onchange="applyModeSelect(this.value)">
-                    <option value="auto">Auto (jour / nuit)</option>
-                    <option value="light">Toujours clair</option>
-                    <option value="dark">Toujours sombre</option>
-                  </select>
-                </div>
-              </div>
             </div>
           </section>
 
@@ -1203,13 +1165,36 @@ setTimeout(function(){var v=document.getElementById('voile-nav');if(v)v.remove()
             <p class="sec-desc">Les services sur lesquels l'ERP s'appuie.</p>
 
             <div class="card">
-              <div class="card-lbl">Services connectés</div>
-              <div class="int-row"><div class="int-ico">🗄️</div><div class="int-info"><div class="int-name">Supabase</div><div class="int-desc">Base de données PostgreSQL et authentification</div></div><span class="int-state">Connecté</span></div>
-              <div class="int-row"><div class="int-ico">🌐</div><div class="int-info"><div class="int-name">itsoluce.be</div><div class="int-desc">Site public, hébergé par GitHub Pages</div></div><a href="https://itsoluce.be" target="_blank" rel="noopener" class="btn btn-secondary">Visiter</a></div>
-              <div class="int-row"><div class="int-ico">📧</div><div class="int-info"><div class="int-name">OVH Zimbra</div><div class="int-desc">contact@itsoluce.be</div></div><a href="https://webmail.ovh.net" target="_blank" rel="noopener" class="btn btn-secondary">Webmail</a></div>
-              <div class="int-row"><div class="int-ico">📦</div><div class="int-info"><div class="int-name">Foneday</div><div class="int-desc">Catalogue de pièces et commandes fournisseur</div></div><span class="int-state">Connecté</span></div>
+              <div class="card-lbl">Infrastructure</div>
+              <div class="int-row"><div class="int-ico">SB</div><div class="int-info"><div class="int-name">Supabase</div><div class="int-desc">Base de données, comptes, fonctions automatiques, stockage des photos et documents</div></div><span class="int-state">Utilisé</span></div>
+              <div class="int-row"><div class="int-ico">GH</div><div class="int-info"><div class="int-name">GitHub Pages</div><div class="int-desc">Hébergement du site itsoluce.be, de la boutique, de l'espace client et de l'ERP</div></div><a href="https://itsoluce.be" target="_blank" rel="noopener" class="btn btn-secondary">Visiter</a></div>
             </div>
-          
+
+            <div class="card">
+              <div class="card-lbl">Mails</div>
+              <div class="int-row"><div class="int-ico">OV</div><div class="int-info"><div class="int-name">OVH Zimbra</div><div class="int-desc">Boîte contact@itsoluce.be, lue et envoyée depuis la page Mails</div></div><a href="https://webmail.ovh.net" target="_blank" rel="noopener" class="btn btn-secondary">Webmail</a></div>
+              <div class="int-row"><div class="int-ico">RS</div><div class="int-info"><div class="int-name">Resend</div><div class="int-desc">Mails automatiques : factures, devis, confirmations de commande, rappels de rendez-vous</div></div><span class="int-state">Utilisé</span></div>
+            </div>
+
+            <div class="card">
+              <div class="card-lbl">Boutique</div>
+              <div class="int-row"><div class="int-ico">MO</div><div class="int-info"><div class="int-name">Mollie</div><div class="int-desc">Paiements en ligne de la boutique</div></div><span class="int-state">Utilisé</span></div>
+              <div class="int-row"><div class="int-ico">SC</div><div class="int-info"><div class="int-name">Sendcloud</div><div class="int-desc">Étiquettes d'envoi et points relais bpost</div></div><span class="int-state">Utilisé</span></div>
+              <div class="int-row"><div class="int-ico">SP</div><div class="int-info"><div class="int-name">SerpAPI</div><div class="int-desc">Recherche de photos (accessoires, appareils absents du catalogue fournisseur) et veille des prix</div></div><span class="int-state">Utilisé</span></div>
+            </div>
+
+            <div class="card">
+              <div class="card-lbl">Fournisseurs</div>
+              <div class="int-row"><div class="int-ico">FD</div><div class="int-info"><div class="int-name">Foneday</div><div class="int-desc">Catalogue de pièces et commandes fournisseur</div></div><span class="int-state">Utilisé</span></div>
+              <div class="int-row"><div class="int-ico">UT</div><div class="int-info"><div class="int-name">Utopya</div><div class="int-desc">Appareils neufs et reconditionnés : relevé en pause (accès refusé depuis le 17 décembre), mise à jour par captures en attendant l'API</div></div><span class="int-state">En pause</span></div>
+              <div class="int-row"><div class="int-ico">CQ</div><div class="int-info"><div class="int-name">Fournisseur coques</div><div class="int-desc">Catalogue des coques et photos des appareils (jamais nommé sur le site)</div></div><span class="int-state">Utilisé</span></div>
+            </div>
+
+            <div class="card">
+              <div class="card-lbl">Facturation</div>
+              <div class="int-row"><div class="int-ico">PE</div><div class="int-info"><div class="int-name">Peppol (Recommand)</div><div class="int-desc">Envoi des factures électroniques aux clients professionnels</div></div><span class="int-state">Utilisé</span></div>
+            </div>
+
             <div class="card" id="agenda-card">
               <div class="card-lbl">Agenda synchronisé</div>
               <p style="font-size:13.5px;color:var(--t2);line-height:1.55;margin:0 0 12px;">Tes rendez-vous du Planning apparaissent dans le calendrier de ton téléphone.<br>Sens unique : tu crées et modifies toujours les rendez-vous dans l'ERP.<br>L'iPhone actualise en général toutes les 15 minutes à 1 heure, Google Agenda peut mettre plusieurs heures.</p>
@@ -1285,7 +1270,7 @@ function eclaircir(hex,ratio){
   return rgb2hex(r+(255-r)*ratio, g+(255-g)*ratio, b+(255-b)*ratio)
 }
 
-let accentBase=localStorage.getItem('erp-accent')||ACCENT_DEFAUT
+let accentBase=ACCENT_DEFAUT
 
 function applyAccent(base){
   accentBase=base||ACCENT_DEFAUT
@@ -1339,8 +1324,7 @@ function pickColor(el){
   markDirty()
 }
 
-applyMode(localStorage.getItem('erp-m')||'auto')
-setInterval(()=>{if((localStorage.getItem('erp-m')||'auto')==='auto')applyMode('auto')},60000)
+applyMode('light') // ERP toujours en clair, bleu IT Soluce
 
 /* ── Notifications ───────────────────────────────────────────── */
 function showToast(msg,type='ok'){
@@ -1578,18 +1562,18 @@ document.querySelectorAll('[data-cle]').forEach(el=>{
 })
 
 // Thème : la valeur enregistrée fait foi, sinon celle du navigateur.
-const modeEnr=cfg['apparence_mode']||localStorage.getItem('erp-m')||'auto'
+const modeEnr='light'
 setMode(modeEnr)
 _original['s-mode']=modeEnr
 
 // Accent : base enregistrée en Supabase, sinon celle du navigateur, sinon marque.
-const accentEnr=cfg['apparence_accent']||localStorage.getItem('erp-accent')||ACCENT_DEFAUT
+const accentEnr=ACCENT_DEFAUT
 document.querySelectorAll('.color-opt').forEach(el=>el.classList.toggle('on',el.dataset.c===accentEnr))
 if(!document.querySelector('.color-opt.on')){
   const prem=document.querySelector('.color-opt')
   if(prem)prem.classList.add('on')
 }
-applyAccent(document.querySelector('.color-opt.on')?.dataset.c||ACCENT_DEFAUT)
+applyAccent(ACCENT_DEFAUT)
 _original['__accent']=accentEnr
 
 // Grille : Supabase est la source de vérité, le localStorage n'est qu'un cache
@@ -1726,7 +1710,7 @@ window.saveSettings=async function(){
   try{
     const lignes=[...document.querySelectorAll('[data-cle]')].map(el=>({cle:el.dataset.cle,valeur:el.value}))
 
-    const base=document.querySelector('.color-opt.on')?.dataset.c||ACCENT_DEFAUT
+    const base=ACCENT_DEFAUT
     const [r,g,b]=hex2rgb(base)
     lignes.push({cle:'apparence_accent',valeur:base})
     lignes.push({cle:'apparence_accent_dim',valeur:`rgba(${r},${g},${b},0.12)`})
