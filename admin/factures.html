@@ -2,7 +2,7 @@
 <html lang="fr" data-mode="light">
 <head>
 <meta charset="utf-8"/>
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, viewport-fit=cover"/>
 <title>IT Soluce ERP — Factures</title>
 <meta name="robots" content="noindex, nofollow"/>
 <link rel="icon" href="/favicon_io/favicon.ico">
@@ -629,7 +629,7 @@ body{font-size:14px;}
    jamais, la navigation réapparaît quand même plutôt que de rester vide. */
 setTimeout(function(){var v=document.getElementById('voile-nav');if(v)v.remove()},4000);
 </script>
-<link rel="stylesheet" href="/admin/assets/css/mobile.css?v=20261124">
+<link rel="stylesheet" href="/admin/assets/css/mobile.css?v=20261219">
 <script src="/admin/assets/js/mobile.js?v=20261117m" defer></script>
 <script src="/admin/assets/js/liste-doc.js?v=20261124"></script>
 <script src="/admin/assets/js/peppol.js?v=20261128b"></script>
@@ -1540,12 +1540,19 @@ window.addLigne=function addLigne(desc,qte,prix,stockId,unite){
 window.chercheArticle=function(inp,fin){
   const sel=inp.closest('.ligne').querySelector('.l-stock')
   let dl=inp._dl;if(!dl){dl=document.createElement('datalist');dl.id='dl'+Math.random().toString(36).slice(2);document.body.appendChild(dl);inp.setAttribute('list',dl.id);inp._dl=dl}
-  const q=inp.value.trim().toLowerCase(),opts=[...sel.options].filter(o=>o.value)
-  const ex=opts.find(o=>o.textContent===inp.value)
-  if(ex){sel.value=ex.value;onStockPick(sel);inp.value='';const d=inp.closest('.ligne').querySelector('.l-desc');if(ex.value==='x:pec'){d.focus();d.setSelectionRange(d.value.length,d.value.length)}return}
+  // index des articles calculé une seule fois par ligne (des milliers d'options : pas à chaque touche)
+  if(!sel._idx||sel._n!==sel.options.length){sel._n=sel.options.length;sel._idx=[...sel.options].filter(o=>o.value).map(o=>({o,t:o.textContent,b:o.textContent.toLowerCase()}))}
+  const ex=sel._idx.find(x=>x.t===inp.value)
+  if(ex){clearTimeout(inp._tm);sel.value=ex.o.value;onStockPick(sel);inp.value='';dl.innerHTML='';const d=inp.closest('.ligne').querySelector('.l-desc');if(ex.o.value==='x:pec'){d.focus();d.setSelectionRange(d.value.length,d.value.length)}return}
   if(fin)return
-  dl.innerHTML='';if(!q)return
-  const t=q.split(/\s+/);for(const o of opts.filter(o=>t.every(w=>o.textContent.toLowerCase().includes(w))).slice(0,30)){const e=document.createElement('option');e.value=o.textContent;dl.appendChild(e)}
+  clearTimeout(inp._tm)
+  inp._tm=setTimeout(()=>{
+    const q=inp.value.trim().toLowerCase()
+    if(q.length<2){dl.replaceChildren();return}
+    const t=q.split(/\s+/),fr=document.createDocumentFragment();let n=0
+    for(const x of sel._idx){if(t.every(w=>x.b.includes(w))){const e=document.createElement('option');e.value=x.t;fr.appendChild(e);if(++n>=20)break}}
+    dl.replaceChildren(fr)
+  },180)
 }
 window.onStockPick=function(sel){
   const ligne=sel.closest('.ligne')
