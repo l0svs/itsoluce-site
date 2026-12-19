@@ -4231,7 +4231,7 @@ const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)
     .then(r => r.ok ? r.json() : null).then(p => { const v = p && Number(p.livraison_gratuite_des), e = document.getElementById('btqGrat'); if (e && v > 0) e.textContent = new Intl.NumberFormat('fr-BE').format(v) + ' €'; }).catch(() => {});
   const eur = v => new Intl.NumberFormat('fr-BE', { minimumFractionDigits: Number(v) % 1 ? 2 : 0, maximumFractionDigits: 2 }).format(v);
   const esc = t => String(t ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  const vues = import('/assets/boutique/vues.js?v=20261219a').catch(() => null);
+  const vues = import('/assets/boutique/vues.js?v=20261219b').catch(() => null);
   fetch(SB_URL + '/rest/v1/rpc/boutique_catalogue', { method: 'POST', headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY, 'Content-Type': 'application/json' }, body: '{}' })
     .then(r => r.ok ? r.json() : Promise.reject(r.status))
     .then(d => vues.then(V => [d, V]))

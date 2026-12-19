@@ -575,10 +575,10 @@ html.fige{overflow:hidden}
 .fx-leg b{color:var(--t1);font-weight:500}
 .fx-pastille{display:inline-block;width:12px;height:12px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.18)}
 .fx-mk{font-size:13px;color:var(--t2)}
-.fx-info h1{font-size:36px;font-weight:600;letter-spacing:-.8px;line-height:1.1;margin-top:2px}
+.fx-info h1{font-size:28px;font-weight:600;letter-spacing:-.5px;line-height:1.15;margin-top:2px}
 .fx-pitch{font-size:17px;color:#3a3a3c;line-height:1.45;margin-top:8px}
 .fx-prix{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 12px;margin-top:18px}
-.fx-prix b{font-size:32px;font-weight:600;letter-spacing:-.6px}
+.fx-prix b{font-size:25px;font-weight:600;letter-spacing:-.4px}
 .fx-prix span{font-size:14px;color:var(--t2)}
 .fx-dispo{display:flex;align-items:flex-start;gap:10px;font-size:13.5px;line-height:1.4;margin-top:4px}
 .fx-dispo>span{display:flex;flex-direction:column;gap:2px;min-width:0}
@@ -650,7 +650,7 @@ html.fige{overflow:hidden}
  .fx>.wr{padding-bottom:96px}
  .fx .bq-g{grid-template-columns:1fr 1fr}
 }
-@media(max-width:560px){.fx-info h1{font-size:28px}.fx-pitch{font-size:15.5px}.fx-prix b{font-size:27px}.fx-sec h2{font-size:21px}.fx-bio{font-size:15px}.fx-eq{padding:9px 10px}.fx-eq-im{width:44px;height:44px}.fil{font-size:13px}}
+@media(max-width:560px){.fx-info h1{font-size:22px}.fx-pitch{font-size:15.5px}.fx-prix b{font-size:21px}.fx-sec h2{font-size:21px}.fx-bio{font-size:15px}.fx-eq{padding:9px 10px}.fx-eq-im{width:44px;height:44px}.fil{font-size:13px}}
 @media(prefers-reduced-motion:reduce){.bq-c{animation:none}.bq-c:hover .bq-im .pi{transform:none}}
 
 /* Animations boutique : apparition des cartes et du panneau d'achat, survol des cartes */
