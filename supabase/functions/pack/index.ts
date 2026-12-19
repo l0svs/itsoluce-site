@@ -274,8 +274,12 @@ async function mailClient(cle: string, a: string, v: Record<string, string>, lie
   if ("prenom" in val && !String(val.prenom || "").trim()) m.corps = m.corps.replace(/Bonjour \{prenom\},/g, "Bonjour,");
   const remplir = (t: string, html: boolean) => t.replace(/\{(\w+)\}/g, (x, k) => k === "lien_espace" ? x : (k in val ? (html ? esc(val[k]) : val[k]) : x));
   const objet = (test ? "[TEST] " : "") + remplir(m.objet, false).replace(/[\r\n]+/g, " ").trim();
-  const btn = lien ? bouton(lien, "Ouvrir mon espace client") +
-    `<p style="margin:0 0 12px;color:#5a6b7b;font-size:13px">Ce lien est personnel et valable une heure. Ensuite, demandez un nouveau lien sur itsoluce.be/espace.html avec votre adresse e-mail.</p>` : "";
+  const inscr = lien.includes("#/inscription");
+  const btn = !lien ? "" : inscr
+    ? bouton(lien, "Créer mon espace client") +
+      `<p style="margin:0 0 12px;color:#5a6b7b;font-size:13px">Créez votre espace avec cette adresse e-mail : votre pack et vos factures y apparaîtront automatiquement.</p>`
+    : bouton(lien, "Ouvrir mon espace client") +
+      `<p style="margin:0 0 12px;color:#5a6b7b;font-size:13px">Ce lien est personnel et valable une heure. Ensuite, demandez un nouveau lien sur itsoluce.be/espace.html avec votre adresse e-mail.</p>`;
   const corps = esc(m.corps).split(/\n{2,}/).map((p) => {
     const t = remplir(p.trim(), true);
     if (t === "{lien_espace}") return btn;
