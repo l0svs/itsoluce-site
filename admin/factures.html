@@ -218,27 +218,38 @@ body{font-size:14px;}
 .type-cli button:focus-visible{outline:2px solid var(--a); outline-offset:1px;}
 
 /* Lignes de la facture */
-.lignes{display:flex; flex-direction:column; gap:8px;}
-.ligne{background:var(--bg3); border-radius:12px; padding:10px 11px; display:grid; grid-template-columns:minmax(0,1fr) 68px 96px 96px 30px; gap:8px; align-items:start;}
-.ligne .desc-col{display:flex; flex-direction:column; gap:5px; min-width:0;}
-.at-form .ligne input[type=text],.at-form .ligne input[type=number],.at-form .ligne select{
-  background:var(--bg2); border:1px solid var(--ln); border-radius:9px; padding:8px 10px; font-size:13px; width:100%;
-}
-.at-form .ligne input[type=number]{text-align:right; font-variant-numeric:tabular-nums;}
-.at-form .ligne .l-stock{font-size:11.5px; padding:6px 9px; color:var(--t2);}
-.at-form .ligne .l-total{background:var(--bg4); color:var(--t1); font-weight:600; border-color:transparent;}
-.ligne-del{width:30px; height:34px; border:none; background:none; color:var(--t3); cursor:pointer; border-radius:9px; display:flex; align-items:center; justify-content:center; transition:.12s;}
+.lignes{display:flex; flex-direction:column; gap:10px; counter-reset:lig;}
+.ligne{counter-increment:lig; background:var(--bg2); border:1px solid var(--ln2); border-radius:14px; padding:12px 12px 12px 14px; display:flex; flex-direction:column; gap:10px; transition:border-color .15s, box-shadow .15s; animation:ligIn .25s ease;}
+.ligne:focus-within{border-color:var(--a); box-shadow:0 0 0 3px var(--ad);}
+@keyframes ligIn{from{opacity:0; transform:translateY(6px)}to{opacity:1; transform:none}}
+.l-top{display:flex; align-items:center; gap:10px;}
+.l-num{flex:none; width:24px; height:24px; border-radius:50%; background:var(--ad); color:var(--a); font-size:11.5px; font-weight:600; display:flex; align-items:center; justify-content:center;}
+.l-num::before{content:counter(lig);}
+.at-form .ligne .l-desc{flex:1; min-width:0; border:none; background:none; padding:4px 0; font-size:14px; font-weight:500; color:var(--t1); width:auto; box-shadow:none;}
+.at-form .ligne .l-desc:focus{outline:none;}
+.l-bas{display:grid; grid-template-columns:minmax(0,1fr) 72px 104px 104px; gap:8px; align-items:end;}
+.l-lien{position:relative; display:flex; align-items:center; min-width:0; align-self:end; height:36px;}
+.l-lien svg{position:absolute; left:10px; width:14px; height:14px; stroke:var(--t3); fill:none; stroke-width:2; stroke-linecap:round; pointer-events:none;}
+.at-form .ligne .l-cherche{width:100%; height:36px; padding:0 96px 0 31px; background:var(--bg3); border:1px solid transparent; border-radius:9px; font-size:12.5px; color:var(--t1);}
+.at-form .ligne .l-cherche:focus{outline:none; background:var(--bg2); border-color:var(--a);}
+.lie{display:none; position:absolute; right:6px; padding:3px 8px; border-radius:99px; background:var(--ad); color:var(--a); font-size:10.5px; font-weight:600; white-space:nowrap;}
+.lie.on{display:inline-block;}
+.l-ch{display:flex; flex-direction:column; gap:4px; min-width:0;}
+.l-ch small{font-size:10px; font-weight:600; letter-spacing:.05em; text-transform:uppercase; color:var(--t3); padding-left:2px;}
+.at-form .ligne .l-ch input{height:36px; width:100%; padding:0 10px; background:var(--bg3); border:1px solid transparent; border-radius:9px; font-size:13px; text-align:right; font-variant-numeric:tabular-nums; color:var(--t1);}
+.at-form .ligne .l-ch input:focus{outline:none; background:var(--bg2); border-color:var(--a);}
+.at-form .ligne .l-tot input{background:none; font-weight:600; font-size:14px; color:var(--t1); padding-right:2px;}
+.ligne-del{flex:none; width:32px; height:32px; border:none; background:none; color:var(--t3); cursor:pointer; border-radius:9px; display:flex; align-items:center; justify-content:center; transition:.12s;}
 .ligne-del:hover{background:rgba(200,54,44,.1); color:var(--d);}
-.ligne-del svg{width:14px; height:14px; stroke:currentColor; fill:none; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round;}
-.ligne-head{display:grid; grid-template-columns:minmax(0,1fr) 68px 96px 96px 30px; gap:8px; padding:0 11px; font-size:10.5px; font-weight:600; letter-spacing:.05em; text-transform:uppercase; color:var(--t3);}
-.ligne-head span:nth-child(n+2){text-align:right;}
-.lie{font-size:11px; color:var(--ok); font-weight:500; display:none;}
-.lie.on{display:inline;}
-.ligne-outils{display:flex; gap:9px; flex-wrap:wrap; align-items:center;}
-.add-ligne{display:inline-flex; align-items:center; justify-content:center; gap:6px; padding:9px 14px; border:1px dashed var(--ln2); border-radius:11px; background:none; color:var(--a); font-size:12.5px; font-family:inherit; cursor:pointer;}
-.add-ligne:hover{background:var(--ad); border-color:var(--a);}
-.add-ligne svg{width:14px; height:14px; stroke:currentColor; fill:none; stroke-width:2;}
-.at-form #presta-select{flex:1; min-width:180px; width:auto;}
+.ligne-del svg{width:15px; height:15px; stroke:currentColor; fill:none; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round;}
+.ligne-outils{display:flex; gap:9px; flex-wrap:wrap; align-items:stretch; margin-top:2px;}
+.add-ligne{display:inline-flex; align-items:center; justify-content:center; gap:7px; height:40px; padding:0 16px; border:1px solid var(--a); border-radius:11px; background:var(--a); color:#fff; font-size:13px; font-weight:500; font-family:inherit; cursor:pointer; transition:filter .15s, transform .15s;}
+.add-ligne:hover{filter:brightness(1.08); transform:translateY(-1px);}
+.add-ligne svg{width:14px; height:14px; stroke:currentColor; fill:none; stroke-width:2.2;}
+.at-form #presta-select{flex:1; min-width:200px; width:auto; height:40px; padding:0 36px 0 14px; border:1px solid var(--ln2); border-radius:11px; background:var(--bg2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230052CC' stroke-width='2.2' stroke-linecap='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E") no-repeat right 12px center/14px; -webkit-appearance:none; appearance:none; color:var(--a); font-size:13px; font-weight:500; cursor:pointer; transition:border-color .15s;}
+.at-form #presta-select:hover,.at-form #presta-select:focus{border-color:var(--a); outline:none;}
+.at-form.fige .l-lien{display:none !important;}
+.at-form.fige .ligne{background:var(--bg3); border-color:transparent;}
 
 /* Encadré de paiement : monnaie rendue, répartition carte + espèces */
 .paie-box{background:var(--bg3); border-radius:12px; padding:12px 14px; display:none; flex-direction:column; gap:9px;}
@@ -339,10 +350,7 @@ body{font-size:14px;}
   .at:not(.liste) .at-rail-col{display:none;}
   .retour-liste{display:inline-flex;}
   .at-form-col{overflow:visible;}
-  .ligne{grid-template-columns:minmax(0,1fr) 60px 86px 30px;}
-  .ligne .l-total{display:none;}
-  .ligne-head{grid-template-columns:minmax(0,1fr) 60px 86px 30px;}
-  .ligne-head span:nth-child(4){display:none;}
+  .l-bas{grid-template-columns:minmax(0,1fr) 64px 92px 92px;}
 }
 @media(max-width:640px){
   .sidebar{display:none;}
@@ -351,10 +359,8 @@ body{font-size:14px;}
   .at-prev.ouvert{inset:48px 0 calc(56px + env(safe-area-inset-bottom, 0px)) 0;}
   .duo{grid-template-columns:1fr;}
   .at-form{padding:14px 15px 18px;}
-  .ligne{grid-template-columns:minmax(0,1fr) 30px; gap:8px;}
-  .ligne .desc-col{grid-column:1 / -1;}
-  .ligne input[type=number]{grid-column:span 1;}
-  .ligne-head{display:none;}
+  .l-bas{grid-template-columns:1fr 1fr 1fr;}
+  .l-lien{grid-column:1 / -1;}
   .pdf-actions{top:auto; bottom:14px; right:14px; left:14px; justify-content:center;}
 }
 
@@ -749,7 +755,6 @@ setTimeout(function(){var v=document.getElementById('voile-nav');if(v)v.remove()
 
             <div class="sep"></div>
             <div class="grp-lab">Lignes de la facture</div>
-            <div class="ligne-head"><span>Description</span><span>Qté</span><span>Prix unit. €</span><span>Total</span><span></span></div>
             <div class="lignes" id="lignesBody"></div>
             <div class="ligne-outils">
               <button type="button" class="add-ligne" onclick="addLigne()"><svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Ajouter une ligne</button>
@@ -1497,22 +1502,24 @@ window.addLigne=function addLigne(desc,qte,prix,stockId,unite){
   div.dataset.stockId=stockId
   if(heure)div.dataset.unite='h'
   div.innerHTML=`
-    <div class="desc-col">
-      <input type="text" class="l-desc" value="${escHtml(desc)}" placeholder="Ex : Remplacement batterie" oninput="surModification()"/>
-      <div style="display:flex;align-items:center;gap:6px;">
-        <select class="l-stock" onchange="onStockPick(this)" aria-label="Article du stock"><option value="">Lier un article du stock…</option></select>
-        <span class="lie${stockId?' on':''}">lié</span>
-      </div>
-      <input type="search" class="l-cherche" list="" placeholder="Rechercher un article (ex : iPhone 16 Pro)" oninput="chercheArticle(this)" onchange="chercheArticle(this,1)" autocomplete="off" style="margin-top:6px;width:100%"/>
-      <div style="display:none">
-      </div>
+    <div class="l-top">
+      <span class="l-num" aria-hidden="true"></span>
+      <input type="text" class="l-desc" value="${escHtml(desc)}" placeholder="Description (ex : Remplacement batterie)" oninput="surModification()" aria-label="Description"/>
+      <button type="button" class="ligne-del" onclick="this.closest('.ligne').remove();calcTotaux()" title="Retirer la ligne" aria-label="Retirer la ligne"><svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg></button>
     </div>
-    ${heure
-      ? `<input type="text" class="l-qte" value="${String(qte).replace('.',',')}" inputmode="decimal" autocomplete="off" oninput="calcTotaux()" aria-label="Nombre d'heures" title="Nombre d'heures : 1,5 ou 1h30"/>`
-      : `<input type="number" class="l-qte" value="${qte}" min="0" step="1" oninput="calcTotaux()" aria-label="Quantité"/>`}
-    <input type="number" class="l-prix" value="${prix}" step="0.01" oninput="calcTotaux()" aria-label="Prix unitaire"/>
-    <input type="text" class="l-total" value="0,00" readonly aria-label="Total de la ligne"/>
-    <button type="button" class="ligne-del" onclick="this.closest('.ligne').remove();calcTotaux()" title="Retirer la ligne"><svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg></button>`
+    <div class="l-bas">
+      <div class="l-lien">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.6" y2="16.6"/></svg>
+        <input type="search" class="l-cherche" list="" placeholder="Lier un article…" oninput="chercheArticle(this)" onchange="chercheArticle(this,1)" autocomplete="off" aria-label="Rechercher un article"/>
+        <span class="lie${stockId?' on':''}">Lié au stock</span>
+        <select class="l-stock" onchange="onStockPick(this)" aria-label="Article du stock" hidden><option value="">Lier un article du stock…</option></select>
+      </div>
+      <label class="l-ch"><small>${heure?'Heures':'Qté'}</small>${heure
+        ? `<input type="text" class="l-qte" value="${String(qte).replace('.',',')}" inputmode="decimal" autocomplete="off" oninput="calcTotaux()" aria-label="Nombre d'heures" title="Nombre d'heures : 1,5 ou 1h30"/>`
+        : `<input type="number" class="l-qte" value="${qte}" min="0" step="1" oninput="calcTotaux()" aria-label="Quantité"/>`}</label>
+      <label class="l-ch"><small>Prix unit. €</small><input type="number" class="l-prix" value="${prix}" step="0.01" oninput="calcTotaux()" aria-label="Prix unitaire"/></label>
+      <div class="l-ch l-tot"><small>Total</small><input type="text" class="l-total" value="0,00" readonly aria-label="Total de la ligne" tabindex="-1"/></div>
+    </div>`
   document.getElementById('lignesBody').appendChild(div)
   const sel=div.querySelector('.l-stock')
   allStock.forEach(s=>{
