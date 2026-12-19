@@ -1088,6 +1088,7 @@ function actions(c,L){
   else if(c.statut==='preparee'&&c.livraison!=='main')A.push(`<button class="btn btn-primary" onclick="ouvrirExp()">Expédier</button>`)
   if(c.sendcloud_colis)A.push(`<button class="btn btn-secondary" onclick="reimprimer(this)">Réimprimer l’étiquette</button>`)
   if(c.statut==='rdv')A.push(`<button class="btn btn-primary" onclick="etape('remise')">Remise effectuée</button>`)
+  if(['payee','preparee'].includes(c.statut))A.push(`<button class="btn btn-secondary" onclick="if(confirm('Confirmer que tu as remis la commande en main propre au client ?\n\nLa commande passe en « Livrée » et le client reçoit l’e-mail de remerciement (début de la garantie).'))etape('remise')">Remis en main propre</button>`)
   if(c.statut==='expediee')A.push(`<button class="btn btn-primary" onclick="etape('livree')">Marquer livrée</button>`)
   if(c.statut==='retract')A.push(`<button class="btn btn-danger" onclick="ouvrirRetr()">Rembourser</button>`)
   if(c.facture_id)A.push(`<a class="btn btn-secondary" href="/admin/factures.html?open=${c.facture_id}">Facture ${esc((FAC[c.facture_id]||{}).numero||'')}</a>`)
